@@ -1,0 +1,338 @@
+// backend/prisma/schema.prisma
+// Prisma schema — single source of truth for the Hotel Empire database.
+// Both developers MUST use this schema. Do not create independent databases.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoomStatus {
+  VACANT
+  RESERVED
+  OCCUPIED
+  DIRTY
+  CLEANING
+  MAINTENANCE
+  OUT_OF_ORDER
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum EmployeeRole {
+  RECEPTIONIST
+  HOUSEKEEPER
+  MAINTENANCE
+  CHEF
+  WAITER
+  MANAGER
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskType {
+  CLEAN_ROOM
+  FIX_MAINTENANCE
+  DELIVER_ROOM_SERVICE
+  PREPARE_MEAL
+  CHECK_IN_GUEST
+  CHECK_OUT_GUEST
+  OTHER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ComplaintSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ComplaintCategory {
+  ROOM_CLEANLINESS
+  ROOM_MAINTENANCE
+  NOISE
+  SERVICE_SPEED
+  FOOD_QUALITY
+  STAFF_BEHAVIOR
+  BILLING
+  OTHER
+}
+
+enum LoyaltyLevel {
+  BRONZE
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+enum ServiceCategory {
+  RESTAURANT
+  BAR
+  SPA
+  LAUNDRY
+  OTHER
+}
+
+model Hotel {
+  id               String          @id @default(uuid()) @map("id")
+  name             String
+  address          String
+  stars            Int             @default(1)
+  reputationScore  Int             @default(50)
+  budget           Int             @default(0) // cents
+  currency         String          @default("EUR")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  roomTypes        RoomType[]
+  rooms            Room[]
+  reservations     Reservation[]
+  employees        Employee[]
+  services         Service[]
+  complaints       Complaint[]
+  transactions     FinancialTransaction[]
+  hotelDays        HotelDay[]
+  gameSessions     GameSession[]
+  gameState        GameState?
+
+  @@map("hotels")
+}
+
+model RoomType {
+  id          String   @id @default(uuid()) @map("id")
+  hotelId     String   @map("hotelId")
+  name        String
+  basePrice   Int      // cents
+  capacity    Int
+  amenities   String[]
+  createdAt   DateTime @default(now())
+
+  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  rooms       Room[]
+
+  @@map("room_types")
+}
+
+model Room {
+  id            String      @id @default(uuid()) @map("id")
+  hotelId       String      @map("hotelId")
+  roomTypeId    String      @map("roomTypeId")
+  number        String
+  floor         Int
+  status        RoomStatus  @default(VACANT)
+  cleanliness   Int         @default(100)
+  lastCleanedAt DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  hotel         Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  roomType      RoomType    @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+  reservations  Reservation[]
+  tasks         EmployeeTask[]
+
+  @@map("rooms")
+}
+
+model Reservation {
+  id             String          @id @default(uuid()) @map("id")
+  hotelId        String          @map("hotelId")
+  roomId         String          @map("roomId")
+  guestId        String          @map("guestId")
+  checkInDate    DateTime
+  checkOutDate   DateTime
+  status         ReservationStatus @default(PENDING)
+  totalAmount    Int             // cents
+  guestCount     Int
+  specialRequests String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  hotel          Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  room           Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  guest          Guest           @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  transactions   FinancialTransaction[]
+  complaints     Complaint[]
+
+  @@map("reservations")
+}
+
+model Guest {
+  id               String       @id @default(uuid()) @map("id")
+  name             String
+  email            String       @unique
+  phone            String?
+  satisfactionScore Int         @default(50)
+  loyaltyLevel     LoyaltyLevel @default(BRONZE)
+  vip              Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  reservations     Reservation[]
+  complaints       Complaint[]
+
+  @@map("guests")
+}
+
+model Employee {
+  id           String      @id @default(uuid()) @map("id")
+  hotelId      String      @map("hotelId")
+  role         EmployeeRole
+  name         String
+  hireDate     DateTime
+  salary       Int         // cents
+  skill        Int         @default(50)
+  fatigue      Int         @default(0)
+  performance  Int         @default(50)
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  hotel        Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  tasks        EmployeeTask[]
+
+  @@map("employees")
+}
+
+model EmployeeTask {
+  id           String      @id @default(uuid()) @map("id")
+  employeeId   String      @map("employeeId")
+  type         TaskType
+  roomId       String?     @map("roomId")
+  status       TaskStatus  @default(PENDING)
+  dueDate      DateTime
+  completedAt  DateTime?
+  description  String?
+  createdAt    DateTime    @default(now())
+
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  room         Room?       @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@map("employee_tasks")
+}
+
+model Service {
+  id          String          @id @default(uuid()) @map("id")
+  hotelId     String          @map("hotelId")
+  name        String
+  category    ServiceCategory
+  price       Int             // cents
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+
+  hotel       Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("services")
+}
+
+model Complaint {
+  id           String             @id @default(uuid()) @map("id")
+  hotelId      String             @map("hotelId")
+  reservationId String?          @map("reservationId")
+  guestId      String             @map("guestId")
+  category     ComplaintCategory
+  severity     ComplaintSeverity
+  status       ComplaintStatus    @default(OPEN)
+  description  String
+  resolution   String?
+  createdAt    DateTime           @default(now())
+  resolvedAt   DateTime?
+
+  hotel        Hotel              @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  reservation  Reservation?       @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  guest        Guest              @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@map("complaints")
+}
+
+model FinancialTransaction {
+  id           String          @id @default(uuid()) @map("id")
+  hotelId      String          @map("hotelId")
+  type         TransactionType
+  amount       Int             // cents
+  currency     String          @default("EUR")
+  description  String
+  date         DateTime
+  relatedId    String?         @map("relatedId")
+  createdAt    DateTime        @default(now())
+
+  hotel        Hotel           @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("financial_transactions")
+}
+
+model HotelDay {
+  id           String   @id @default(uuid()) @map("id")
+  hotelId      String   @map("hotelId")
+  date         DateTime @map("date")
+  revenue      Int      // cents
+  expense      Int      // cents
+  occupancyRate Int     // 0-100
+  guestCount   Int
+  events       String[]
+  createdAt    DateTime @default(now())
+
+  hotel        Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@unique([hotelId, date])
+  @@map("hotel_days")
+}
+
+model GameSession {
+  id           String   @id @default(uuid()) @map("id")
+  hotelId      String   @map("hotelId")
+  playerId     String   @map("playerId")
+  startDate    DateTime
+  currentDay   Int      @default(1)
+  score        Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  hotel        Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("game_sessions")
+}
+
+model GameState {
+  id             String   @id @default(uuid()) @map("id")
+  hotelId        String   @map("hotelId") @unique
+  currentDay     Int      @default(1)
+  currentTime    DateTime
+  isPaused       Boolean  @default(false)
+  speedMultiplier Float   @default(1.0)
+  lastTickAt     DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  hotel          Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@map("game_state")
+}
