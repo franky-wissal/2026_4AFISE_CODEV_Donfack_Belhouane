@@ -141,12 +141,30 @@ Authentication is scoped to the academic project: a simple session/token identif
 
 ---
 
+### 6.1 Real-time Communication (WebSocket)
+
+Because the game runs in **continuous real-time**, the backend pushes live state updates to the frontend via **WebSocket** (NestJS Gateway + Socket.io), in addition to the REST API.
+
+| Channel | Direction | Payload |
+|---------|-----------|---------|
+| `game:tick` | Backend → Frontend | Current simulation time, hotel state, room statuses, employee positions/fatigue, guest states, active incidents |
+| `game:event` | Backend → Frontend | Random event triggered (pipe leak, elevator failure, power outage, etc.) |
+| `game:action` | Frontend → Backend | Player interaction (check-in, check-out, assign task, cancel reservation, etc.) |
+| `game:state` | Bidirectional | Full game state synchronization on connect / reconnect |
+
+- The frontend maintains a local copy of the game state and reconciles it with server pushes.
+- The backend runs a periodic **tick** (simulation step) that advances time, updates employee fatigue, spawns guests, and checks for incidents.
+- REST endpoints remain for CRUD operations and configuration; WebSocket handles the live game loop.
+
+---
+
 ## 7. Database (Single Shared)
 
 - **Engine:** PostgreSQL (via Docker)
 - **ORM:** Prisma
 - **Schema:** `prisma/schema.prisma` (single source of truth for both developers)
 - **Migrations:** `prisma/migrations/` — version-controlled; applied via `prisma migrate dev` / `prisma migrate deploy`
+- **Persistent game state:** table `gameState` stores the live simulation state (current time, day, paused/speed settings, last tick timestamp) so the game can resume between sessions.
 - No developer may create a separate database or schema.
 
 See `docs/domain-model.md` for the entity-relationship design.
