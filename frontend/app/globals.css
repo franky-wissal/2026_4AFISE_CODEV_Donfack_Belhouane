@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+  @apply bg-gray-50 text-gray-900;
+}
 /*
  * HOTEL EMPIRE design tokens (RGB channels, consumed by tailwind.config.ts).
  * Palette: ivory canvas, night-blue navigation, brass accents.

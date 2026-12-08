@@ -329,6 +329,31 @@ Every entity has an `id: EntityId` primary key.
 
 ---
 
+### 2.13 GameState
+
+| Attribute | Type | Required | Description |
+|-----------|------|----------|-------------|
+| id | EntityId | Yes | Primary key |
+| hotelId | EntityId | Yes | FK → Hotel |
+| currentDay | number | Yes | Current simulation day number (>= 1) |
+| currentTime | DateTime | Yes | Current simulation time |
+| isPaused | boolean | Yes | Whether the simulation is paused |
+| speedMultiplier | number | Yes | Time speed multiplier (1.0 = real-time) |
+| lastTickAt | DateTime | Yes | Timestamp of the last simulation tick |
+| createdAt | DateTime | Yes | Creation timestamp |
+| updatedAt | DateTime | Yes | Last update timestamp |
+
+**Relationships:**
+- Belongs to one `Hotel`
+
+**Business rules:**
+- Only one `GameState` per hotel at a time (unique constraint on hotelId).
+- `speedMultiplier` must be > 0.
+- `currentDay` must be >= 1.
+- The simulation tick advances `currentTime` based on `speedMultiplier` and increments `currentDay` when a simulated day passes.
+
+---
+
 ## 3. Enums
 
 ### RoomStatus

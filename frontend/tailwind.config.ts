@@ -1,5 +1,13 @@
 import type { Config } from "tailwindcss";
 
+const config: Config = {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {},
 /**
  * Design tokens are defined as CSS variables in app/globals.css (RGB channels)
  * and exposed here, so colours stay consistent between Tailwind classes and any
@@ -64,4 +72,5 @@ const config: Config = {
   plugins: [],
 };
 
+export default config;
 export default config;
