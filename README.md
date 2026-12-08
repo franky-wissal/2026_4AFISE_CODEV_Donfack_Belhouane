@@ -15,8 +15,11 @@ A 2D top-down hotel management serious game built by two developers using Clean 
 | `shared/` | Shared TypeScript types, enums, DTOs, validation schemas |
 | `docs/` | Architecture, domain model, API contracts, git workflow, responsibilities, testing, AI collaboration |
 | `milestones/` | M0–M7 milestone definitions |
+| `skills/` | AI skills (GitHub CLI, NestJS backend, Next.js frontend, Prisma schema, AI collaboration) |
+| `agents/` | AI agents (Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer) |
+| `tests/` | E2E tests (Playwright) and shared fixtures |
 | `rapport/` | Final project report |
-| `tests/` | E2E tests and shared fixtures |
+| `.github/` | CI/CD workflows, PR and issue templates |
 | `docker-compose.yml` | Full-stack Docker setup (db, backend, frontend) |
 | `.env.example` | Environment variables template |
 
@@ -35,6 +38,7 @@ A 2D top-down hotel management serious game built by two developers using Clean 
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js 18+
 - Docker & Docker Compose
 - Git
@@ -71,6 +75,10 @@ cd frontend
 npm install
 npm run dev
 ```
+
+### Without Git (manual upload)
+
+Si vous ne pouvez pas utiliser git en ligne de commande, vous pouvez uploader les fichiers manuellement sur GitHub via l'interface web. Voir la procédure dans `.github/README.md` ou la section "Push manuel" ci-dessous.
 
 ---
 
@@ -115,6 +123,15 @@ See `docs/git-workflow.md` for full rules.
 
 ---
 
+## AI Skills & Agents
+
+| Type | Path | Description |
+|------|------|-------------|
+| Skills | `skills/` | Reusable AI competencies: GitHub CLI bootstrap, NestJS backend, Next.js frontend, Prisma schema, AI collaboration |
+| Agents | `agents/` | Specialized AI agents: Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer |
+
+---
+
 ## Rules
 
 - One repository. Never create a second one.
@@ -123,3 +140,17 @@ See `docs/git-workflow.md` for full rules.
 - Shared API contracts: changes require both developers' agreement.
 - No destructive Git operations without human approval.
 - Business logic stays in `backend/src/domain` and `backend/src/application` — independent of React and Phaser.
+
+---
+
+## Push manuel sur GitHub (si git ne fonctionne pas)
+
+1. Allez sur https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane
+2. Connectez-vous avec votre compte GitHub
+3. Cliquez sur le bouton **"Add file"** → **"Upload files"**
+4. Glissez-déposez ou sélectionnez les fichiers/dossiers à uploader
+5. Saisissez un message de commit (ex: `feat: add backend NestJS structure`)
+6. Cliquez sur **"Commit changes"**
+7. Pour créer une branche : cliquez sur le sélecteur de branche (qui affiche `main`) → tapez le nom de la nouvelle branche (ex: `feature/hotel-operations`) → cliquez sur "Create branch"
+
+Pour plus de détails, consultez `.github/README.md`.
