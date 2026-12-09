@@ -1,0 +1,26 @@
+[
+  {
+    "id": "employee-001",
+    "hotelId": "hotel-001",
+    "role": "RECEPTIONIST",
+    "name": "Alice Leroy",
+    "hireDate": "2025-01-15",
+    "salary": 200000,
+    "skill": 80,
+    "fatigue": 10,
+    "performance": 85,
+    "isActive": true
+  },
+  {
+    "id": "employee-002",
+    "hotelId": "hotel-001",
+    "role": "HOUSEKEEPER",
+    "name": "Bob Moreau",
+    "hireDate": "2025-03-10",
+    "salary": 180000,
+    "skill": 75,
+    "fatigue": 25,
+    "performance": 78,
+    "isActive": true
+  }
+]

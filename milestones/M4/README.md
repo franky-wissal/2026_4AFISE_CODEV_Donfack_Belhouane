@@ -3,39 +3,37 @@
 **Version:** 1.0  
 **Status:** Planned
 
-## Objectives
-- Integrate frontend with backend API end-to-end
-- Implement guest NPC simulation (arrival, stay, departure, satisfaction)
-- Implement employee task simulation (task assignment, completion, fatigue)
-- Implement hotel day cycle (daily close, revenue/expense computation)
-- Implement random events
-- End-to-end testing of full game flows
+## Objectifs
+- Implémenter la boucle de tick du backend (avancement du temps, cycle jour/nuit)
+- Gérer le GameState (jour actuel, pause, vitesse, dernier tick)
+- Générer des événements aléatoires (fuite de canalisation, panne d'ascenseur, coupure de courant, etc.)
+- Synchroniser l'état du jeu via WebSocket (canaux game:tick, game:event, game:action, game:state)
+- Intégrer frontend et backend pour le rendu temps réel de l'hôtel 2D
 
-## Tasks (Shared)
-- [ ] Wire frontend Phaser scene to backend API (fetch room/guest/employee state)
-- [ ] Guest NPC simulation logic (backend use case + frontend presentation)
-- [ ] Employee simulation (task queue, fatigue, performance)
-- [ ] HotelDay daily close flow
-- [ ] Random events trigger and presentation
-- [ ] E2E tests: check-in → stay → check-out → daily close → score update
-- [ ] Fix integration bugs found during E2E
+## Tâches (Partagé)
+- [ ] Implémenter le moteur de simulation backend (ticks périodiques)
+- [ ] Implémenter le repository et le use case GameState
+- [ ] Implémenter le use case TriggerRandomEvent
+- [ ] Configurer le WebSocket Gateway NestJS (Socket.io)
+- [ ] Connecter le client WebSocket frontend au backend
+- [ ] Synchroniser l'état des chambres et des employés entre backend et frontend
+- [ ] Tests d'intégration frontend + backend
 
-## Acceptance Criteria
-- [ ] Frontend and backend communicate correctly via API contracts
-- [ ] Guest NPCs transition through arrival/stay/departure
-- [ ] Employees receive and complete tasks; fatigue updates
-- [ ] HotelDay closes correctly with revenue/expense
-- [ ] Random events fire and affect hotel state
-- [ ] E2E test suite passes (100% of main flows)
+## Critères d'acceptation
+- [ ] La boucle de tick fonctionne et avance le temps simulé
+- [ ] Les événements aléatoires se déclenchent et impactent l'hôtel
+- [ ] Le WebSocket pousse les mises à jour de state au frontend
+- [ ] Le frontend affiche les données temps réel du backend
+- [ ] Aucun business logic dans le frontend
 
 ## Tests
-- tests/e2e/ – Playwright E2E tests (full game flows)
-- Shared test fixtures in tests/fixtures/
+- Tests d'intégration simulation (ticks, événements)
+- Tests WebSocket (connexion, déconnexion, reconciliation d'état)
 
-## Status
-**Planned** – not started
+## Statut
+**Planned** – à démarrer après M3
 
-## Validation Evidence
-- E2E test report
-- Integration PR merged to develop
-- Recorded demo of full game flow
+## Preuves de validation
+- Code du moteur de simulation
+- Captures d'écran du frontend connecté au backend
+- Tests d'intégration passés

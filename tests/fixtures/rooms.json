@@ -1,0 +1,20 @@
+[
+  {
+    "id": "room-001",
+    "hotelId": "hotel-001",
+    "roomTypeId": "roomtype-001",
+    "number": "101",
+    "floor": 1,
+    "status": "VACANT",
+    "cleanliness": 100
+  },
+  {
+    "id": "room-002",
+    "hotelId": "hotel-001",
+    "roomTypeId": "roomtype-002",
+    "number": "201",
+    "floor": 2,
+    "status": "RESERVED",
+    "cleanliness": 100
+  }
+]

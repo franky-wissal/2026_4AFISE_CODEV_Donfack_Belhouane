@@ -3,36 +3,39 @@
 **Version:** 1.0  
 **Status:** Planned
 
-## Objectives
-- Achieve coverage targets (>80% domain/application, >80% frontend)
-- Complete E2E test suite for all main flows
-- Fix all bugs found during testing
-- Code review pass on all remaining PRs
-- Performance check (API response times, Phaser FPS)
+## Objectifs
+- Compléter les tests unitaires backend (Jest + Supertest, >80% couverture sur domain/application)
+- Compléter les tests frontend (Vitest + React Testing Library, >80% couverture)
+- Compléter les tests Phaser (scènes et logique de simulation)
+- Exécuter les tests E2E (Playwright) sur des flux complets
+- Intégrer la CI/CD (GitHub Actions)
 
-## Tasks (Shared)
-- [ ] Backend: close coverage gaps (>80% domain/application)
-- [ ] Frontend: close coverage gaps (>80% components)
-- [ ] E2E: all critical flows covered (100%)
-- [ ] Bug fixing sprint
-- [ ] Final code review of all modules
-- [ ] Performance testing
+## Tâches (Partagé)
+- [ ] Compléter backend/tests/domain/ – tests des entités et règles métier
+- [ ] Compléter backend/tests/application/ – tests des use cases
+- [ ] Compléter backend/tests/integration/ – tests d'API contre base de test
+- [ ] Compléter frontend/tests/components/ – tests React
+- [ ] Compléter frontend/tests/phaser/ – tests scènes Phaser
+- [ ] Compléter tests/e2e/ – flux complets frontend + backend
+- [ ] Configurer GitHub Actions CI (backend + frontend + Docker)
+- [ ] Atteindre >80% de couverture de tests
 
-## Acceptance Criteria
-- [ ] Backend coverage >80% on domain + application
-- [ ] Frontend coverage >80% on components
-- [ ] E2E suite passes 100% of main flows
-- [ ] Zero critical bugs
-- [ ] All PRs reviewed and merged
+## Critères d'acceptation
+- [ ] >80% couverture sur backend domain/application
+- [ ] >80% couverture sur frontend components
+- [ ] Tous les tests E2E passent
+- [ ] La CI passe sur chaque push sur develop et main
+- [ ] Rapport de couverture généré
 
 ## Tests
-- Full test suite (unit + integration + E2E)
-- Coverage reports
+- backend/tests/ – unitaires et d'intégration
+- frontend/tests/ – unitaires React et Phaser
+- tests/e2e/ – E2E Playwright
 
-## Status
-**Planned** – not started
+## Statut
+**Planned** – à démarrer après M5
 
-## Validation Evidence
-- Coverage reports (backend + frontend)
-- E2E test report
-- Bug log (resolved)
+## Preuves de validation
+- Rapports de couverture de tests
+- Logs CI GitHub Actions
+- Captures d'écran des tests E2E passés

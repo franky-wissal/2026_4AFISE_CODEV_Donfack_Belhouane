@@ -1,0 +1,14 @@
+[
+  {
+    "id": "reservation-001",
+    "hotelId": "hotel-001",
+    "roomId": "room-001",
+    "guestId": "guest-001",
+    "checkInDate": "2026-12-05T15:00:00Z",
+    "checkOutDate": "2026-12-07T11:00:00Z",
+    "status": "CONFIRMED",
+    "totalAmount": 30000,
+    "guestCount": 2,
+    "specialRequests": null
+  }
+]

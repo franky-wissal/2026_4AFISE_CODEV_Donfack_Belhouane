@@ -1,0 +1,20 @@
+[
+  {
+    "id": "guest-001",
+    "name": "Jean Dupont",
+    "email": "jean.dupont@example.com",
+    "phone": "+33600000001",
+    "loyaltyLevel": "BRONZE",
+    "vip": false,
+    "satisfactionScore": 75
+  },
+  {
+    "id": "guest-002",
+    "name": "Marie Martin",
+    "email": "marie.martin@example.com",
+    "phone": "+33600000002",
+    "loyaltyLevel": "GOLD",
+    "vip": true,
+    "satisfactionScore": 92
+  }
+]

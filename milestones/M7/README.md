@@ -3,40 +3,40 @@
 **Version:** 1.0  
 **Status:** Planned
 
-## Objectives
-- Configure Docker + Docker Compose for full stack (db, backend, frontend)
-- Environment variables via .env (not committed)
-- Final project report in rapport/
-- Final delivery: main branch stable, all milestones complete
-- Milestone validation sign-off from both developers
+## Objectifs
+- Configurer Docker + Docker Compose pour la pile complète (db, backend, frontend)
+- Variables d'environnement via .env (non commitées)
+- Rapport final du projet dans rapport/
+- Livraison finale : branche main stable, tous les jalons complétés
+- Validation des jalons par les deux développeurs
 
-## Tasks (Shared)
-- [ ] docker-compose.yml: db (PostgreSQL), backend (NestJS), frontend (Next.js)
-- [ ] .env.example with all required variables
-- [ ] Dockerfiles for backend and frontend
-- [ ] README.md: setup, run, test commands
-- [ ] rapport/ final report
-- [ ] Merge develop → main (with tag)
-- [ ] Both developers sign off on M7
+## Tâches (Partagé)
+- [x] docker-compose.yml : db (PostgreSQL), backend (NestJS), frontend (Next.js)
+- [x] .env.example avec toutes les variables requises
+- [x] Dockerfiles pour backend et frontend
+- [x] README.md : installation, exécution, tests
+- [ ] Compléter rapport/ final report
+- [ ] Merger develop → main (avec tag)
+- [ ] Les deux développeurs signent M7
 
-## Acceptance Criteria
-- [ ] `docker compose up` starts full stack successfully
-- [ ] All services communicate via environment variables
-- [ ] README.md allows a new developer to clone and run the app
-- [ ] rapport/ final report delivered
-- [ ] main branch stable with tag
-- [ ] Both developers sign off
+## Critères d'acceptation
+- [ ] `docker compose up` démarre la pile complète avec succès
+- [ ] Tous les services communiquent via les variables d'environnement
+- [ ] README.md permet à un nouveau développeur de cloner et lancer l'app
+- [ ] rapport/ rapport final livré
+- [ ] Branche main stable avec tag (ex: v1.0.0)
+- [ ] Les deux développeurs signent
 
 ## Tests
-- Full test suite runs in Docker
-- `docker compose up` smoke test
+- La suite de tests complète tourne dans Docker
+- Test de fumée `docker compose up`
 
-## Status
-**Planned** – not started
+## Statut
+**Planned** – à démarrer après M6
 
-## Validation Evidence
+## Preuves de validation
 - docker-compose.yml
 - README.md
-- rapport/ report
-- main branch tag (e.g., v1.0.0)
-- Both developers' sign-off
+- rapport/ rapport final
+- Tag main (ex: v1.0.0)
+- Signature des deux développeurs

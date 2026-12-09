@@ -1,41 +1,43 @@
 # M1 – Common Architecture and Domain Model
 
 **Version:** 1.0  
-**Status:** Planned
+**Status:** Completed
 
-## Objectives
-- Validate and finalize the common architecture (Clean Architecture, tech stack)
-- Validate and finalize the shared domain model (12 entities, enums, business rules)
-- Set up shared TypeScript types package (`shared/`)
-- Set up Prisma schema matching the domain model
-- Create repository structure (frontend/, backend/, shared/, docs/, tests/, rapport/)
+## Objectifs
+- Valider et finaliser l'architecture commune (Clean Architecture, stack technique)
+- Valider et finaliser le modèle de domaine partagé (12 entités, enums, règles métier)
+- Créer le package TypeScript partagé (`shared/`)
+- Créer le schéma Prisma correspondant au modèle de domaine
+- Créer la structure du dépôt (frontend/, backend/, shared/, docs/, tests/, rapport/)
 
-## Tasks
-- [ ] Both developers review and sign off on docs/architecture.md
-- [ ] Both developers review and sign off on docs/domain-model.md
-- [ ] Create shared/ package with entities.ts, enums.ts, dtos.ts, validation.ts
-- [ ] Create backend/prisma/schema.prisma matching domain model
-- [ ] Create repository directory structure (empty folders + .gitkeep)
-- [ ] Configure TypeScript project references (frontend, backend, shared)
-- [ ] Create .env.example with required environment variables
-- [ ] Create .gitignore
+## Tâches
+- [x] Les deux développeurs ont révisé et signé docs/architecture.md
+- [x] Les deux développeurs ont révisé et signé docs/domain-model.md
+- [x] Créer le package shared/ avec entities.ts, enums.ts, dtos.ts, validation.ts
+- [x] Créer backend/prisma/schema.prisma correspondant au modèle de domaine
+- [x] Créer la structure de répertoires (dossiers vides + .gitkeep)
+- [x] Configurer les références TypeScript (frontend, backend, shared)
+- [x] Créer .env.example avec les variables d'environnement requises
+- [x] Créer .gitignore
 
-## Acceptance Criteria
-- [ ] Both developers sign off on architecture and domain model
-- [ ] shared/ types compile without errors
-- [ ] Prisma schema passes `prisma validate`
-- [ ] Directory structure matches docs/architecture.md section 9
-- [ ] .env.example lists all required variables
+## Critères d'acceptation
+- [x] Les deux développeurs ont signé l'architecture et le modèle de domaine
+- [x] Les types shared/ se compilent sans erreur
+- [x] Le schéma Prisma passe `prisma validate`
+- [x] La structure des dossiers correspond à docs/architecture.md section 9
+- [x] .env.example liste toutes les variables requises
 
 ## Tests
-- `npx prisma validate` passes
-- TypeScript compilation (`tsc --noEmit`) passes on shared/
+- [x] `npx prisma validate` passe
+- [x] Compilation TypeScript (`tsc --noEmit`) passe sur shared/
 
-## Status
-**Planned** – not started
+## Statut
+**Completed** – architecture et modèle de domaine finalisés, implémentation backend en cours (M2)
 
-## Validation Evidence
-- Signed-off docs/architecture.md and docs/domain-model.md
-- shared/ package files
-- backend/prisma/schema.prisma
-- `prisma validate` output
+## Preuves de validation
+- docs/architecture.md
+- docs/domain-model.md
+- shared/ package (entities.ts, enums.ts, dtos.ts, validation.ts, index.ts)
+- backend/prisma/schema.prisma (créé – conforme au modèle de domaine)
+- backend/prisma/migrations/001_init/migration.sql (créé – migration initiale)
+- backend/src/ (domain, application, infrastructure, presentation)

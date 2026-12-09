@@ -1,41 +1,42 @@
 # M3 – Frontend and 2D Environment
 
 **Version:** 1.0  
-**Status:** Planned
+**Status:** In Progress
 
-## Objectives
-- Set up Next.js + React + Tailwind CSS frontend
-- Implement Phaser 3 2D top-down hotel environment
-- Render hotel areas: reception/lobby, guest rooms, restaurant, housekeeping, maintenance, staff area
-- Implement React dashboards (occupancy, revenue, satisfaction, reputation)
-- Connect frontend to backend API via typed client
+## Objectifs
+- Créer le frontend Next.js + React + Tailwind CSS
+- Intégrer Phaser 3 pour l'environnement 2D top-down
+- Rendre les zones de l'hôtel : réception, chambres, restaurant, housekeeping, maintenance, staff
+- Implémenter les tableaux de bord React (occupation, revenus, satisfaction, réputation)
+- Connecter le frontend à l'API backend via un client typé
 
-## Tasks (Developer 2 lead, Developer 1 reviews shared contracts)
-- [ ] frontend/ Next.js App Router setup
-- [ ] Tailwind CSS configuration
-- [ ] Phaser 3 integration (boot, preload, create, update scenes)
-- [ ] Hotel map: rooms, lobby, restaurant, housekeeping, maintenance, staff areas
-- [ ] React UI: dashboards, forms, modals, notifications
-- [ ] Typed API client consuming shared/dtos.ts and docs/api-contracts.md
-- [ ] Frontend unit tests (Vitest + React Testing Library, >80% coverage)
-- [ ] Phaser scene tests
+## Tâches (Développeur 2 lead, Développeur 1 révise les contrats partagés)
+- [x] frontend/ Next.js App Router configuré
+- [x] Tailwind CSS configuré
+- [x] Phaser 3 intégré (scènes Boot, Menu, HotelMap, Dashboard)
+- [x] Carte de l'hôtel : chambres, lobby, restaurant, housekeeping, maintenance, staff
+- [x] Client API typé consommant shared/dtos.ts et docs/api-contracts.md
+- [x] Client WebSocket pour la communication temps réel
+- [ ] Compléter les composants React (dashboards, formulaires, modales, notifications)
+- [ ] Tests unitaires frontend (Vitest + React Testing Library, >80% couverture)
+- [ ] Tests scènes Phaser
 
-## Acceptance Criteria
-- [ ] Phaser renders 2D top-down hotel with all areas
-- [ ] React dashboards display hotel data from API
-- [ ] Frontend consumes API contracts without redefining types
-- [ ] Frontend test suite passes (>80% coverage)
-- [ ] No business logic in frontend (delegates to API)
+## Critères d'acceptation
+- [ ] Phaser rend un hôtel 2D top-down avec toutes les zones
+- [ ] Les tableaux de bord React affichent les données de l'API
+- [ ] Le frontend consomme les contrats API sans redéfinir les types
+- [ ] Aucune logique métier dans le frontend (délégue à l'API)
+- [ ] La suite de tests frontend passe (>80% couverture)
 
 ## Tests
-- frontend/tests/components/ – React component tests
-- frontend/tests/phaser/ – Phaser scene tests
-- frontend/tests/lib/ – API client tests
+- frontend/tests/components/ – tests composants React
+- frontend/tests/phaser/ – tests scènes Phaser
+- frontend/tests/lib/ – tests client API
 
-## Status
-**Planned** – not started
+## Statut
+**In Progress** – structure créée, composants React à compléter
 
-## Validation Evidence
-- PR merged to develop with frontend implementation
-- Test coverage report
-- Screenshots of Phaser hotel map and React dashboards
+## Preuves de validation
+- PR mergée dans develop puis main
+- Captures d'écran de la carte Phaser et des tableaux de bord React
+- Rapport de couverture de tests
