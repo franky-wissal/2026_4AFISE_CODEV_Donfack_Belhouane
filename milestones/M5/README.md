@@ -3,36 +3,34 @@
 **Version:** 1.0  
 **Status:** Planned
 
-## Objectives
-- Implement scoring system (score, level, reputation, satisfaction, profitability)
-- Implement daily objectives
-- Implement gamification UI (score display, level progress, objectives list)
-- Connect scoring to backend /api/scoring endpoint
+## Objectifs
+- Implémenter le système de scoring (score, niveau, réputation, satisfaction, rentabilité)
+- Définir les objectifs quotidiens et le système de progression
+- Équilibrer les paramètres économiques (prix, coûts, salaires, événements aléatoires)
+- Afficher le scoring dans le frontend (tableau de bord)
 
-## Tasks (Shared)
-- [ ] Backend: scoring calculation use case + /api/scoring endpoint
-- [ ] Backend: daily objectives tracking
-- [ ] Frontend: score/level display, reputation gauge, satisfaction meter
-- [ ] Frontend: daily objectives UI
-- [ ] Frontend: gamification feedback (animations, notifications)
-- [ ] Unit and integration tests for scoring
+## Tâches (Partagé avec Game Designer et Game Balancer)
+- [ ] Implémenter le use case Scoring (calcul de score, niveau, réputation)
+- [ ] Définir les objectifs quotidiens et leur suivi
+- [ ] Équilibrer les paramètres économiques du jeu
+- [ ] Intégrer le scoring dans le frontend (affichage des métriques)
+- [ ] Tester différents scénarios de jeu (débutant, intermédiaire, expert)
 
-## Acceptance Criteria
-- [ ] Score increases/decreases based on hotel performance
-- [ ] Reputation and satisfaction affect score
-- [ ] Daily objectives tracked and completable
-- [ ] /api/scoring returns correct metrics
-- [ ] Gamification UI reflects backend state
+## Critères d'acceptation
+- [ ] Le score se calcule correctement selon les actions du joueur
+- [ ] Le niveau progresse selon le score accumulé
+- [ ] La réputation impacte le gameplay
+- [ ] Le tableau de bord affiche toutes les métriques de scoring
+- [ ] L'équilibrage permet une expérience juste et intéressante
 
 ## Tests
-- backend/tests/application/ scoring use case tests
-- frontend/tests/components/ gamification UI tests
-- tests/e2e/ scoring flow E2E
+- Tests du use case Scoring
+- Tests de scénarios de jeu (équilibrage)
 
-## Status
-**Planned** – not started
+## Statut
+**Planned** – à démarrer après M4
 
-## Validation Evidence
-- Scoring PR merged to develop
-- Gamification UI screenshots
-- Test results
+## Preuves de validation
+- Code du système de scoring
+- Tableau d'équilibrage des paramètres
+- Captures d'écran du tableau de bord scoring
