@@ -4,7 +4,7 @@
 Développer le frontend 2D top-down de HOTEL EMPIRE avec Next.js, React, Phaser 3 et Tailwind CSS.
 
 ## Branche de travail
-`feature/game-interface`
+`feature/fe-game-interface`
 
 ## Responsabilités
 - Configurer Next.js App Router + Tailwind CSS

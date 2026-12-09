@@ -4,7 +4,7 @@
 Développer l'API backend NestJS de HOTEL EMPIRE en suivant une Clean Architecture.
 
 ## Branche de travail
-`feature/hotel-operations`
+`feature/be-hotel-operations`
 
 ## Responsabilités
 - Implémenter `backend/src/domain/` : entités, value objects, règles métier, interfaces de repositories

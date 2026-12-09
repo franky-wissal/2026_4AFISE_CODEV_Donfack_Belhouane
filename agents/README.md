@@ -17,7 +17,7 @@ Ce dossier définit les **agents IA** du projet : leur rôle, leurs responsabili
 
 ## Règles d'utilisation
 
-- Chaque agent travaille sur une branche dédiée (`feature/hotel-operations` ou `feature/game-interface`)
+- Chaque agent travaille sur une branche dédiée (`feature/be-hotel-operations` ou `feature/fe-game-interface`)
 - Aucun agent ne modifie directement `main`
 - Les contrats partagés (`shared/`, `prisma/schema.prisma`, `docs/api-contracts.md`) nécessitent l'accord des deux développeurs avant toute modification par un agent
 - Toute sortie d'agent doit être revue par un humain avant commit

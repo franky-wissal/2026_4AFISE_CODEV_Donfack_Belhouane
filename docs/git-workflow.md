@@ -23,8 +23,8 @@
 |--------|---------|------------|-----------------|
 | `main` | Stable, production-ready code | **Protected** – no direct commits | Merged only via PR |
 | `develop` | Shared integration branch | Protected | Both developers merge feature branches here |
-| `feature/hotel-operations` | Developer 1: backend, domain, DB, operations | Unprotected | Developer 1 |
-| `feature/game-interface` | Developer 2: frontend, Phaser, UI | Unprotected | Developer 2 |
+| `feature/be-hotel-operations` | Developer 1: backend, domain, DB, operations | Unprotected | Developer 1 |
+| `feature/fe-game-interface` | Developer 2: frontend, Phaser, UI | Unprotected | Developer 2 |
 | `fix/*` | Bug fixes | Unprotected | Either developer |
 | `test/*` | Testing improvements | Unprotected | Either developer |
 
@@ -34,7 +34,7 @@
 
 1. **Never work directly on `main`.** All changes flow through `develop` → `main` via PR.
 2. **Both developers start from `develop`.** Create feature branches from `develop`.
-3. **Each developer works on their assigned branch.** Developer 1 → `feature/hotel-operations`, Developer 2 → `feature/game-interface`.
+3. **Each developer works on their assigned branch.** Developer 1 → `feature/be-hotel-operations`, Developer 2 → `feature/fe-game-interface`.
 4. **Pull the latest `develop` changes regularly.** Rebase or merge `develop` into your feature branch at least once per day.
 5. **Never create another repository.** One repo only.
 6. **Never create another independent database.** One shared database only.
@@ -56,18 +56,18 @@ cd 2026_4AFISE_CODEV_Donfack_Belhouane
 # 2. Create your feature branch from develop
 git checkout develop
 git pull origin develop
-git checkout -b feature/hotel-operations   # Developer 1
-# OR: git checkout -b feature/game-interface  # Developer 2
+git checkout -b feature/be-hotel-operations   # Developer 1
+# OR: git checkout -b feature/fe-game-interface  # Developer 2
 
 # 3. Work, commit, push
 git add .
 git commit -m "feat: description of change"
-git push -u origin feature/hotel-operations
+git push -u origin feature/be-hotel-operations
 
 # 4. Pull latest develop regularly (at least daily)
 git checkout develop
 git pull origin develop
-git checkout feature/hotel-operations
+git checkout feature/be-hotel-operations
 git merge develop   # or git rebase develop
 
 # 5. When ready, open PR: feature/* → develop

@@ -22,7 +22,7 @@
 
 ## Règles
 - Un seul schéma pour tout le projet (un seul développeur ne peut pas créer un schéma indépendant)
-- Les enums Prisma doivent correspondre à `shared/enums.ts`
+- Le schéma doit être aligné sur les valeurs de `shared/enums.ts` ; toute évolution nécessite l'accord des deux développeurs (PR).
 - Les migrations sont versionnées dans `prisma/migrations/`
 - Toute modification du schéma nécessite l'accord des deux développeurs (PR)
 

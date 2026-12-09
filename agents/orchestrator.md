@@ -20,7 +20,7 @@ Coordonner les deux développeurs (Backend et Frontend), gérer les branches, le
 ## Jalons cibles
 - M0 ✅ Terminé (fondations)
 - M1 ✅ Architecture + domaine + shared + Prisma
-- M2 ✅ Backend NestJS (en cours)
+- M2 ✅ Backend NestJS (terminé / merged)
 - M3 ⏳ Frontend Next.js + Phaser 3
 - M4 ⏳ Simulation et intégration
 - M5 ⏳ Gamification et scoring
