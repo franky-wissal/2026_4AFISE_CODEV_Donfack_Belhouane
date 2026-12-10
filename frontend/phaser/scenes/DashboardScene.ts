@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 
 export class DashboardScene extends Phaser.Scene {
   constructor() {

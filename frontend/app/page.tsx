@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ClipboardList, Coins, Gauge, Star } from "lucide-react";
 
-import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Notice } from "@/components/ui/Notice";
+import { DashboardHero } from "@/features/dashboard/components/DashboardHero";
 import { KpiCard } from "@/features/dashboard/components/KpiCard";
 import {
   RecentTransactions,
@@ -14,8 +13,8 @@ import {
   TodayMovements,
 } from "@/features/dashboard/components/DashboardPanels";
 import { RevenueChart } from "@/features/dashboard/components/RevenueChart";
-import { demoHotel, demoRooms, DEMO_TODAY, getDashboardSummary } from "@/lib/demo/hotel";
-import { formatEuros, formatLongDate, formatPercent } from "@/lib/utils/format";
+import { demoHotel, demoRooms, getDashboardSummary } from "@/lib/demo/hotel";
+import { formatEuros, formatPercent } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -25,24 +24,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader
-        eyebrow={`Jour ${demoHotel.day}`}
-        title="Tableau de bord"
-        description={`${demoHotel.name} · ${demoHotel.city} · ${formatLongDate(DEMO_TODAY)}`}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Badge tone="brass">{demoHotel.stars} étoiles</Badge>
-            <Badge tone="neutral">{demoHotel.currency}</Badge>
-          </div>
-        }
-      />
-
-      <Notice title="Mode démonstration" className="mb-6">
-        L&apos;API NestJS n&apos;est pas joignable sur cette machine (PostgreSQL n&apos;est pas
-        installé). Les chiffres ci-dessous viennent d&apos;un jeu de données figé, clairement
-        identifié, en attendant le branchement sur les endpoints documentés. Aucune règle métier
-        n&apos;est calculée ici : le domaine reste dans <code>backend/src/domain</code>.
-      </Notice>
+      <DashboardHero />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -80,6 +62,12 @@ export default function DashboardPage() {
           hint={`${summary.openComplaints} réclamation(s) à traiter`}
         />
       </div>
+
+      <Notice title="Mode démonstration" className="mt-4">
+        Données figées, sans API : PostgreSQL n&apos;est pas installé sur cette machine. Aucune
+        règle métier n&apos;est calculée ici — le domaine reste dans{" "}
+        <code>backend/src/domain</code>.
+      </Notice>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
