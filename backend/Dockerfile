@@ -1,21 +1,21 @@
 FROM node:20-alpine
 
-WORKDIR /app
+# Prisma engines need OpenSSL on Alpine.
+RUN apk add --no-cache openssl
 
-# Install dependencies
-COPY package.json package-lock.json* ./
+# The build context is the repository root, because backend/ imports ../shared.
+WORKDIR /app/backend
+
+COPY backend/package.json backend/package-lock.json* ./
 RUN npm install
 
-# Generate Prisma client
-COPY prisma ./prisma
+COPY backend/prisma ./prisma
 RUN npx prisma generate
 
-# Copy source code
-COPY . .
+COPY shared /app/shared
+COPY backend/ ./
 
-# Build
 RUN npm run build
 
 EXPOSE 3001
-
 CMD ["npm", "run", "start:prod"]
