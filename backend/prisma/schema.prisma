@@ -26,7 +26,6 @@ model Hotel {
   roomTypes         RoomType[]
   employees         Employee[]
   reservations      Reservation[]
-  guests            Guest[]
   services          Service[]
   complaints        Complaint[]
   financialTransactions FinancialTransaction[]
@@ -84,7 +83,7 @@ model Reservation {
   hotel          Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   room           Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
   guest          Guest       @relation(fields: [guestId], references: [id], onDelete: Cascade)
-  financialTransactions FinancialTransaction[]
+  financialTransactions FinancialTransaction[] @relation("FinancialTransactionReservation")
   complaints     Complaint[]
 }
 
