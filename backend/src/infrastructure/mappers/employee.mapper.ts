@@ -1,4 +1,4 @@
-import type { Employee } from '@domain/entities/employee.entity';
+import { Employee } from '@domain/entities/employee.entity';
 import type { Prisma, Employee as PrismaEmployee } from '@prisma/client';
 
 export class EmployeeMapper {
@@ -19,7 +19,7 @@ export class EmployeeMapper {
     );
   }
 
-  toPrisma(domain: Employee): Prisma.EmployeeCreateInput {
+  toPrisma(domain: Employee): Prisma.EmployeeUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

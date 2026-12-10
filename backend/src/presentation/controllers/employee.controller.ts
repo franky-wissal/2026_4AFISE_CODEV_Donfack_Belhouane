@@ -11,7 +11,6 @@ export class EmployeeController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createEmployeeUseCase.execute({
       hotelId: body.hotelId,

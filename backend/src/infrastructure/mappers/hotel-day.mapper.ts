@@ -1,4 +1,4 @@
-import type { HotelDay } from '@domain/entities/hotel-day.entity';
+import { HotelDay } from '@domain/entities/hotel-day.entity';
 import type { Prisma, HotelDay as PrismaHotelDay } from '@prisma/client';
 
 export class HotelDayMapper {
@@ -11,12 +11,12 @@ export class HotelDayMapper {
       prisma.expense,
       prisma.occupancyRate,
       prisma.guestCount,
-      prisma.events,
+      prisma.events as string[],
       prisma.createdAt,
     );
   }
 
-  toPrisma(domain: HotelDay): Prisma.HotelDayCreateInput {
+  toPrisma(domain: HotelDay): Prisma.HotelDayUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

@@ -1,4 +1,4 @@
-import type { Service } from '@domain/entities/service.entity';
+import { Service } from '@domain/entities/service.entity';
 import type { Prisma, Service as PrismaService } from '@prisma/client';
 
 export class ServiceMapper {
@@ -14,7 +14,7 @@ export class ServiceMapper {
     );
   }
 
-  toPrisma(domain: Service): Prisma.ServiceCreateInput {
+  toPrisma(domain: Service): Prisma.ServiceUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

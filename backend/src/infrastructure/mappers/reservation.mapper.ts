@@ -1,4 +1,4 @@
-import type { Reservation } from '@domain/entities/reservation.entity';
+import { Reservation } from '@domain/entities/reservation.entity';
 import type { Prisma, Reservation as PrismaReservation } from '@prisma/client';
 
 export class ReservationMapper {
@@ -19,7 +19,7 @@ export class ReservationMapper {
     );
   }
 
-  toPrisma(domain: Reservation): Prisma.ReservationCreateInput {
+  toPrisma(domain: Reservation): Prisma.ReservationUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

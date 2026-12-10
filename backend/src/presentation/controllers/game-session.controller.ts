@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { CreateGameSessionUseCase } from '@application/use-cases/game/create-game-session.use-case';
 import { UpdateGameSessionUseCase } from '@application/use-cases/game/update-game-session.use-case';
 
@@ -15,7 +15,6 @@ export class GameSessionController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createGameSessionUseCase.execute({
       hotelId: body.hotelId,
@@ -26,7 +25,6 @@ export class GameSessionController {
   }
 
   @Patch(':id')
-  @UseGuards(AuthGuard)
   async update(@Param('id') id: string, @Body() body: any) {
     return this.updateGameSessionUseCase.execute({
       id,

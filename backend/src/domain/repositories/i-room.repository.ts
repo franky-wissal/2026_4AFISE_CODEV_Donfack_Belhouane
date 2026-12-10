@@ -2,11 +2,11 @@ import type { Room } from '../entities/room.entity';
 import type { EntityId } from '@shared/enums';
 import type { RoomStatus } from '@shared/enums';
 
-export interface IRoomRepository {
-  findById(id: EntityId): Promise<Room | null>;
-  findByHotelId(hotelId: EntityId): Promise<Room[]>;
-  findByHotelAndStatus(hotelId: EntityId, status: RoomStatus): Promise<Room[]>;
-  create(room: Room): Promise<Room>;
-  update(room: Room): Promise<Room>;
-  delete(id: EntityId): Promise<void>;
+export abstract class IRoomRepository {
+  abstract findById(id: EntityId): Promise<Room | null>;
+  abstract findByHotelId(hotelId: EntityId): Promise<Room[]>;
+  abstract findByHotelAndStatus(hotelId: EntityId, status: RoomStatus): Promise<Room[]>;
+  abstract create(room: Room): Promise<Room>;
+  abstract update(room: Room): Promise<Room>;
+  abstract delete(id: EntityId): Promise<void>;
 }

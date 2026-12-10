@@ -1,98 +1,104 @@
 // shared/enums.ts
 // Shared enums for the Hotel Empire domain.
 // Both frontend and backend MUST import from here. Do not redefine locally.
+//
+// These are string unions, not TypeScript `enum`s: with `enum`, a plain string
+// literal ("CANCELLED") is not assignable to the enum type, which made the
+// backend fail to compile everywhere a status was built from a string. Unions
+// keep the same type safety while allowing literal values.
+//
+// Each union has a companion `const` array so runtimes can iterate or validate
+// (e.g. `@IsIn(ROOM_STATUSES)`).
 
 export type EntityId = string; // UUID v4
 
-export enum RoomStatus {
-  VACANT = "VACANT",
-  RESERVED = "RESERVED",
-  OCCUPIED = "OCCUPIED",
-  DIRTY = "DIRTY",
-  CLEANING = "CLEANING",
-  MAINTENANCE = "MAINTENANCE",
-  OUT_OF_ORDER = "OUT_OF_ORDER",
-}
+export const ROOM_STATUSES = [
+  "VACANT",
+  "RESERVED",
+  "OCCUPIED",
+  "DIRTY",
+  "CLEANING",
+  "MAINTENANCE",
+  "OUT_OF_ORDER",
+] as const;
+export type RoomStatus = (typeof ROOM_STATUSES)[number];
 
-export enum ReservationStatus {
-  PENDING = "PENDING",
-  CONFIRMED = "CONFIRMED",
-  CHECKED_IN = "CHECKED_IN",
-  CHECKED_OUT = "CHECKED_OUT",
-  CANCELLED = "CANCELLED",
-  NO_SHOW = "NO_SHOW",
-}
+export const RESERVATION_STATUSES = [
+  "PENDING",
+  "CONFIRMED",
+  "CHECKED_IN",
+  "CHECKED_OUT",
+  "CANCELLED",
+  "NO_SHOW",
+] as const;
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 
-export enum EmployeeRole {
-  RECEPTIONIST = "RECEPTIONIST",
-  HOUSEKEEPER = "HOUSEKEEPER",
-  MAINTENANCE = "MAINTENANCE",
-  CHEF = "CHEF",
-  WAITER = "WAITER",
-  MANAGER = "MANAGER",
-}
+export const EMPLOYEE_ROLES = [
+  "RECEPTIONIST",
+  "HOUSEKEEPER",
+  "MAINTENANCE",
+  "CHEF",
+  "WAITER",
+  "MANAGER",
+] as const;
+export type EmployeeRole = (typeof EMPLOYEE_ROLES)[number];
 
-export enum TaskStatus {
-  PENDING = "PENDING",
-  IN_PROGRESS = "IN_PROGRESS",
-  COMPLETED = "COMPLETED",
-  CANCELLED = "CANCELLED",
-}
+export const TASK_STATUSES = [
+  "PENDING",
+  "IN_PROGRESS",
+  "COMPLETED",
+  "CANCELLED",
+] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-export enum TaskType {
-  CLEAN_ROOM = "CLEAN_ROOM",
-  FIX_MAINTENANCE = "FIX_MAINTENANCE",
-  DELIVER_ROOM_SERVICE = "DELIVER_ROOM_SERVICE",
-  PREPARE_MEAL = "PREPARE_MEAL",
-  CHECK_IN_GUEST = "CHECK_IN_GUEST",
-  CHECK_OUT_GUEST = "CHECK_OUT_GUEST",
-  OTHER = "OTHER",
-}
+export const TASK_TYPES = [
+  "CLEAN_ROOM",
+  "FIX_MAINTENANCE",
+  "DELIVER_ROOM_SERVICE",
+  "PREPARE_MEAL",
+  "CHECK_IN_GUEST",
+  "CHECK_OUT_GUEST",
+  "OTHER",
+] as const;
+export type TaskType = (typeof TASK_TYPES)[number];
 
-export enum TransactionType {
-  INCOME = "INCOME",
-  EXPENSE = "EXPENSE",
-}
+export const TRANSACTION_TYPES = ["INCOME", "EXPENSE"] as const;
+export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
-export enum ComplaintStatus {
-  OPEN = "OPEN",
-  IN_PROGRESS = "IN_PROGRESS",
-  RESOLVED = "RESOLVED",
-  CLOSED = "CLOSED",
-}
+export const COMPLAINT_STATUSES = [
+  "OPEN",
+  "IN_PROGRESS",
+  "RESOLVED",
+  "CLOSED",
+] as const;
+export type ComplaintStatus = (typeof COMPLAINT_STATUSES)[number];
 
-export enum ComplaintSeverity {
-  LOW = "LOW",
-  MEDIUM = "MEDIUM",
-  HIGH = "HIGH",
-  CRITICAL = "CRITICAL",
-}
+export const COMPLAINT_SEVERITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
+export type ComplaintSeverity = (typeof COMPLAINT_SEVERITIES)[number];
 
-export enum ComplaintCategory {
-  ROOM_CLEANLINESS = "ROOM_CLEANLINESS",
-  ROOM_MAINTENANCE = "ROOM_MAINTENANCE",
-  NOISE = "NOISE",
-  SERVICE_SPEED = "SERVICE_SPEED",
-  FOOD_QUALITY = "FOOD_QUALITY",
-  STAFF_BEHAVIOR = "STAFF_BEHAVIOR",
-  BILLING = "BILLING",
-  OTHER = "OTHER",
-}
+export const COMPLAINT_CATEGORIES = [
+  "ROOM_CLEANLINESS",
+  "ROOM_MAINTENANCE",
+  "NOISE",
+  "SERVICE_SPEED",
+  "FOOD_QUALITY",
+  "STAFF_BEHAVIOR",
+  "BILLING",
+  "OTHER",
+] as const;
+export type ComplaintCategory = (typeof COMPLAINT_CATEGORIES)[number];
 
-export enum LoyaltyLevel {
-  BRONZE = "BRONZE",
-  SILVER = "SILVER",
-  GOLD = "GOLD",
-  PLATINUM = "PLATINUM",
-}
+export const LOYALTY_LEVELS = ["BRONZE", "SILVER", "GOLD", "PLATINUM"] as const;
+export type LoyaltyLevel = (typeof LOYALTY_LEVELS)[number];
 
-export enum ServiceCategory {
-  RESTAURANT = "RESTAURANT",
-  BAR = "BAR",
-  SPA = "SPA",
-  LAUNDRY = "LAUNDRY",
-  OTHER = "OTHER",
-}
+export const SERVICE_CATEGORIES = [
+  "RESTAURANT",
+  "BAR",
+  "SPA",
+  "LAUNDRY",
+  "OTHER",
+] as const;
+export type ServiceCategory = (typeof SERVICE_CATEGORIES)[number];
 
 export type Money = number; // integer cents
 

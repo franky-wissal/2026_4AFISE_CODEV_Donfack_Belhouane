@@ -11,7 +11,6 @@ export class RoomController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createRoomUseCase.execute({
       hotelId: body.hotelId,

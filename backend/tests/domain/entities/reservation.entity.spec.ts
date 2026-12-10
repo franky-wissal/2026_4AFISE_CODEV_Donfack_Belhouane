@@ -3,6 +3,7 @@ import { createReservation } from '@domain/entities/reservation.entity';
 
 describe('Reservation Entity', () => {
   const baseProps = {
+    hotelId: 'hotel-1',
     roomId: 'room-1',
     guestId: 'guest-1',
     checkInDate: new Date('2026-12-05T15:00:00Z'),

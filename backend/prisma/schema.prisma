@@ -26,7 +26,6 @@ model Hotel {
   roomTypes         RoomType[]
   employees         Employee[]
   reservations      Reservation[]
-  guests            Guest[]
   services          Service[]
   complaints        Complaint[]
   financialTransactions FinancialTransaction[]
@@ -84,7 +83,7 @@ model Reservation {
   hotel          Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
   room           Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
   guest          Guest       @relation(fields: [guestId], references: [id], onDelete: Cascade)
-  financialTransactions FinancialTransaction[]
+  financialTransactions FinancialTransaction[] @relation("FinancialTransactionReservation")
   complaints     Complaint[]
 }
 
@@ -212,14 +211,15 @@ model GameSession {
 }
 
 model GameState {
-  id          String   @id @default(uuid()) @db.Uuid
-  hotelId     String   @db.Uuid @unique
-  currentDay  Int      @default(1)
-  isPaused    Boolean  @default(false)
-  tickSpeed   Int      @default(1)
-  lastTick    DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(uuid()) @db.Uuid
+  hotelId          String   @db.Uuid @unique
+  currentDay       Int      @default(1)
+  currentTime      DateTime @default(now())
+  isPaused         Boolean  @default(false)
+  speedMultiplier  Float    @default(1.0)
+  lastTickAt       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  hotel       Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  hotel            Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
 }
