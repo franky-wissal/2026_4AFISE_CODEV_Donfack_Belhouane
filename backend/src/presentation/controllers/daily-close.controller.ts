@@ -6,7 +6,6 @@ export class DailyCloseController {
   constructor(private readonly dailyCloseUseCase: DailyCloseUseCase) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   async close(@Body() body: any) {
     return this.dailyCloseUseCase.execute({
       hotelId: body.hotelId,

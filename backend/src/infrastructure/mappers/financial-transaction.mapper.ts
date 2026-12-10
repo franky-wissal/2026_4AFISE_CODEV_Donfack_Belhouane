@@ -1,4 +1,4 @@
-import type { FinancialTransaction } from '@domain/entities/financial-transaction.entity';
+import { FinancialTransaction } from '@domain/entities/financial-transaction.entity';
 import type { Prisma, FinancialTransaction as PrismaFinancialTransaction } from '@prisma/client';
 
 export class FinancialTransactionMapper {
@@ -16,7 +16,7 @@ export class FinancialTransactionMapper {
     );
   }
 
-  toPrisma(domain: FinancialTransaction): Prisma.FinancialTransactionCreateInput {
+  toPrisma(domain: FinancialTransaction): Prisma.FinancialTransactionUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

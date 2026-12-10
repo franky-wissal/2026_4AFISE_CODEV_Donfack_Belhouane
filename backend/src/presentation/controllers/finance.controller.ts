@@ -11,7 +11,6 @@ export class FinanceController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createTransactionUseCase.execute({
       hotelId: body.hotelId,
