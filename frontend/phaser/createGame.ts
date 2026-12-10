@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { EngineCheckScene } from "./scenes/EngineCheckScene";
 import { phaserTheme } from "./theme";
 

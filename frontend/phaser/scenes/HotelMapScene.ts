@@ -1,74 +1,177 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 
+import { ROOM_STATUS_STYLES } from "@/features/rooms/room-status";
+import { phaserTheme } from "../theme";
+import type { MapRoom } from "../types";
+
+/**
+ * Top-down hotel map: three floors of eight rooms plus the reception hall.
+ *
+ * The scene is render-only. It never decides a room status; it paints what the
+ * data layer gives it and emits `room:click` on the game event emitter so React
+ * can show the room sheet. State transitions stay in the backend domain.
+ */
 export class HotelMapScene extends Phaser.Scene {
-  private roomSprites: Map<string, Phaser.GameObjects.Arc> = new Map();
+  static readonly KEY = "HotelMapScene";
 
-  constructor() {
-    super("HotelMapScene");
+  /** Emitted on `game.events` when the player clicks a room. Payload: room id. */
+  static readonly ROOM_CLICK_EVENT = "room:click";
+
+  private readonly tiles = new Map<string, Phaser.GameObjects.Rectangle>();
+  private readonly rooms: MapRoom[];
+  private selectedId: string | null = null;
+
+  constructor(rooms: MapRoom[]) {
+    super(HotelMapScene.KEY);
+    this.rooms = rooms;
   }
 
-  create() {
-    // Fond de l'hôtel
-    this.add
-      .image(400, 300, "hotel-bg")
-      ?.setDisplaySize(800, 600);
+  create(): void {
+    const { width } = this.scale;
+    this.cameras.main.setBackgroundColor(phaserTheme.night);
 
-    // Titre de la scène
     this.add
-      .text(400, 50, "Plan de l'hôtel", {
-        fontSize: "32px",
-        color: "#1e3a8a",
-        fontStyle: "bold",
+      .text(14, 8, "PLAN DE L'HÔTEL", {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        color: phaserTheme.textBrass,
       })
-      .setOrigin(0.5);
+      .setOrigin(0, 0);
 
-    // Légende des statuts de chambres
     this.add
-      .text(400, 555, "Vert = VACANT | Orange = RESERVED | Rouge = OCCUPIED | Gris = MAINTENANCE", {
-        fontSize: "12px",
-        color: "#6b7280",
+      .text(width - 14, 8, `${this.rooms.length} CHAMBRES`, {
+        fontFamily: "monospace",
+        fontSize: "8px",
+        color: phaserTheme.textLight,
       })
-      .setOrigin(0.5);
-  }
+      .setOrigin(1, 0)
+      .setAlpha(0.6);
 
-  renderRoom(roomId: string, x: number, y: number, status: string) {
-    const colorMap: Record<string, number> = {
-      VACANT: 0x22c55e,
-      RESERVED: 0xf59e0b,
-      OCCUPIED: 0xef4444,
-      DIRTY: 0xef4444,
-      CLEANING: 0xa855f7,
-      MAINTENANCE: 0x6b7280,
-      OUT_OF_ORDER: 0x4b5563,
-    };
+    const floors = [1, 2, 3];
+    const bandTops = [26, 88, 150];
+    const roomWidth = 44;
+    const roomHeight = 26;
+    const gapX = 5;
+    const startX = 58;
 
-    const existing = this.roomSprites.get(roomId);
-    if (existing) {
-      existing.setPosition(x, y);
-      existing.setFillStyle(colorMap[status] ?? 0x6b7280);
-    } else {
-      const sprite = this.add.circle(x, y, 15, colorMap[status] ?? 0x6b7280);
-      sprite.setInteractive({ useHandCursor: true });
-      sprite.on("pointerdown", () => {
-        this.events.emit("room:click", roomId);
+    floors.forEach((floor, index) => {
+      const top = bandTops[index];
+
+      // Floor slab
+      this.add
+        .rectangle(8, top, width - 16, 54, phaserTheme.nightSoft)
+        .setOrigin(0, 0)
+        .setStrokeStyle(1, phaserTheme.nightLine);
+
+      this.add
+        .text(14, top + 5, `ÉTAGE ${floor}`, {
+          fontFamily: "monospace",
+          fontSize: "7px",
+          color: phaserTheme.textBrass,
+        })
+        .setOrigin(0, 0);
+
+      // Corridor line
+      this.add
+        .rectangle(8, top + 50, width - 16, 1, phaserTheme.nightLine)
+        .setOrigin(0, 0)
+        .setAlpha(0.8);
+
+      const floorRooms = this.rooms
+        .filter((room) => room.floor === floor)
+        .sort((a, b) => a.number.localeCompare(b.number));
+
+      floorRooms.forEach((room, roomIndex) => {
+        const x = startX + roomIndex * (roomWidth + gapX);
+        const y = top + 16;
+        this.drawRoom(room, x, y, roomWidth, roomHeight);
       });
-      this.roomSprites.set(roomId, sprite);
+    });
+
+    // Reception hall
+    const receptionTop = 212;
+    this.add
+      .rectangle(8, receptionTop, width - 16, 30, phaserTheme.nightSoft)
+      .setOrigin(0, 0)
+      .setStrokeStyle(1, phaserTheme.nightLine);
+
+    this.add
+      .text(width / 2, receptionTop + 15, "RÉCEPTION · HALL · RESTAURANT", {
+        fontFamily: "monospace",
+        fontSize: "8px",
+        color: phaserTheme.textLight,
+      })
+      .setOrigin(0.5)
+      .setAlpha(0.75);
+
+    this.add
+      .text(width / 2, 256, "Cliquez sur une chambre pour afficher sa fiche", {
+        fontFamily: "monospace",
+        fontSize: "7px",
+        color: phaserTheme.textLight,
+      })
+      .setOrigin(0.5)
+      .setAlpha(0.45);
+  }
+
+  /** Paints one room tile and wires hover/click feedback. */
+  private drawRoom(room: MapRoom, x: number, y: number, width: number, height: number): void {
+    const style = ROOM_STATUS_STYLES[room.status];
+
+    const tile = this.add
+      .rectangle(x, y, width, height, style.mapColor)
+      .setOrigin(0, 0)
+      .setStrokeStyle(1, phaserTheme.nightLine)
+      .setInteractive({ useHandCursor: true });
+
+    const label = this.add
+      .text(x + width / 2, y + height / 2, room.number, {
+        fontFamily: "monospace",
+        fontSize: "9px",
+        color: phaserTheme.textLight,
+      })
+      .setOrigin(0.5);
+
+    tile.on("pointerover", () => {
+      tile.setFillStyle(style.mapColorHover);
+      tile.setStrokeStyle(2, phaserTheme.brass);
+      label.setColor(phaserTheme.textBrass);
+    });
+
+    tile.on("pointerout", () => {
+      tile.setFillStyle(style.mapColor);
+      this.applyStroke(tile, room.id);
+      label.setColor(phaserTheme.textLight);
+    });
+
+    tile.on("pointerdown", () => {
+      this.selectRoom(room.id);
+      this.game.events.emit(HotelMapScene.ROOM_CLICK_EVENT, room.id);
+    });
+
+    this.tiles.set(room.id, tile);
+    if (this.selectedId === room.id) this.applyStroke(tile, room.id);
+  }
+
+  /** Draws the ivory outline on the selected tile, a thin line on the others. */
+  private applyStroke(tile: Phaser.GameObjects.Rectangle, roomId: string): void {
+    if (roomId === this.selectedId) {
+      tile.setStrokeStyle(2, phaserTheme.ivory);
+    } else {
+      tile.setStrokeStyle(1, phaserTheme.nightLine);
     }
   }
 
-  updateRoomStatus(roomId: string, status: string) {
-    const sprite = this.roomSprites.get(roomId);
-    if (sprite) {
-      const colorMap: Record<string, number> = {
-        VACANT: 0x22c55e,
-        RESERVED: 0xf59e0b,
-        OCCUPIED: 0xef4444,
-        DIRTY: 0xef4444,
-        CLEANING: 0xa855f7,
-        MAINTENANCE: 0x6b7280,
-        OUT_OF_ORDER: 0x4b5563,
-      };
-      sprite.setFillStyle(colorMap[status] ?? 0x6b7280);
-    }
+  /** Highlights a room without emitting `room:click` (React owns the selection). */
+  selectRoom(roomId: string | null): void {
+    this.selectedId = roomId;
+    this.tiles.forEach((tile, id) => this.applyStroke(tile, id));
+  }
+
+  /** Repaints a tile when its status changes (used once the API is wired). */
+  updateRoomStatus(roomId: string, status: MapRoom["status"]): void {
+    const tile = this.tiles.get(roomId);
+    if (!tile) return;
+    tile.setFillStyle(ROOM_STATUS_STYLES[status].mapColor);
   }
 }

@@ -2,6 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-50 text-gray-900;
+/*
+ * Design tokens for Hotel Empire.
+ *
+ * Every component uses the semantic classes (bg-canvas, text-ink, border-line,
+ * bg-night, text-brass, rounded-card, shadow-card, w-sidebar...). They are
+ * declared here as RGB triplets so Tailwind can apply opacity modifiers
+ * (bg-surface/90) and so the same palette can be mirrored in phaser/theme.ts.
+ */
+:root {
+  /* Surfaces */
+  --color-canvas: 244 245 247;
+  --color-surface: 255 255 255;
+  --color-surface-muted: 246 247 249;
+  --color-line: 226 230 236;
+
+  /* Text */
+  --color-ink: 16 24 40;
+  --color-ink-muted: 71 84 103;
+  --color-ink-subtle: 120 132 150;
+
+  /* Dark navigation ("night" palette, shared with the Phaser theme) */
+  --color-night: 16 24 40;
+  --color-night-soft: 30 41 64;
+  --color-night-line: 41 53 80;
+
+  /* Brand accent */
+  --color-brass: 184 149 90;
+  --color-brass-soft: 245 236 218;
+  --color-brass-strong: 138 109 59;
+
+  /* Feedback */
+  --color-success: 22 163 74;
+  --color-warning: 217 119 6;
+  --color-danger: 220 38 38;
+  --color-info: 37 99 235;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  /* Keep focus visibility consistent with the brass accent. */
+  :focus-visible {
+    @apply outline-none;
+  }
+
+  ::selection {
+    @apply bg-brass/30;
+  }
+
+  /* Room grid and pixel-art canvases must never be smoothed. */
+  canvas {
+    image-rendering: pixelated;
+  }
+}
+
+@layer utilities {
+  /* Scrollbar used by the room list and the sidebar, kept discreet. */
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--color-line)) transparent;
+  }
 }
