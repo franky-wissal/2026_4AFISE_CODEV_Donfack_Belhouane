@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-/** Official milestone in which a module is planned (milestones/M*/README.md). */
+/** Official milestone in which a module is planned (see milestones/README.md). */
 export type PlannedMilestone = "M3" | "M4" | "M5";
 
 export interface NavItem {

@@ -22,7 +22,11 @@
       "@shared/*": ["../shared/*"],
       "@lib/*": ["./lib/*"],
       "@components/*": ["./components/*"],
-      "@phaser/*": ["./phaser/*"]
+      "@phaser/*": ["./phaser/*"],
+      // `../shared/validation.ts` imports zod, but zod is installed in
+      // frontend/node_modules, which is not on the resolution path from
+      // `shared/`. Point it here explicitly (see next.config.mjs for webpack).
+      "zod": ["./node_modules/zod"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

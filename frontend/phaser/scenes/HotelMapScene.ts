@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 
 export class HotelMapScene extends Phaser.Scene {
-  private roomSprites: Map<string, Phaser.GameObjects.Sprite> = new Map();
+  private roomSprites: Map<string, Phaser.GameObjects.Arc> = new Map();
 
   constructor() {
     super("HotelMapScene");
@@ -45,12 +45,12 @@ export class HotelMapScene extends Phaser.Scene {
     const existing = this.roomSprites.get(roomId);
     if (existing) {
       existing.setPosition(x, y);
-      existing.setTint(colorMap[status] ?? 0x6b7280);
+      existing.setFillStyle(colorMap[status] ?? 0x6b7280);
     } else {
       const sprite = this.add.circle(x, y, 15, colorMap[status] ?? 0x6b7280);
       sprite.setInteractive({ useHandCursor: true });
       sprite.on("pointerdown", () => {
-        this.scene.events.emit("room:click", roomId);
+        this.events.emit("room:click", roomId);
       });
       this.roomSprites.set(roomId, sprite);
     }
@@ -68,7 +68,7 @@ export class HotelMapScene extends Phaser.Scene {
         MAINTENANCE: 0x6b7280,
         OUT_OF_ORDER: 0x4b5563,
       };
-      sprite.setTint(colorMap[status] ?? 0x6b7280);
+      sprite.setFillStyle(colorMap[status] ?? 0x6b7280);
     }
   }
 }
