@@ -1,0 +1,17 @@
+# Build context is the repository root: the images need shared/ too.
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+.git
+.github
+docs
+milestones
+skills
+agents
+.env
+.env.*
+*.md
+!shared/**/*.md
