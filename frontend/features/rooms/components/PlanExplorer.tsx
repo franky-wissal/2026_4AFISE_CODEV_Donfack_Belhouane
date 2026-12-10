@@ -2,33 +2,131 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, BedDouble, Sparkles, UserRound } from "lucide-react";
+import { ArrowUpRight, BedDouble, ClipboardList, Gamepad2, Sparkles, UserRound } from "lucide-react";
 
-import { Badge } from "@/components/ui/Badge";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { HotelMapCanvas } from "@/features/game/components/HotelMapCanvas";
-import { demoRooms, type DemoRoomView } from "@/lib/demo/hotel";
+import { HotelMapCanvas, type HotelGameStats } from "@/features/game/components/HotelMapCanvas";
+import {
+  demoHotel,
+  demoReservations,
+  demoRooms,
+  demoTasks,
+  getDashboardSummary,
+  type DemoRoomView,
+} from "@/lib/demo/hotel";
 import { formatDay, formatEuros, formatPercent } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import {
   LOYALTY_LABELS,
   ROOM_STATUS_ORDER,
   ROOM_STATUS_STYLES,
+  TASK_STATUS_LABELS,
 } from "@/features/rooms/room-status";
-import type { MapRoom } from "@/phaser/types";
+import type { MapRoom, MapWalker } from "@/phaser/types";
 
 /** Stable list handed to Phaser: rebuilt only if the dataset itself changes. */
-const MAP_ROOMS: MapRoom[] = demoRooms.map(({ id, number, floor, status }) => ({
-  id,
-  number,
-  floor,
-  status,
-}));
+const MAP_ROOMS: MapRoom[] = demoRooms.map(
+  ({ id, number, floor, status, typeName, guestName, cleanliness, pricePerNightCents }) => ({
+    id,
+    number,
+    floor,
+    status,
+    typeName,
+    guestName,
+    cleanliness,
+    pricePerNightCents,
+  }),
+);
 
 /**
- * Interactive plan: the Phaser canvas on the left, the room sheet on the right.
- * Selection lives here, not in the scene — the scene only emits clicks.
+ * Cosmetic roster: who may be seen walking on the map. Built from the demo
+ * dataset, but it does not derive any business value — the scene only uses it
+ * to animate characters and narrate the hall.
+ */
+function buildWalkers(): MapWalker[] {
+  const walkers: MapWalker[] = [];
+
+  for (const room of demoRooms) {
+    if (room.status === "OCCUPIED" && room.guestName) {
+      walkers.push({ kind: "guest", roomId: room.id, label: room.guestName });
+      continue;
+    }
+
+    if (room.status === "RESERVED") {
+      const reservation = demoReservations.find(
+        (candidate) =>
+          candidate.roomNumber === room.number &&
+          (candidate.status === "CONFIRMED" || candidate.status === "PENDING"),
+      );
+      walkers.push({
+        kind: "guest",
+        roomId: room.id,
+        label: reservation?.guestName ?? `Arrivée chambre ${room.number}`,
+      });
+      continue;
+    }
+
+    if (room.status === "CLEANING" || room.status === "DIRTY") {
+      const task = demoTasks.find(
+        (candidate) =>
+          candidate.roomNumber === room.number &&
+          candidate.type === "CLEAN_ROOM" &&
+          candidate.status !== "COMPLETED" &&
+          candidate.status !== "CANCELLED",
+      );
+      walkers.push({
+        kind: "housekeeper",
+        roomId: room.id,
+        label: task?.employeeName ?? "Équipe d'entretien",
+      });
+      continue;
+    }
+
+    if (room.status === "MAINTENANCE") {
+      const task = demoTasks.find(
+        (candidate) =>
+          candidate.roomNumber === room.number && candidate.type === "FIX_MAINTENANCE",
+      );
+      walkers.push({
+        kind: "maintenance",
+        roomId: room.id,
+        label: task?.employeeName ?? "Maintenance",
+      });
+    }
+  }
+
+  return walkers;
+}
+
+const MAP_WALKERS = buildWalkers();
+
+const OPEN_TASKS = demoTasks.filter(
+  (task) => task.status === "IN_PROGRESS" || task.status === "PENDING",
+);
+
+const TASK_TONES: Record<string, BadgeTone> = {
+  PENDING: "warning",
+  IN_PROGRESS: "info",
+  COMPLETED: "success",
+  CANCELLED: "neutral",
+};
+
+const summary = getDashboardSummary();
+const GAME_STATS: HotelGameStats = {
+  day: demoHotel.day,
+  budgetCents: demoHotel.budgetCents,
+  reputation: demoHotel.reputationScore,
+  occupancyRate: summary.occupancyRate,
+  occupiedRooms: summary.occupiedRooms,
+  sellableRooms: summary.sellableRooms,
+};
+
+/**
+ * Interactive game view: the animated Phaser hotel on the left, the room sheet
+ * on the right. Selection lives here, not in the scene — the scene only emits
+ * clicks and cosmetic walker arrivals.
  */
 export function PlanExplorer() {
   const [selectedId, setSelectedId] = useState<string>(demoRooms[0]?.id ?? "");
@@ -43,19 +141,37 @@ export function PlanExplorer() {
   }, []);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="space-y-4">
-        <HotelMapCanvas rooms={MAP_ROOMS} selectedRoomId={selectedId} onRoomClick={setSelectedId} />
+        <HotelMapCanvas
+          rooms={MAP_ROOMS}
+          walkers={MAP_WALKERS}
+          selectedRoomId={selectedId}
+          stats={GAME_STATS}
+          onRoomClick={setSelectedId}
+        />
 
         <Card>
-          <CardHeader title="Légende" description="Un clic sur le plan sélectionne la chambre" />
+          <CardHeader
+            title="Légende"
+            description="Cliquez sur une chambre du plan pour ouvrir sa fiche"
+            action={
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                <Gamepad2 aria-hidden="true" className="size-4 text-brass-strong" />
+                24 chambres
+              </span>
+            }
+          />
           <CardBody>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
               {ROOM_STATUS_ORDER.map((status) => {
                 const style = ROOM_STATUS_STYLES[status];
                 return (
                   <li key={status} className="flex items-center gap-2 text-xs text-ink-muted">
-                    <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-sm", style.dotClass)} />
+                    <span
+                      aria-hidden="true"
+                      className={cn("size-2.5 shrink-0 rounded-sm", style.dotClass)}
+                    />
                     <span className="truncate">{style.label}</span>
                     <span className="ml-auto font-mono tabular-nums text-ink-subtle">
                       {counts.get(status) ?? 0}
@@ -64,14 +180,78 @@ export function PlanExplorer() {
                 );
               })}
             </ul>
+
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-3 text-xs text-ink-muted">
+              <span className="font-medium text-ink">Sur le plan :</span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-sky-300" />
+                Clients
+              </span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-teal-400" />
+                Entretien
+              </span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-amber-400" />
+                Maintenance
+              </span>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-brass" />
+                Réception
+              </span>
+            </div>
           </CardBody>
         </Card>
       </div>
 
-      <div className="lg:sticky lg:top-24 lg:self-start">
+      <div className="space-y-4">
         {selected ? <SelectedRoomCard room={selected} /> : null}
+        <TasksCard />
       </div>
     </div>
+  );
+}
+
+function TasksCard() {
+  return (
+    <Card>
+      <CardHeader
+        title="Objectifs du jour"
+        description="Les tâches encore ouvertes sur le terrain"
+        action={
+          <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+            <ClipboardList aria-hidden="true" className="size-4 text-brass-strong" />
+            {OPEN_TASKS.length}
+          </span>
+        }
+      />
+      <CardBody className="space-y-3">
+        <ul className="space-y-3">
+          {OPEN_TASKS.map((task) => (
+            <li key={task.id} className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink">{task.description}</p>
+                <p className="truncate text-xs text-ink-muted">
+                  {task.employeeName}
+                  {task.roomNumber ? ` · Ch. ${task.roomNumber}` : ""} · {task.dueAt}
+                </p>
+              </div>
+              <Badge tone={TASK_TONES[task.status] ?? "neutral"}>
+                {TASK_STATUS_LABELS[task.status] ?? task.status}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          href="/personnel"
+          className="inline-flex items-center gap-1 text-sm font-medium text-brass-strong hover:underline"
+        >
+          Voir le tableau du personnel
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </Link>
+      </CardBody>
+    </Card>
   );
 }
 
@@ -85,7 +265,6 @@ function SelectedRoomCard({ room }: { room: DemoRoomView }) {
         description={`${room.typeName} · Étage ${room.floor}`}
         action={<Badge tone={style.tone}>{style.label}</Badge>}
       />
-
       <CardBody className="space-y-4">
         <dl className="space-y-2.5 text-sm">
           <Row icon={BedDouble} label="Capacité" value={`${room.capacity} personnes`} />
