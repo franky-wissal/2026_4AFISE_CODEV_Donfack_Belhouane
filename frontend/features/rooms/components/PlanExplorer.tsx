@@ -45,7 +45,7 @@ export function PlanExplorer() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-4">
-        <HotelMapCanvas rooms={MAP_ROOMS} onRoomClick={setSelectedId} />
+        <HotelMapCanvas rooms={MAP_ROOMS} selectedRoomId={selectedId} onRoomClick={setSelectedId} />
 
         <Card>
           <CardHeader title="Légende" description="Un clic sur le plan sélectionne la chambre" />

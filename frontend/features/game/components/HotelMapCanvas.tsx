@@ -6,11 +6,18 @@ import type * as Phaser from "phaser";
 import { Spinner } from "@/components/ui/Spinner";
 import type { MapRoom } from "@/phaser/types";
 
-/** Event name mirrored from HotelMapScene (imported here would pull Phaser into SSR). */
+/** Event name mirrored from HotelMapScene (importing it here would pull Phaser into SSR). */
 const ROOM_CLICK_EVENT = "room:click";
+const SCENE_KEY = "HotelMapScene";
+
+interface HotelMapSceneHandle {
+  selectRoom?: (roomId: string | null) => void;
+}
 
 export interface HotelMapCanvasProps {
   rooms: MapRoom[];
+  /** Highlighted room; React owns the selection, the scene only paints it. */
+  selectedRoomId?: string;
   /** Called with the room id when the player clicks a room on the map. */
   onRoomClick: (roomId: string) => void;
   /** Rendered under the canvas, e.g. the selected room sheet. */
@@ -24,8 +31,14 @@ export interface HotelMapCanvasProps {
  * reaches the server bundle. The game is destroyed on unmount, which also
  * detaches every pointer listener — no leak across client navigations.
  */
-export function HotelMapCanvas({ rooms, onRoomClick, children }: HotelMapCanvasProps) {
+export function HotelMapCanvas({
+  rooms,
+  selectedRoomId,
+  onRoomClick,
+  children,
+}: HotelMapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const gameRef = useRef<Phaser.Game | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onRoomClickRef = useRef(onRoomClick);
@@ -35,11 +48,10 @@ export function HotelMapCanvas({ rooms, onRoomClick, children }: HotelMapCanvasP
     const parent = containerRef.current;
     if (!parent) return;
 
-    let game: Phaser.Game | undefined;
     let disposed = false;
 
-    // Keep the ref stable for the lifetime of the effect: React must not see a
-    // detached node if the component re-renders before Phaser boots.
+    // Keep a stable host: React must not see a detached node if the component
+    // re-renders before Phaser boots.
     const host = document.createElement("div");
     host.className = "h-full w-full";
     parent.appendChild(host);
@@ -47,7 +59,8 @@ export function HotelMapCanvas({ rooms, onRoomClick, children }: HotelMapCanvasP
     import("@/phaser/createHotelMap")
       .then(({ createHotelMap }) => {
         if (disposed) return;
-        game = createHotelMap(host, rooms);
+        const game = createHotelMap(host, rooms);
+        gameRef.current = game;
         game.events.on(ROOM_CLICK_EVENT, (roomId: string) => {
           onRoomClickRef.current(roomId);
         });
@@ -60,10 +73,19 @@ export function HotelMapCanvas({ rooms, onRoomClick, children }: HotelMapCanvasP
 
     return () => {
       disposed = true;
-      game?.destroy(true);
+      gameRef.current?.destroy(true);
+      gameRef.current = null;
       host.remove();
     };
   }, [rooms]);
+
+  // Paint the selection once the game exists, and on every change afterwards.
+  useEffect(() => {
+    const game = gameRef.current;
+    if (!game || !ready) return;
+    const scene = game.scene.getScene(SCENE_KEY) as HotelMapSceneHandle | null;
+    scene?.selectRoom?.(selectedRoomId ?? null);
+  }, [selectedRoomId, ready]);
 
   return (
     <div className="space-y-4">

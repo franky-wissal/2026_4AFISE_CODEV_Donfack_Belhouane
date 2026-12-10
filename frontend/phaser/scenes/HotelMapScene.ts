@@ -19,6 +19,7 @@ export class HotelMapScene extends Phaser.Scene {
 
   private readonly tiles = new Map<string, Phaser.GameObjects.Rectangle>();
   private readonly rooms: MapRoom[];
+  private selectedId: string | null = null;
 
   constructor(rooms: MapRoom[]) {
     super(HotelMapScene.KEY);
@@ -139,15 +140,32 @@ export class HotelMapScene extends Phaser.Scene {
 
     tile.on("pointerout", () => {
       tile.setFillStyle(style.mapColor);
-      tile.setStrokeStyle(1, phaserTheme.nightLine);
+      this.applyStroke(tile, room.id);
       label.setColor(phaserTheme.textLight);
     });
 
     tile.on("pointerdown", () => {
+      this.selectRoom(room.id);
       this.game.events.emit(HotelMapScene.ROOM_CLICK_EVENT, room.id);
     });
 
     this.tiles.set(room.id, tile);
+    if (this.selectedId === room.id) this.applyStroke(tile, room.id);
+  }
+
+  /** Draws the ivory outline on the selected tile, a thin line on the others. */
+  private applyStroke(tile: Phaser.GameObjects.Rectangle, roomId: string): void {
+    if (roomId === this.selectedId) {
+      tile.setStrokeStyle(2, phaserTheme.ivory);
+    } else {
+      tile.setStrokeStyle(1, phaserTheme.nightLine);
+    }
+  }
+
+  /** Highlights a room without emitting `room:click` (React owns the selection). */
+  selectRoom(roomId: string | null): void {
+    this.selectedId = roomId;
+    this.tiles.forEach((tile, id) => this.applyStroke(tile, id));
   }
 
   /** Repaints a tile when its status changes (used once the API is wired). */
