@@ -40,6 +40,10 @@ jobs:
         run: npx prisma generate
         env:
           DATABASE_URL: postgresql://hoteluser:hotelpass@localhost:5432/hotel_empire_test?schema=public
+      - name: Type check
+        run: npx tsc --noEmit
+        env:
+          DATABASE_URL: postgresql://hoteluser:hotelpass@localhost:5432/hotel_empire_test?schema=public
       - name: Run migrations
         run: npx prisma migrate deploy
         env:
@@ -67,6 +71,10 @@ jobs:
         run: npm ci
       - name: Run frontend tests
         run: npm test -- --run
+      - name: Build (type check included)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
 
   docker:
     needs: [backend, frontend]
