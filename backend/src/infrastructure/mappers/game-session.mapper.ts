@@ -1,4 +1,4 @@
-import type { GameSession } from '@domain/entities/game-session.entity';
+import { GameSession } from '@domain/entities/game-session.entity';
 import type { Prisma, GameSession as PrismaGameSession } from '@prisma/client';
 
 export class GameSessionMapper {
@@ -16,7 +16,7 @@ export class GameSessionMapper {
     );
   }
 
-  toPrisma(domain: GameSession): Prisma.GameSessionCreateInput {
+  toPrisma(domain: GameSession): Prisma.GameSessionUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

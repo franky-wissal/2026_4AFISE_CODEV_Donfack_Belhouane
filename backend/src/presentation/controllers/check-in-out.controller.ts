@@ -10,7 +10,6 @@ export class CheckInOutController {
   ) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   async checkIn(@Body() body: any) {
     return this.checkInUseCase.execute({ reservationId: body.reservationId });
   }
@@ -21,7 +20,6 @@ export class CheckOutController {
   constructor(private readonly checkOutUseCase: CheckOutUseCase) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   async checkOut(@Body() body: any) {
     return this.checkOutUseCase.execute({ reservationId: body.reservationId });
   }

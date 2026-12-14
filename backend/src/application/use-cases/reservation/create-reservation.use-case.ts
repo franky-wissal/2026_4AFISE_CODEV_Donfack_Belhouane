@@ -30,6 +30,7 @@ export class CreateReservationUseCase {
     }
 
     const reservation = createReservation({
+      hotelId: room.hotelId,
       roomId: request.roomId,
       guestId: request.guestId,
       checkInDate: request.checkInDate,

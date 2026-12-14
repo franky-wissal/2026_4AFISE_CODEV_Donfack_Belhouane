@@ -8,7 +8,6 @@ export class GuestController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return { id: 'guest-placeholder', ...body };
   }
