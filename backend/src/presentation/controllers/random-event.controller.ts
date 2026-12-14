@@ -6,7 +6,6 @@ export class RandomEventController {
   constructor(private readonly triggerRandomEventUseCase: TriggerRandomEventUseCase) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   async trigger(@Body() body: any) {
     return this.triggerRandomEventUseCase.execute(body.hotelId, new Date(body.date));
   }

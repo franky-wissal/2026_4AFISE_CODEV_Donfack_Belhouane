@@ -1,11 +1,11 @@
 import type { Guest } from '../entities/guest.entity';
 import type { EntityId } from '@shared/enums';
 
-export interface IGuestRepository {
-  findById(id: EntityId): Promise<Guest | null>;
-  findByEmail(email: string): Promise<Guest | null>;
-  findAll(): Promise<Guest[]>;
-  create(guest: Guest): Promise<Guest>;
-  update(guest: Guest): Promise<Guest>;
-  delete(id: EntityId): Promise<void>;
+export abstract class IGuestRepository {
+  abstract findById(id: EntityId): Promise<Guest | null>;
+  abstract findByEmail(email: string): Promise<Guest | null>;
+  abstract findAll(): Promise<Guest[]>;
+  abstract create(guest: Guest): Promise<Guest>;
+  abstract update(guest: Guest): Promise<Guest>;
+  abstract delete(id: EntityId): Promise<void>;
 }

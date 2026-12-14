@@ -11,7 +11,6 @@ export class ServiceController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createServiceUseCase.execute({
       hotelId: body.hotelId,

@@ -1,4 +1,4 @@
-import type { Guest } from '@domain/entities/guest.entity';
+import { Guest } from '@domain/entities/guest.entity';
 import type { Prisma, Guest as PrismaGuest } from '@prisma/client';
 
 export class GuestMapper {
@@ -16,7 +16,7 @@ export class GuestMapper {
     );
   }
 
-  toPrisma(domain: Guest): Prisma.GuestCreateInput {
+  toPrisma(domain: Guest): Prisma.GuestUncheckedCreateInput {
     return {
       id: domain.id,
       name: domain.name,
