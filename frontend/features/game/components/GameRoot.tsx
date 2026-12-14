@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { attachSounds } from "../audio/sfx";
 import { createGameStore } from "../state/gameStore";
 import { GameStoreProvider, useGameState } from "../state/GameStoreContext";
 import { GameViewport } from "./GameViewport";
@@ -57,6 +58,8 @@ export function GameRoot() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [store]);
+
+  useEffect(() => attachSounds(store), [store]);
 
   return (
     <GameStoreProvider store={store}>

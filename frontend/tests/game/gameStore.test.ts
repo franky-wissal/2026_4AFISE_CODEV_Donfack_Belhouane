@@ -238,6 +238,9 @@ describe("game store — a whole stay", () => {
         if (store.getState().overlay) store.actions.closeOverlay();
       }
     }
+    expect(store.getState().sim.rooms["101"]?.status).toBe("CLEANING");
+    press(store, "door:101");
+    store.actions.finishWork();
     expect(store.getState().sim.rooms["101"]?.status).toBe("VACANT");
   });
 
@@ -359,6 +362,9 @@ describe("game store — pause, clock and settings", () => {
       other.actions.finishWork();
     }
     expect(remainingTasks(other.getState().sim.rooms["103"]!)).toEqual([]);
+    expect(other.getState().sim.rooms["103"]?.status).toBe("CLEANING");
+    press(other, "door:103");
+    other.actions.finishWork();
     expect(other.getState().sim.rooms["103"]?.status).toBe("VACANT");
   });
 
@@ -369,6 +375,8 @@ describe("game store — pause, clock and settings", () => {
       showControls: true,
       showQuestMarkers: true,
       lighting: false,
+      sound: true,
+      reducedMotion: false,
     });
   });
 

@@ -1,5 +1,6 @@
 import { PROP_SIZES, type PropTexture } from "../world/propCatalog";
 import { P } from "./palette";
+import { EXTENSION_PROP_ART } from "./extensionProps";
 import { WING_PROP_ART } from "./wingProps";
 import {
   bevel,
@@ -676,6 +677,7 @@ export const PROP_ART: Record<PropTexture, Draw> = {
   "round-table": roundTable,
   "rope-stanchions": ropeStanchions,
   ...WING_PROP_ART,
+  ...EXTENSION_PROP_ART,
 };
 
 export { PROP_SIZES };

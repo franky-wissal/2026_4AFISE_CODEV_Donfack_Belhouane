@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { formatMoneyFromCents } from "@/lib/utils/format";
 import type { InteractableId } from "../../content/ids";
 import { INTERACTIONS, type PanelContent } from "../../content/interactables";
 import { formatClock } from "@/phaser/world/ambience";
@@ -9,11 +8,12 @@ import type { SimState } from "../../sim/types";
 import { useGameState, useGameStore } from "../../state/GameStoreContext";
 import { STATUS_COLOR, STATUS_LABEL } from "./DeskPanels";
 import { KeyCap } from "./KeyCap";
+import { OfficeComputer, PreAssignment, RulesNotebook, StaffBoard } from "./ManagementPanels";
 import { Stars } from "./Stars";
 
 const SERVER_NOTE: Record<PanelContent["availableIn"], string> = {
   live: "Mode démo : données de votre partie (moteur local). Liaison serveur au jalon M4.",
-  "M3.6": "Le recrutement ouvrira avec le développement de l'hôtel (jalon M3.6).",
+  "M3.6": "Mode démo : votre équipe (moteur local). Liaison serveur au jalon M4.",
   "M3.3": "Liaison avec le serveur de l'hôtel : bientôt disponible.",
   M5: "Disponible avec le système de score.",
 };
@@ -83,41 +83,6 @@ function LedgerLive({ sim }: { sim: SimState }) {
   );
 }
 
-function FinanceLive({ sim }: { sim: SimState }) {
-  const revenue = sim.today.revenue.reduce((a, l) => a + l.amount, 0);
-  const expenses = sim.today.expenses.reduce((a, l) => a + l.amount, 0);
-  return (
-    <div className="mt-3 space-y-1 text-lg leading-6">
-      <p>&gt; Trésorerie : {formatMoneyFromCents(sim.money)}</p>
-      <p>
-        &gt; Aujourd&apos;hui : +{formatMoneyFromCents(revenue)} / −{formatMoneyFromCents(expenses)}
-      </p>
-      <p>
-        &gt; Charges quotidiennes : {formatMoneyFromCents(1_000 * sim.roomOrder.length)} (à 23 h)
-      </p>
-      <p>
-        &gt; Linge : {sim.laundry.clean} propre(s), {sim.laundry.dirty} sale(s)
-      </p>
-      <p className="flex items-center gap-2">
-        &gt; Réputation : <Stars value={sim.stars} />
-      </p>
-      {sim.history.length > 0 ? (
-        <>
-          <p className="mt-2">&gt; Derniers jours :</p>
-          <ul className="text-base">
-            {sim.history.slice(-5).map((d) => (
-              <li key={d.day}>
-                [J{d.day}] résultat {formatMoneyFromCents(d.revenue - d.expenses)} · satisfaction{" "}
-                {d.satisfaction} · {d.arrivals} arrivée(s)
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
 function ReviewsLive({ sim }: { sim: SimState }) {
   if (sim.reviews.length === 0) {
     return (
@@ -140,7 +105,9 @@ function ReviewsLive({ sim }: { sim: SimState }) {
 
 function LiveData({ id, sim }: { id: InteractableId; sim: SimState }) {
   if (id === "ledger") return <LedgerLive sim={sim} />;
-  if (id === "office-computer") return <FinanceLive sim={sim} />;
+  if (id === "office-computer") return <OfficeComputer sim={sim} />;
+  if (id === "staff-board") return <StaffBoard sim={sim} />;
+  if (id === "notice-board") return <RulesNotebook compact />;
   if (id === "guestbook") return <ReviewsLive sim={sim} />;
   return null;
 }
@@ -217,13 +184,14 @@ function LedgerPanel({
 function PaperPanel({
   panel,
   onClose,
+  live,
 }: {
   panel: PanelContent;
   onClose: () => void;
   live?: React.ReactNode;
 }) {
   return (
-    <div className="gui-paper w-full max-w-xl rotate-[-0.6deg] p-6">
+    <div className="gui-paper max-h-[88vh] w-full max-w-2xl rotate-[-0.6deg] overflow-y-auto p-6">
       <span
         aria-hidden="true"
         className="absolute left-1/2 top-2 size-3 -translate-x-1/2 bg-red-700 shadow-[0_0_0_2px_#1b1422]"
@@ -234,7 +202,13 @@ function PaperPanel({
       </h2>
       <p className="mt-3 text-lg leading-6">{panel.intro}</p>
       <Actions panel={panel} tone="light" />
-      <p className="mt-4 text-right text-lg italic">— La direction</p>
+      {live ? (
+        <div className="mt-4 border-t-2 border-dashed border-sepia/20 pt-3">
+          <p className="mb-2 font-title text-xs leading-5 text-wine">Carnet des règles</p>
+          {live}
+        </div>
+      ) : null}
+      <p className="mt-4 text-right text-lg italic">— La propriétaire</p>
       <CloseHint onClose={onClose} tone="light" />
     </div>
   );
@@ -243,13 +217,14 @@ function PaperPanel({
 function CorkPanel({
   panel,
   onClose,
+  live,
 }: {
   panel: PanelContent;
   onClose: () => void;
   live?: React.ReactNode;
 }) {
   return (
-    <div className="gui-cork w-full max-w-2xl p-6">
+    <div className="gui-cork max-h-[90vh] w-full max-w-4xl overflow-y-auto p-6">
       <div className="gui-paper p-5">
         <p className="text-sm uppercase tracking-widest text-wine">{panel.location}</p>
         <h2 id="panel-title" className="mt-1 font-title text-sm leading-6 text-wine">
@@ -257,7 +232,8 @@ function CorkPanel({
         </h2>
         <p className="mt-3 text-lg leading-6">{panel.intro}</p>
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      {live ? <div className="mt-4">{live}</div> : null}
+      <div className={`mt-4 grid gap-3 sm:grid-cols-2 ${live ? "hidden" : ""}`}>
         {panel.actions.map((action, i) => (
           <p
             key={action}
@@ -285,7 +261,7 @@ function TerminalPanel({
   live?: React.ReactNode;
 }) {
   return (
-    <div className="gui-terminal w-full max-w-2xl p-6 font-pixel">
+    <div className="gui-terminal max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6 font-pixel">
       <p className="text-base text-screen-dim">HOTEL EMPIRE OS v0.3 — {panel.location}</p>
       <h2 id="panel-title" className="mt-2 font-title text-sm leading-6">
         {panel.title}
@@ -349,7 +325,11 @@ export function GamePanel({ id }: { id: InteractableId }) {
         <Body
           panel={panel}
           onClose={close}
-          live={panel.availableIn === "live" ? <LiveData id={id} sim={sim} /> : undefined}
+          live={
+            panel.availableIn === "live" || panel.availableIn === "M3.6" ? (
+              <LiveData id={id} sim={sim} />
+            ) : undefined
+          }
         />
       </div>
     </div>

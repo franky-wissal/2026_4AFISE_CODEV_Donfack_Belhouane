@@ -1,12 +1,15 @@
 import * as Phaser from "phaser";
+import { absNow } from "@/features/game/sim/model";
 import { openRequestOf } from "@/features/game/sim/requests";
+import { RULES } from "@/features/game/sim/rules";
 import type { Guest, SimState } from "@/features/game/sim/types";
 import type { GameStore } from "@/features/game/state/gameStore";
 import { CHAR_H, frameIndex, type CharDir } from "../art/characters";
 import { charTextureKey } from "../art/registerTextures";
+import { LOUNGE_SEATS, TABLE_SEATS } from "../world/extensions";
 import { inRect, type Point } from "../world/grid";
 import { ENTRY_POINT, QUEUE_SLOTS } from "../world/hotelMap";
-import { findPath } from "../world/pathfinding";
+import { findRoute, type RouteStep } from "../world/pathfinding";
 import { roomLayoutOf } from "../world/westWing";
 
 /**
@@ -24,7 +27,7 @@ interface Actor {
   shadow: Phaser.GameObjects.Image;
   bubble: Phaser.GameObjects.Image;
   gauge: Phaser.GameObjects.Graphics;
-  path: Point[];
+  path: RouteStep[];
   goal: Point | null;
   goalKey: string;
   facing: Dir;
@@ -54,7 +57,19 @@ const VISIBLE = new Set<Guest["state"]>([
   "to-checkout",
   "checkout-queued",
   "leaving",
+  "lounge",
+  "to-restaurant",
+  "dining",
 ]);
+
+/** Seat of a guest in the lounge (stable: by arrival order among the lounge guests). */
+function loungeSeat(sim: SimState, guest: Guest): { point: Point; index: number } {
+  const waiting = Object.values(sim.guests)
+    .filter((g) => g.state === "lounge")
+    .sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true }));
+  const index = Math.max(0, waiting.indexOf(guest)) % LOUNGE_SEATS.length;
+  return { point: LOUNGE_SEATS[index] ?? ENTRY_POINT, index };
+}
 
 export class GuestActors {
   private actors = new Map<string, Actor>();
@@ -98,6 +113,12 @@ export class GuestActors {
         return QUEUE_SLOTS[Math.max(0, sim.queue.indexOf(guest.id))] ?? ENTRY_POINT;
       case "in-room":
         return room?.rest[0] ?? ENTRY_POINT;
+      case "lounge":
+        return loungeSeat(sim, guest).point;
+      case "dining":
+        return TABLE_SEATS[guest.table ?? 0] ?? ENTRY_POINT;
+      case "to-restaurant":
+        return room?.entry ?? ENTRY_POINT;
       case "checked-in":
       case "following":
       case "to-room":
@@ -204,6 +225,15 @@ export class GuestActors {
       case "going-out":
       case "leaving":
         return { point: ENTRY_POINT, key: "exit" };
+      case "lounge": {
+        const seat = loungeSeat(sim, guest);
+        return { point: seat.point, key: `lounge-${seat.index}` };
+      }
+      case "to-restaurant":
+      case "dining": {
+        const seat = TABLE_SEATS[guest.table ?? 0];
+        return seat ? { point: seat, key: `table-${guest.table ?? 0}` } : null;
+      }
       default:
         return null;
     }
@@ -252,7 +282,9 @@ export class GuestActors {
         if (goal && goal.key !== actor.goalKey) {
           actor.goalKey = goal.key;
           actor.goal = goal.point;
-          actor.path = findPath({ x: sprite.x, y: sprite.y }, goal.point).slice(1);
+          actor.path = findRoute({ x: sprite.x, y: sprite.y }, goal.point, {
+            open: (portal) => sim.built.includes(portal.requires),
+          }).slice(1);
         } else if (!goal) {
           actor.path = [];
           actor.goal = null;
@@ -261,7 +293,15 @@ export class GuestActors {
 
         let budget = (WALK_SPEED * speedFactor * delta) / 1000;
         while (budget > 0 && actor.path.length > 0) {
-          const next = actor.path[0] as Point;
+          const next = actor.path[0] as RouteStep;
+          if (next.teleport) {
+            // Restaurant door or elevator: the guest steps through.
+            sprite.setPosition(next.x, next.y);
+            actor.path.shift();
+            sprite.setAlpha(0);
+            this.scene.tweens.add({ targets: sprite, alpha: 1, duration: 300 });
+            continue;
+          }
           const dx = next.x - sprite.x;
           const dy = next.y - sprite.y;
           const dist = Math.hypot(dx, dy);
@@ -284,9 +324,10 @@ export class GuestActors {
       }
 
       if (!walking) {
-        // Face the counter while queuing, the director while talking.
+        // Face the counter while queuing, the table while dining.
         if (["queued", "awaiting-key", "checkout-queued"].includes(guest.state))
           actor.facing = "up";
+        if (guest.state === "dining") actor.facing = "right";
       }
       const key = charTextureKey(actor.look);
       sprite.setFlipX(actor.facing === "right");
@@ -319,6 +360,12 @@ export class GuestActors {
         if (room && inRect(feet, room.bounds)) {
           actor.reported = stamp;
           engine.guestInRoom(guest.id);
+        }
+        break;
+      case "to-restaurant":
+        if (arrived && actor.goalKey.startsWith("table")) {
+          actor.reported = stamp;
+          engine.guestAtTable(guest.id);
         }
         break;
       case "going-out":
@@ -354,6 +401,20 @@ export class GuestActors {
       ratio = guest.patience / guest.patienceMax;
     } else if (guest.state === "following") {
       icon = "follow";
+    } else if (guest.state === "lounge") {
+      icon = "lounge";
+      ratio = Math.max(0, guest.loungePatience) / RULES.patience.lounge;
+    } else if (guest.state === "dining") {
+      const order = Object.values(sim.orders).find(
+        (o) => o.guestId === guest.id && o.status !== "served",
+      );
+      if (order) {
+        icon = "meal";
+        ratio = Math.max(
+          0,
+          1 - (absNow(sim) - order.createdAt) / (RULES.restaurant.mealPatience * 1.5),
+        );
+      }
     } else if (request && guest.state === "in-room") {
       icon = request.status === "expired" ? "late" : request.kind;
       ratio =

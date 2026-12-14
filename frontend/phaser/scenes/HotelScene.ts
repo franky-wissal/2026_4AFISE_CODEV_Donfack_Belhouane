@@ -9,21 +9,24 @@ import {
   targetKey,
   type Candidate,
 } from "@/features/game/world/targets";
+import { BuildVisuals } from "../actors/BuildVisuals";
 import { GuestActors } from "../actors/GuestActors";
 import { RoomVisuals } from "../actors/RoomVisuals";
+import { StaffActors } from "../actors/StaffActors";
 import { CHAR_H, frameIndex, type CharDir } from "../art/characters";
 import { charTextureKey, PROP_MARGIN, propTextureKey } from "../art/registerTextures";
 import { ambienceAt } from "../world/ambience";
+import { areaAt, areaById, type AreaId } from "../world/extensions";
 import {
   interactables,
   lights,
   lightShafts,
   MAP_HEIGHT,
   MAP_LEFT,
-  MAP_RIGHT,
   MAP_WIDTH,
   playerSpawn,
   props,
+  QUEUE_SLOTS,
   solidRects,
   type Point,
 } from "../world/hotelMap";
@@ -50,8 +53,15 @@ const BELL: Point = { x: 304, y: 222 };
 
 const sheetDir = (dir: Dir): CharDir => (dir === "right" ? "left" : dir);
 
-/** Overlays during which the hotel's clock stops (menus and the night). */
+/** Overlays during which the hotel's clock stops (menus, the night, management). */
 const CLOCK_STOPPED = new Set(["pause", "summary", "gameover"]);
+const MANAGEMENT_PANELS = new Set<string>(["staff-board", "office-computer", "notice-board"]);
+
+export function clockStopped(overlay: GameState["overlay"]): boolean {
+  if (!overlay) return false;
+  if (CLOCK_STOPPED.has(overlay.kind)) return true;
+  return overlay.kind === "panel" && MANAGEMENT_PANELS.has(overlay.id);
+}
 
 export class HotelScene extends Phaser.Scene {
   static readonly KEY = "HotelScene";
@@ -71,7 +81,12 @@ export class HotelScene extends Phaser.Scene {
   private questMarker!: Phaser.GameObjects.Image;
   private bob = 0;
   private guests!: GuestActors;
+  private staff!: StaffActors;
   private rooms!: RoomVisuals;
+  private build!: BuildVisuals;
+  private area: AreaId = "ground";
+  private deskArrow!: Phaser.GameObjects.Image;
+  private traveling = false;
   private darkness!: Phaser.GameObjects.RenderTexture;
   private glows: { image: Phaser.GameObjects.Image; intensity: number; flicker: boolean }[] = [];
   private shafts: Phaser.GameObjects.Image[] = [];
@@ -110,10 +125,14 @@ export class HotelScene extends Phaser.Scene {
     walls.refresh();
 
     const propImages = this.createProps();
+    this.build = new BuildVisuals(this, propImages);
+    this.build.update(this.store.getState().sim);
     this.createClock();
     this.createPlayer(walls);
+    this.physics.add.collider(this.player, this.build.solids);
     this.createSpots(propImages);
     this.guests = new GuestActors(this, this.store);
+    this.staff = new StaffActors(this, this.store);
     this.rooms = new RoomVisuals(this, propImages);
     this.createLighting();
     this.createEffects();
@@ -126,6 +145,12 @@ export class HotelScene extends Phaser.Scene {
       .setDepth(DEPTH_UI - 1)
       .setVisible(false);
     this.workBar = this.add.graphics().setDepth(DEPTH_UI);
+    // Off-screen hint: guests are waiting at the desk.
+    this.deskArrow = this.add
+      .image(0, 0, "fx-bubble-bell")
+      .setScrollFactor(0)
+      .setDepth(DEPTH_UI + 5)
+      .setVisible(false);
     this.tweens.add({
       targets: this,
       bob: 2,
@@ -137,7 +162,7 @@ export class HotelScene extends Phaser.Scene {
 
     // Camera
     const cam = this.cameras.main;
-    cam.setBounds(MAP_LEFT, 0, MAP_WIDTH, MAP_HEIGHT);
+    this.setArea("ground");
     cam.setRoundPixels(true);
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
@@ -358,20 +383,54 @@ export class HotelScene extends Phaser.Scene {
     const { width, height } = this.scale.gameSize;
     const cam = this.cameras.main;
     this.cameras.resize(width, height);
+    const bounds = areaById(this.area).bounds;
     const preferred = Math.round(Math.min(width / 430, height / 260));
-    const minimum = Math.ceil(Math.max(width / MAP_WIDTH, height / MAP_HEIGHT));
+    // The view never shows past the edges of the current area.
+    const minimum = Math.ceil(Math.max(width / bounds.w, height / bounds.h));
     cam.setZoom(Math.max(2, preferred, minimum));
+  }
+
+  /** The camera stays inside one area: the ground floor, the restaurant or the first floor. */
+  private setArea(area: AreaId): void {
+    this.area = area;
+    const b = areaById(area).bounds;
+    this.cameras.main.setBounds(b.x, b.y, b.w, b.h);
+    this.applyZoom();
+  }
+
+  /** Restaurant door or elevator: a short fade, then the director is on the other side. */
+  private travel(to: Point, area: AreaId): void {
+    if (this.traveling) return;
+    this.traveling = true;
+    const cam = this.cameras.main;
+    const reduced = this.store.getState().settings.reducedMotion;
+    const arrive = () => {
+      this.placePlayer(to);
+      this.facing = "down";
+      this.setArea(area);
+      cam.centerOn(to.x, to.y);
+      if (!reduced) cam.fadeIn(220, 16, 12, 22);
+      this.traveling = false;
+    };
+    if (reduced) {
+      arrive();
+      return;
+    }
+    cam.fadeOut(200, 16, 12, 22);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, arrive);
   }
 
   private startAttractMode(): void {
     const cam = this.cameras.main;
     cam.stopFollow();
     this.attract?.stop();
+    this.setArea("ground");
+    const ground = areaById("ground").bounds;
     const proxy = { x: 180, y: 260 };
     cam.centerOn(proxy.x, proxy.y);
     this.attract = this.tweens.add({
       targets: proxy,
-      x: MAP_RIGHT - 180,
+      x: ground.x + ground.w - 180,
       y: 300,
       duration: 18000,
       yoyo: true,
@@ -418,7 +477,10 @@ export class HotelScene extends Phaser.Scene {
       this.drawClockHands(next.minute);
     }
     if (prev.settings !== next.settings) this.applySettings(next);
-    if (prev.sim !== next.sim) this.rooms.update(next.sim);
+    if (prev.sim !== next.sim) {
+      this.build.update(next.sim);
+      this.rooms.update(next.sim);
+    }
     if (prev.work !== next.work) this.workElapsed = 0;
   }
 
@@ -426,13 +488,20 @@ export class HotelScene extends Phaser.Scene {
     switch (event.type) {
       case "started":
         this.guests.reset();
+        this.staff.reset();
         this.placePlayer(playerSpawn);
+        this.setArea("ground");
         this.followPlayer(true);
         break;
       case "loaded":
         this.guests.reset();
+        this.staff.reset();
         this.placePlayer(event.player);
+        this.setArea(areaAt(event.player));
         this.followPlayer(false);
+        break;
+      case "travel":
+        this.travel(event.to, event.area);
         break;
       case "returned-to-title":
         this.setFocus(null);
@@ -449,6 +518,10 @@ export class HotelScene extends Phaser.Scene {
         this.sparkles.explode(14, this.player.x, this.player.y - 14);
         break;
       case "mission-completed":
+        if (this.store.getState().settings.reducedMotion) {
+          this.sparkles.explode(20, this.player.x, this.player.y - 20);
+          break;
+        }
         this.confetti.explode(70, this.player.x, this.player.y - 20);
         this.cameras.main.flash(260, 255, 236, 190);
         break;
@@ -485,7 +558,13 @@ export class HotelScene extends Phaser.Scene {
         break;
       }
       case "escorted":
+      case "order-served":
         this.sparkles.explode(10, this.player.x, this.player.y - 20);
+        break;
+      case "built":
+        if (!this.store.getState().settings.reducedMotion) {
+          this.confetti.explode(40, this.player.x, this.player.y - 20);
+        }
         break;
       default:
     }
@@ -516,8 +595,10 @@ export class HotelScene extends Phaser.Scene {
 
     this.updatePlayer(free, delta);
     this.store.actions.reportPlayer(Math.round(this.player.x), Math.round(this.player.y));
-    const clockRuns = playing && !(state.overlay && CLOCK_STOPPED.has(state.overlay.kind));
+    const clockRuns = playing && !clockStopped(state.overlay);
     this.guests.update(time, delta, { x: this.player.x, y: this.player.y }, clockRuns);
+    this.staff.update(time, delta, clockRuns);
+    this.updateDeskArrow(state);
     if (free) this.updateFocus(state);
     else if (!playing || state.work) this.setFocus(null);
     this.updateWork(state, delta);
@@ -709,6 +790,42 @@ export class HotelScene extends Phaser.Scene {
     }
   }
 
+  /** A bell at the edge of the screen points to the desk when guests wait out of sight. */
+  private updateDeskArrow(state: GameState): void {
+    const waiting =
+      state.phase === "playing" && state.overlay === null && state.sim.queue.length > 0;
+    const desk = QUEUE_SLOTS[0];
+    const cam = this.cameras.main;
+    if (!waiting || !desk) {
+      this.deskArrow.setVisible(false);
+      return;
+    }
+    const view = cam.worldView;
+    const inView = this.area === "ground" && Phaser.Geom.Rectangle.Contains(view, desk.x, desk.y);
+    if (inView) {
+      this.deskArrow.setVisible(false);
+      return;
+    }
+    // Direction from the screen centre; another area: towards the way back.
+    const cx = cam.width / 2;
+    const cy = cam.height / 2;
+    let dx = (desk.x - view.centerX) * cam.zoom;
+    let dy = (desk.y - view.centerY) * cam.zoom;
+    if (this.area !== "ground") {
+      dx = -1;
+      dy = 0;
+    }
+    const scale = Math.min(
+      (cx - 28) / Math.max(1, Math.abs(dx)),
+      (cy - 28) / Math.max(1, Math.abs(dy)),
+    );
+    // Objects fixed to the screen are still zoomed around its centre.
+    const z = cam.zoom;
+    this.deskArrow
+      .setPosition(cx + (dx * scale) / z, cy + (dy * scale) / z - this.bob)
+      .setVisible(true);
+  }
+
   private updateGlows(time: number): void {
     this.glows.forEach((glow, i) => {
       const flicker = glow.flicker ? 0.93 + 0.07 * Math.sin(time * 0.011 + i * 1.7) : 1;
@@ -721,6 +838,8 @@ export class HotelScene extends Phaser.Scene {
     this.cleanups = [];
     this.attract?.stop();
     this.guests?.destroy();
+    this.staff?.destroy();
     this.rooms?.destroy();
+    this.build?.destroy();
   }
 }

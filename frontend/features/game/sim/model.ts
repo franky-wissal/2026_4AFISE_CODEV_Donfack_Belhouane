@@ -66,8 +66,11 @@ export function emptyDay(day: number): DayStats {
     requestsOnTime: 0,
     requestsExpired: 0,
     roomsNotReady: 0,
+    roomsCleaned: 0,
+    mealsServed: 0,
     satisfactionSamples: [],
     scoreGained: 0,
+    scoreLines: [],
   };
 }
 
@@ -93,19 +96,40 @@ export function levelFor(score: number): number {
   return level;
 }
 
+/**
+ * Adds (or removes) points. When `by` names an employee, a gain is halved
+ * (design §6.4: delegating frees time but earns fewer points); penalties are not.
+ */
 export function addScore(
   s: SimState,
   emit: Emit,
   delta: number,
   reason: string,
-  refs: { guestId?: string; roomId?: string } = {},
+  refs: { guestId?: string; roomId?: string; by?: string | null } = {},
 ): void {
+  const { by, ...ids } = refs;
+  const staff = by ? s.staff[by] : undefined;
+  const points = staff && delta > 0 ? Math.round(delta * RULES.score.staffShare) : delta;
+  const label = staff && delta > 0 ? `${reason} (${staff.name})` : reason;
   const before = levelFor(s.score);
-  s.score = Math.max(0, s.score + delta);
-  s.today.scoreGained += delta;
-  emit({ type: "score", delta, reason, ...refs });
+  s.score = Math.max(0, s.score + points);
+  s.today.scoreGained += points;
+  const line = s.today.scoreLines.find((l) => l.label === label);
+  if (line) line.amount += points;
+  else s.today.scoreLines.push({ label, amount: points });
+  emit({ type: "score", delta: points, reason: label, ...ids });
   const after = levelFor(s.score);
   if (after > before) emit({ type: "level-up", level: after });
+}
+
+/** True when the extension or purchase `id` is built (works finished). */
+export function isBuilt(s: SimState, id: string): boolean {
+  return s.built.includes(id);
+}
+
+/** Current level of the player (from the score). */
+export function levelOf(s: SimState): number {
+  return levelFor(s.score);
 }
 
 export function changeSatisfaction(guest: Guest, delta: number): void {

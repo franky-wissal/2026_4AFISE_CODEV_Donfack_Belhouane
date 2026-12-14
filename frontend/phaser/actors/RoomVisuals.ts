@@ -15,8 +15,9 @@ export const STATUS_TINT: Record<RoomStatus, number> = {
   VACANT: 0x5fbf6a,
   RESERVED: 0xd6ab52,
   OCCUPIED: 0xc43c3c,
-  DIRTY: 0x8a6a3a,
-  CLEANING: 0x4569a0,
+  DIRTY: 0xb07a2e,
+  CLEANING: 0x4f7fc4,
+  OUT_OF_ORDER: 0x8d8d96,
 };
 
 const DEPTH_WALL = -500;
@@ -24,6 +25,8 @@ const DEPTH_WALL = -500;
 export class RoomVisuals {
   private overlays: Phaser.GameObjects.Image[] = [];
   private lights = new Map<string, Phaser.GameObjects.Rectangle>();
+  private icons = new Map<string, Phaser.GameObjects.Image>();
+  private plaques = new Map<string, Phaser.GameObjects.Image[]>();
   private keys!: Phaser.GameObjects.Graphics;
   private last: SimState | null = null;
 
@@ -32,7 +35,7 @@ export class RoomVisuals {
     private props: Map<string, Phaser.GameObjects.Image>,
   ) {
     for (const room of ROOM_LAYOUTS) {
-      this.scene.add
+      const plaque = this.scene.add
         .image(room.plaque.x, room.plaque.y, plaqueTextureKey(room.roomId))
         .setOrigin(0.5, 1)
         .setDepth(DEPTH_WALL + 2);
@@ -40,7 +43,14 @@ export class RoomVisuals {
         .rectangle(room.plaque.x + 12, room.plaque.y - 5, 4, 4, STATUS_TINT.VACANT)
         .setStrokeStyle(1, 0x1b1422)
         .setDepth(DEPTH_WALL + 3);
+      // Shape of the status, for players who do not tell the colours apart.
+      const icon = this.scene.add
+        .image(room.plaque.x - 15, room.plaque.y - 0.5, "fx-plaque-VACANT")
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH_WALL + 3);
       this.lights.set(room.roomId, light);
+      this.icons.set(room.roomId, icon);
+      this.plaques.set(room.roomId, [plaque, icon]);
     }
     this.keys = this.scene.add.graphics().setDepth(DEPTH_WALL + 2);
   }
@@ -73,29 +83,49 @@ export class RoomVisuals {
       this.overlay(spot.marker, "litter", spot.marker.y - 6);
     }
     this.lights.get(room.id)?.setFillStyle(STATUS_TINT[room.status]);
+    const icon = room.inspectionPending ? "INSPECT" : room.status;
+    this.icons.get(room.id)?.setTexture(`fx-plaque-${icon}`);
+    if (room.broken === "leak") this.overlay(f.sink.marker, "stain", on(f.sink.marker) + 31);
+    if (room.amenitiesMissing) this.overlay(f.sink.marker, "dust-patch", on(f.sink.marker) + 29);
   }
 
   /** Brass hooks of the key rack: a key hangs when nobody holds it. */
   private drawKeys(sim: SimState): void {
     const g = this.keys;
     g.clear();
+    // Up to five hooks on one row; a bigger hotel uses two compact rows of eight.
+    const compact = sim.roomOrder.length > 5;
     sim.roomOrder.forEach((id, i) => {
       const room = sim.rooms[id];
       if (!room) return;
-      const x = KEY_RACK.x - 7 + i * 4;
-      const y = KEY_RACK.y - 11;
       const held =
         room.status === "OCCUPIED" || (sim.carrying?.kind === "key" && sim.carrying.roomId === id);
-      g.fillStyle(0x1b1422, 1).fillRect(x, y, 3, 1);
-      if (!held) {
-        g.fillStyle(0xf3d98d, 1).fillRect(x + 1, y + 1, 1, 4);
-        g.fillStyle(0xd6ab52, 1).fillRect(x, y + 5, 3, 2);
+      if (!compact) {
+        const x = KEY_RACK.x - 7 + i * 4;
+        const y = KEY_RACK.y - 11;
+        g.fillStyle(0x1b1422, 1).fillRect(x, y, 3, 1);
+        if (!held) {
+          g.fillStyle(0xf3d98d, 1).fillRect(x + 1, y + 1, 1, 4);
+          g.fillStyle(0xd6ab52, 1).fillRect(x, y + 5, 3, 2);
+        }
+        g.fillStyle(STATUS_TINT[room.status], 1).fillRect(x, y + 8, 3, 2);
+        return;
       }
-      g.fillStyle(STATUS_TINT[room.status], 1).fillRect(x, y + 8, 3, 2);
+      const x = KEY_RACK.x - 11 + (i % 8) * 3;
+      const y = KEY_RACK.y - 13 + Math.floor(i / 8) * 6;
+      g.fillStyle(0x1b1422, 1).fillRect(x, y, 2, 1);
+      if (!held) g.fillStyle(0xd6ab52, 1).fillRect(x, y + 1, 2, 2);
+      g.fillStyle(STATUS_TINT[room.status], 1).fillRect(x, y + 3, 2, 1);
     });
   }
 
   update(sim: SimState): void {
+    // Plaques of rooms not built yet stay hidden.
+    for (const [roomId, images] of this.plaques) {
+      const built = Boolean(sim.rooms[roomId]);
+      for (const image of images) image.setVisible(built);
+      this.lights.get(roomId)?.setVisible(built);
+    }
     const prev = this.last;
     if (
       prev &&

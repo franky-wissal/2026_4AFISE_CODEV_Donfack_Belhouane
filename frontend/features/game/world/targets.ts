@@ -2,8 +2,10 @@ import { INTERACTIONS } from "@/features/game/content/interactables";
 import type { InteractableId } from "@/features/game/content/ids";
 import { PROFILE_LABEL } from "@/features/game/sim/content";
 import { deskGuest } from "@/features/game/sim/desk";
-import { remainingTasks, taskLabel } from "@/features/game/sim/housekeeping";
+import { needsHousekeeping, remainingTasks, taskLabel } from "@/features/game/sim/housekeeping";
+import { isBuilt } from "@/features/game/sim/model";
 import { openRequestOf } from "@/features/game/sim/requests";
+import { ordersReady, ordersToCook } from "@/features/game/sim/restaurant";
 import type { CleanTask, SimState } from "@/features/game/sim/types";
 import type { Point } from "@/phaser/world/grid";
 import {
@@ -13,6 +15,7 @@ import {
   KEY_RACK_POINT,
   LOBBY_TRASH_POINTS,
 } from "@/phaser/world/hotelMap";
+import { FLOOR1_LANDING, KITCHEN, RESTAURANT_ENTRY } from "@/phaser/world/extensions";
 import { ROOM_LAYOUTS, WC_MARKER, WING_POINTS, type FixtureId } from "@/phaser/world/westWing";
 
 /**
@@ -21,7 +24,8 @@ import { ROOM_LAYOUTS, WC_MARKER, WING_POINTS, type FixtureId } from "@/phaser/w
  * pressing E does). A target is identified by a string key:
  *
  *   static:<id> · desk · key-rack · guest:<id> · fixture:<room>:<fixture>
- *   linen-shelf · washer · fridge · wc · lobby-trash:<n>
+ *   linen-shelf · washer · fridge · wc · lobby-trash:<n> · door:<room>
+ *   stove · pass · exit:<restaurant|elevator>
  */
 export type Target =
   | { kind: "static"; id: InteractableId }
@@ -33,7 +37,14 @@ export type Target =
   | { kind: "washer" }
   | { kind: "fridge" }
   | { kind: "wc" }
-  | { kind: "lobby-trash"; index: number };
+  | { kind: "lobby-trash"; index: number }
+  /** Room door: inspection once the cleaning is done. */
+  | { kind: "door"; roomId: string }
+  /** Kitchen (M3.8): the stove, the pass where dishes wait. */
+  | { kind: "stove" }
+  | { kind: "pass" }
+  /** Way back to the lobby from the restaurant or the first floor. */
+  | { kind: "exit"; portal: "restaurant" | "elevator" };
 
 export function targetKey(t: Target): string {
   switch (t.kind) {
@@ -45,6 +56,10 @@ export function targetKey(t: Target): string {
       return `fixture:${t.roomId}:${t.fixture}`;
     case "lobby-trash":
       return `lobby-trash:${t.index}`;
+    case "door":
+      return `door:${t.roomId}`;
+    case "exit":
+      return `exit:${t.portal}`;
     default:
       return t.kind;
   }
@@ -61,6 +76,13 @@ export function parseTarget(key: string): Target | null {
       return a && b ? { kind: "fixture", roomId: a, fixture: b as FixtureId } : null;
     case "lobby-trash":
       return { kind: "lobby-trash", index: Number(a) };
+    case "door":
+      return a ? { kind: "door", roomId: a } : null;
+    case "exit":
+      return a === "restaurant" || a === "elevator" ? { kind: "exit", portal: a } : null;
+    case "stove":
+    case "pass":
+      return { kind };
     case "desk":
     case "key-rack":
     case "linen-shelf":
@@ -78,6 +100,8 @@ export function fixtureTask(sim: SimState, roomId: string, fixture: FixtureId): 
   const room = sim.rooms[roomId];
   if (!room) return null;
   const tasks = remainingTasks(room);
+  // The sink is cleaned first, then the toiletries are set on its shelf.
+  const sink: CleanTask = room.dirty.sink ? "sink" : "amenities";
   const wanted: CleanTask | null =
     fixture === "bed"
       ? room.bed === "messy"
@@ -87,8 +111,16 @@ export function fixtureTask(sim: SimState, roomId: string, fixture: FixtureId): 
         ? "surfaces"
         : fixture === "lamp"
           ? null
-          : fixture;
+          : fixture === "sink"
+            ? sink
+            : fixture;
   return wanted && tasks.includes(wanted) ? wanted : null;
+}
+
+/** A broken equipment repaired at this fixture (lamp at the nightstand, leak at the sink). */
+export function fixtureRepair(sim: SimState, roomId: string, fixture: FixtureId): boolean {
+  const broken = sim.rooms[roomId]?.broken;
+  return (fixture === "lamp" && broken === "lamp") || (fixture === "sink" && broken === "leak");
 }
 
 export interface Candidate {
@@ -132,7 +164,10 @@ export function candidates(sim: SimState, guests: Map<string, Point>): Candidate
   for (const [guestId, pos] of guests) {
     const guest = sim.guests[guestId];
     if (!guest) continue;
-    if (!["in-room", "following", "checked-in", "to-room"].includes(guest.state)) continue;
+    if (
+      !["in-room", "following", "checked-in", "to-room", "dining", "lounge"].includes(guest.state)
+    )
+      continue;
     list.push({
       target: { kind: "guest", guestId },
       point: pos,
@@ -148,15 +183,21 @@ export function candidates(sim: SimState, guests: Map<string, Point>): Candidate
       (typeof room.fixtures)[FixtureId],
     ][]) {
       const usable =
-        fixture === "lamp"
-          ? state.broken !== null
-          : fixtureTask(sim, room.roomId, fixture) !== null;
+        fixtureRepair(sim, room.roomId, fixture) || fixtureTask(sim, room.roomId, fixture) !== null;
       if (!usable) continue;
       list.push({
         target: { kind: "fixture", roomId: room.roomId, fixture },
         point: def.point,
         radius: 16,
         anchor: { x: def.marker.x, y: def.marker.y - 16 },
+      });
+    }
+    if (state.status === "CLEANING") {
+      list.push({
+        target: { kind: "door", roomId: room.roomId },
+        point: room.door,
+        radius: 14,
+        anchor: { x: room.door.x, y: room.door.y - 26 },
       });
     }
   }
@@ -180,6 +221,36 @@ export function candidates(sim: SimState, guests: Map<string, Point>): Candidate
       anchor: { x: WING_POINTS.fridge.x, y: 106 },
     },
   );
+  if (isBuilt(sim, "restaurant")) {
+    list.push(
+      {
+        target: { kind: "stove" },
+        point: KITCHEN.stove,
+        radius: 18,
+        anchor: { x: KITCHEN.stove.x, y: KITCHEN.stove.y - 50 },
+      },
+      {
+        target: { kind: "pass" },
+        point: KITCHEN.pass,
+        radius: 18,
+        anchor: { x: KITCHEN.pass.x, y: KITCHEN.pass.y - 34 },
+      },
+      {
+        target: { kind: "exit", portal: "restaurant" },
+        point: RESTAURANT_ENTRY,
+        radius: 16,
+        anchor: { x: RESTAURANT_ENTRY.x, y: RESTAURANT_ENTRY.y - 30 },
+      },
+    );
+  }
+  if (isBuilt(sim, "floor-1")) {
+    list.push({
+      target: { kind: "exit", portal: "elevator" },
+      point: FLOOR1_LANDING,
+      radius: 16,
+      anchor: { x: FLOOR1_LANDING.x, y: FLOOR1_LANDING.y - 40 },
+    });
+  }
   if (sim.publicAreas.wcDirt > 0) {
     list.push({
       target: { kind: "wc" },
@@ -259,6 +330,10 @@ export function promptText(key: string, sim: SimState): string {
     case "guest": {
       const guest = sim.guests[t.guestId];
       if (!guest) return "";
+      const tray =
+        sim.carrying?.kind === "tray" ? sim.orders[sim.carrying.orderId ?? ""] : undefined;
+      if (tray && tray.guestId === guest.id) return `Servir : ${tray.dish}`;
+      if (guest.state === "lounge") return `Rassurer ${guest.name} (salon)`;
       const request =
         openRequestOf(sim, guest.id) ??
         Object.values(sim.requests).find((r) => r.guestId === guest.id && r.status === "expired");
@@ -267,13 +342,22 @@ export function promptText(key: string, sim: SimState): string {
         : `Parler à ${guest.name} (${PROFILE_LABEL[guest.profile].toLowerCase()})`;
     }
     case "fixture": {
-      if (t.fixture === "lamp") return "Réparer la lampe de chevet";
+      if (fixtureRepair(sim, t.roomId, t.fixture)) {
+        return t.fixture === "lamp" ? "Réparer la lampe de chevet" : "Réparer la fuite du lavabo";
+      }
       const task = fixtureTask(sim, t.roomId, t.fixture);
       return task ? taskLabel(task) : FIXTURE_NAME[t.fixture];
     }
     case "linen-shelf":
       return `Étagère à linge (${sim.laundry.clean} kit${sim.laundry.clean > 1 ? "s" : ""} propre${sim.laundry.clean > 1 ? "s" : ""})`;
+    case "door": {
+      const room = sim.rooms[t.roomId];
+      return room && needsHousekeeping(room)
+        ? `Inspecter la chambre ${room.number}${room.inspectionPending ? " (ménage terminé)" : ""}`
+        : "Porte";
+    }
     case "washer":
+      if (sim.washerBroken) return "Réparer le lave-linge (en panne)";
       return sim.laundry.washing
         ? "Lessive en cours…"
         : `Lancer une lessive (${sim.laundry.dirty} kit${sim.laundry.dirty > 1 ? "s" : ""} sale${sim.laundry.dirty > 1 ? "s" : ""})`;
@@ -283,6 +367,17 @@ export function promptText(key: string, sim: SimState): string {
       return "Nettoyer les toilettes publiques";
     case "lobby-trash":
       return "Ramasser les déchets";
+    case "stove": {
+      const n = ordersToCook(sim).length;
+      return n > 0 ? `Cuisiner (${n} commande${n > 1 ? "s" : ""})` : "Fourneau — aucune commande";
+    }
+    case "pass": {
+      if (sim.carrying?.kind === "tray") return "Plateau en main : servez le client";
+      const n = ordersReady(sim).length;
+      return n > 0 ? `Prendre un plat prêt (${n})` : "Passe — aucun plat prêt";
+    }
+    case "exit":
+      return "Retourner dans le hall";
   }
 }
 
@@ -323,6 +418,8 @@ export function missionMarker(event: string | undefined, sim: SimState): Point |
       return room ? above(room.door, 30) : null;
     }
     case "room-ready": {
+      const inspect = ROOM_LAYOUTS.find((r) => sim.rooms[r.roomId]?.inspectionPending);
+      if (inspect) return above(inspect.door, 30);
       const dirty = ROOM_LAYOUTS.find((r) => {
         const s = sim.rooms[r.roomId];
         return s && (s.status === "DIRTY" || s.status === "CLEANING");

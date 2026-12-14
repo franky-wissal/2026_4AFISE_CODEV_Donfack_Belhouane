@@ -154,23 +154,71 @@ describe("simulation — the room after a real check-out", () => {
     expect(reloaded.doTask("101", "sink").ok).toBe(false);
     expect(reloaded.takeFromStore("linen").ok).toBe(true);
     for (const task of left) expect(reloaded.doTask("101", task).ok).toBe(true);
+    expect(reloaded.getState().rooms["101"]?.status).toBe("CLEANING");
+    expect(reloaded.inspectRoom("101").ok).toBe(true);
     expect(reloaded.getState().rooms["101"]?.status).toBe("VACANT");
   });
 
-  it("becomes VACANT only with the very last task", () => {
+  it("becomes VACANT only after the last task and a successful inspection", () => {
     const { engine, events } = stayAndCheckOut();
     expect(engine.doTask("101", "strip-bed").ok).toBe(true);
     expect(engine.takeFromStore("linen").ok).toBe(true);
     const tasks = remainingTasks(engine.getState().rooms["101"]!);
-    expect(tasks.length).toBeGreaterThanOrEqual(6);
+    expect(tasks.length).toBeGreaterThanOrEqual(7);
+    expect(tasks).toContain("amenities");
     tasks.forEach((task, i) => {
       expect(engine.doTask("101", task).ok).toBe(true);
       const room = engine.getState().rooms["101"]!;
-      const last = i === tasks.length - 1;
-      expect(room.status).toBe(last ? "VACANT" : "CLEANING");
-      expect(events.some((e) => e.type === "room-ready" && e.roomId === "101")).toBe(last);
+      expect(room.status).toBe("CLEANING");
+      expect(room.inspectionPending).toBe(i === tasks.length - 1);
     });
     expect(remainingTasks(engine.getState().rooms["101"]!)).toEqual([]);
+    expect(events.some((e) => e.type === "room-ready")).toBe(false);
+    const score = engine.getState().score;
+    expect(engine.inspectRoom("101").ok).toBe(true);
+    expect(engine.getState().rooms["101"]?.status).toBe("VACANT");
+    expect(events.some((e) => e.type === "room-ready" && e.roomId === "101")).toBe(true);
+    // 40 points for the room, 20 for a perfect inspection.
+    expect(engine.getState().score - score).toBe(
+      RULES.score.roomCleaned + RULES.score.inspectionPerfect,
+    );
+  });
+
+  it("fails the inspection with the list of forgotten spots and loses the perfect bonus", () => {
+    const { engine, events } = stayAndCheckOut();
+    expect(engine.doTask("101", "strip-bed").ok).toBe(true);
+    expect(engine.takeFromStore("linen").ok).toBe(true);
+    const tasks = remainingTasks(engine.getState().rooms["101"]!).filter((t) => t !== "shower");
+    for (const task of tasks) expect(engine.doTask("101", task).ok).toBe(true);
+    const failed = engine.inspectRoom("101");
+    expect(failed.ok).toBe(false);
+    expect(failed.ok ? "" : failed.reason).toMatch(/douche/i);
+    const event = events.find((e) => e.type === "inspection-failed");
+    expect(event && event.type === "inspection-failed" ? event.missing : []).toEqual([
+      "Nettoyer la douche",
+    ]);
+    expect(engine.getState().rooms["101"]?.status).toBe("CLEANING");
+    expect(engine.getState().rooms["101"]?.inspectionFailed).toBe(true);
+    expect(engine.doTask("101", "shower").ok).toBe(true);
+    const score = engine.getState().score;
+    expect(engine.inspectRoom("101").ok).toBe(true);
+    expect(engine.getState().score - score).toBe(RULES.score.roomCleaned);
+  });
+
+  it("uses one set of toiletries per room and refuses the task when the stock is empty", () => {
+    const { engine } = stayAndCheckOut();
+    const before = engine.getState().stock.amenities;
+    expect(engine.doTask("101", "amenities").ok).toBe(true);
+    expect(engine.getState().stock.amenities).toBe(before - 1);
+    const s = structuredClone(engine.getState());
+    s.stock.amenities = 0;
+    s.rooms["101"]!.amenitiesMissing = true;
+    engine.load(s);
+    const refused = engine.doTask("101", "amenities");
+    expect(refused.ok ? "" : refused.reason).toMatch(/produits d'accueil/i);
+    expect(engine.buyStock("amenities").ok).toBe(true);
+    expect(engine.getState().stock.amenities).toBe(RULES.stock.amenitiesLot.units);
+    expect(engine.doTask("101", "amenities").ok).toBe(true);
   });
 });
 
@@ -224,7 +272,7 @@ describe("simulation — the main cycle", () => {
     until(engine, () => engine.getState().guests[guest.id]?.state === "to-checkout");
     engine.guestAtDesk(guest.id);
     const moneyBefore = engine.getState().money;
-    const bill = invoiceFor(engine.getState().guests[guest.id] as Guest);
+    const bill = invoiceFor(engine.getState(), engine.getState().guests[guest.id] as Guest);
     expect(bill.subtotal).toBe(ROOM_PRICE("STANDARD"));
     expect(engine.beginService().ok).toBe(true);
     expect(engine.checkOut(guest.id).ok).toBe(true);
@@ -247,6 +295,7 @@ describe("simulation — the main cycle", () => {
     for (const task of remainingTasks(engine.getState().rooms["101"]!)) {
       expect(engine.doTask("101", task).ok).toBe(true);
     }
+    expect(engine.inspectRoom("101").ok).toBe(true);
     s = engine.getState();
     expect(s.rooms["101"]?.status).toBe("VACANT");
     expect(s.carrying).toBeNull(); // the kit was used for the bed and the towels
@@ -273,8 +322,10 @@ describe("simulation — the main cycle", () => {
     const { engine, events } = setup(11);
     const s = structuredClone(engine.getState());
     const booked = Object.values(s.guests).find((g) => g.reservationId);
-    const walkIn = Object.values(s.guests).find((g) => !g.reservationId);
+    const walkIn = Object.values(s.guests).find((g) => g.id !== booked?.id);
     expect(booked && walkIn).toBeTruthy();
+    if (walkIn?.reservationId) delete s.reservations[walkIn.reservationId];
+    walkIn!.reservationId = null;
     for (const g of [booked!, walkIn!]) {
       g.state = "queued";
       g.patience = 2;
@@ -391,6 +442,7 @@ describe("simulation — economy and progression", () => {
               }
               engine.doTask(room.id, task);
             }
+            if (room.status === "CLEANING") engine.inspectRoom(room.id);
           }
           return false;
         },
