@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# testing
+coverage/
+
+# environment — only .env.example is committed
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# misc
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Playwright
+/test-results/
+/playwright-report/
