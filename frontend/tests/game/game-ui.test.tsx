@@ -156,8 +156,8 @@ describe("management panels", () => {
   it.each([
     ["ledger", "Registre des réservations"],
     ["staff-board", "Planning du personnel"],
-    ["office-computer", "Terminal de gestion — Finances"],
-    ["notice-board", "Note de la direction"],
+    ["office-computer", "Terminal de gestion"],
+    ["notice-board", "Carnet de la propriétaire"],
     ["guestbook", "Livre d'or"],
   ] as const)("opens the %s panel", async (id, title) => {
     const { store } = setup();

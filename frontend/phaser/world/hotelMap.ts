@@ -9,6 +9,7 @@ import {
   type WallStyle,
 } from "./grid";
 import { PROP_SIZES, type PropTexture } from "./propCatalog";
+import { closedGates, EXTENSION_LIGHTS, EXTENSION_PROPS, paintExtensions } from "./extensions";
 import { paintWestWing, WING_LIGHTS, WING_MIN_COL, WING_PROPS } from "./westWing";
 
 export { px, TILE };
@@ -25,7 +26,8 @@ export type { Point, PropPlacement, Rect, TileKind, WallStyle };
  * M3.1 coordinate is unchanged: the map spans columns MAP_MIN_COL..MAP_MAX_COL-1.
  */
 export const MAP_MIN_COL = WING_MIN_COL - 1;
-export const MAP_MAX_COL = 38;
+/** The restaurant (cols 41–63) and the first floor (cols 64–99) lie east of the lobby. */
+export const MAP_MAX_COL = 100;
 export const MAP_COLS = MAP_MAX_COL - MAP_MIN_COL;
 export const MAP_ROWS = 31;
 export const MAP_LEFT = MAP_MIN_COL * TILE;
@@ -76,6 +78,14 @@ export const CHARACTER_LOOKS = [
   "guest-d",
   "guest-e",
   "guest-f",
+  // M3.6: staff uniforms.
+  "staff-recep-b",
+  "housekeeper",
+  "housekeeper-b",
+  "bellhop-b",
+  "waiter",
+  "cook",
+  "maintenance",
 ] as const;
 
 export type CharacterLook = (typeof CHARACTER_LOOKS)[number];
@@ -128,6 +138,8 @@ function buildTiles(): TileKind[][] {
   set(0, 29, 37, 30, "street");
   // West wing of rooms (M3.2) and its passage through the lobby west wall.
   paintWestWing(set, style);
+  // Restaurant and first floor (M3.7–M3.8), separate areas reached by portals.
+  paintExtensions(set, style);
   return grid;
 }
 
@@ -408,6 +420,7 @@ export const props: PropPlacement[] = [
     y: 206,
     layer: "floor",
     solid: { w: 40, h: 6 },
+    removedBy: "restaurant",
   },
   {
     id: "plant-east-n",
@@ -531,6 +544,8 @@ export const props: PropPlacement[] = [
   },
   // West wing (M3.2)
   ...WING_PROPS,
+  // Extensions and purchases (M3.7–M3.9)
+  ...EXTENSION_PROPS,
 ];
 
 /* ---------------------------------------------------------- interactions */
@@ -599,6 +614,7 @@ export const lights: LightSource[] = [
   { x: 484, y: 60, radius: 30, color: 0x79e3c9, intensity: 0.7 },
   { x: 420, y: 110, radius: 64, color: SOFT, intensity: 0.5 },
   ...WING_LIGHTS,
+  ...EXTENSION_LIGHTS,
 ];
 
 export const lightShafts: LightShaft[] = [
@@ -705,10 +721,32 @@ export function propSolid(prop: PropPlacement): Rect | null {
   return { x: prop.x - w / 2, y: prop.y + dy - h, w, h };
 }
 
+/** Walls and the furniture that is always there. */
 export const solidRects: Rect[] = [
   ...tileSolids(),
-  ...props.map(propSolid).filter((r): r is Rect => r !== null),
+  ...props
+    .filter((p) => !p.requires && !p.removedBy)
+    .map(propSolid)
+    .filter((r): r is Rect => r !== null),
 ];
+
+/**
+ * Collision that depends on what is built (M3.7): the gates of the closed
+ * construction sites, and the furniture of what is already built.
+ */
+export function dynamicSolids(built: readonly string[]): Rect[] {
+  return [
+    ...closedGates(built),
+    ...props
+      .filter(
+        (p) =>
+          (p.requires && built.includes(p.requires)) ||
+          (p.removedBy && !built.includes(p.removedBy)),
+      )
+      .map(propSolid)
+      .filter((r): r is Rect => r !== null),
+  ];
+}
 
 export function rectsOverlap(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -721,13 +759,41 @@ export function feetRect(p: Point): Rect {
   return { x: p.x - FEET_BOX.w / 2, y: p.y - FEET_BOX.h, w: FEET_BOX.w, h: FEET_BOX.h };
 }
 
-/** True when a character standing at `p` overlaps no wall or furniture. */
+/**
+ * Dynamic blockers: the gates of the construction sites that are still closed
+ * (M3.7). The scene updates them when something is built; the pathfinding
+ * grids are rebuilt when the version changes.
+ */
+let blockers: Rect[] = [];
+let blockersVersion = 0;
+
+export function setBlockers(rects: Rect[]): void {
+  const same =
+    rects.length === blockers.length &&
+    rects.every((r, i) => {
+      const b = blockers[i];
+      return b && b.x === r.x && b.y === r.y && b.w === r.w && b.h === r.h;
+    });
+  if (same) return;
+  blockers = rects;
+  blockersVersion += 1;
+}
+
+export function currentBlockers(): Rect[] {
+  return blockers;
+}
+
+export function blockerVersion(): number {
+  return blockersVersion;
+}
+
+/** True when a character standing at `p` overlaps no wall, furniture or closed gate. */
 export function isFree(p: Point, solids: Rect[] = solidRects): boolean {
   const box = feetRect(p);
   if (box.x < MAP_LEFT || box.y < 0 || box.x + box.w > MAP_RIGHT || box.y + box.h > MAP_HEIGHT) {
     return false;
   }
-  return !solids.some((r) => rectsOverlap(box, r));
+  return !solids.some((r) => rectsOverlap(box, r)) && !blockers.some((r) => rectsOverlap(box, r));
 }
 
 /** Grid search (4 px steps) of every position a character can reach from `start`. */

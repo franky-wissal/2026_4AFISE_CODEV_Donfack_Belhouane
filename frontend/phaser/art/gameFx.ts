@@ -57,6 +57,32 @@ const ICONS: Record<string, Icon> = {
     hline(ctx, x + 1, y + 6, 6, P.goldDark);
     dot(ctx, x + 3, y, P.goldDark);
   },
+  meal: (ctx, x, y) => {
+    // A cloche on its plate.
+    hline(ctx, x, y + 7, 8, P.metalDark);
+    fill(ctx, x + 1, y + 3, 6, 4, P.metal);
+    hline(ctx, x + 2, y + 2, 4, P.metal);
+    dot(ctx, x + 3, y + 1, P.metalDark);
+    dot(ctx, x + 2, y + 4, "#ffffff");
+  },
+  "room-change": (ctx, x, y) => {
+    // Two arrows: change of room.
+    hline(ctx, x, y + 2, 7, P.blueDark);
+    dot(ctx, x + 5, y + 1, P.blueDark);
+    dot(ctx, x + 5, y + 3, P.blueDark);
+    hline(ctx, x + 1, y + 6, 7, P.red);
+    dot(ctx, x + 2, y + 5, P.red);
+    dot(ctx, x + 2, y + 7, P.red);
+  },
+  lounge: (ctx, x, y) => {
+    // Coffee cup: waiting in the lounge.
+    fill(ctx, x + 1, y + 3, 5, 4, P.cream);
+    hline(ctx, x + 1, y + 3, 5, P.wood);
+    vline(ctx, x + 6, y + 4, 2, P.cream);
+    hline(ctx, x, y + 7, 8, P.metalDark);
+    dot(ctx, x + 2, y + 1, "#d9d2c3");
+    dot(ctx, x + 4, y, "#d9d2c3");
+  },
   follow: (ctx, x, y) => {
     // Small heart: the guest follows the director.
     fill(ctx, x + 1, y + 2, 2, 2, P.pink);
@@ -110,6 +136,7 @@ export const GAME_FX: Record<string, FxArt> = {
   "item-towels": item(ICONS.towels as Icon),
   "item-pillow": item(ICONS.pillow as Icon),
   "item-water": item(ICONS.water as Icon),
+  "item-tray": item(ICONS.meal as Icon),
   stain: {
     w: 9,
     h: 5,

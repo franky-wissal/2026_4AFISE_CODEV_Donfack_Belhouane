@@ -265,6 +265,16 @@ test("a whole stay: guest arrives alone, check-in, escort, request, night, check
       if ((await ui(page)).overlay) await page.keyboard.press("Escape");
     }
   }
+  // Every task done: the room waits for the director's inspection at its door.
+  const pending = await sim(page);
+  if (pending.rooms["101"]?.status !== "VACANT") {
+    expect(pending.rooms["101"]).toMatchObject({ status: "CLEANING", inspectionPending: true });
+    await walkTo(page, room.door);
+    await use(page, "door:101");
+    await page.waitForFunction(() => window.__hotelEmpire!.store.getState().work === null, null, {
+      timeout: 20_000,
+    });
+  }
   expect((await sim(page)).rooms["101"]?.status).toBe("VACANT");
   await page.screenshot({ path: "test-results/e2e/room-101-clean.png" });
 

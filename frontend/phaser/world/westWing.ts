@@ -15,19 +15,33 @@ import {
  * no coordinate of the lobby or of the office changes. The lobby west wall gets
  * a 2-tile passage (rows 12–13) into the corridor.
  *
- *   rows 0–9   : north rooms  — 102 | 101 | linen room + public WC
+ *   rows 0–9   : north rooms  — 108 | 106 ‖ 102 | 101 | linen room + public WC
  *   rows 10–13 : corridor     (north wall face 10–11, carpet 12–13)
- *   rows 14–23 : south rooms  — works (future 105) | 104 | 103
+ *   rows 14–23 : south rooms  — 109 | 107 ‖ 105 | 104 | 103
+ *
+ * ‖ is the end wall of the starting corridor (column -29): the corridor
+ * extension (M3.7) opens it onto four more room slots (106–109). Room 105
+ * replaces the works area. Unbuilt slots are painted as rooms but covered and
+ * closed by the scene (see constructionPlan in extensions.ts).
+ *
+ * The first floor (M3.7, rooms 201–206) uses the same room layout far east of
+ * the map (FLOOR1_BLOCKS), reached by the elevators.
  *
  * Every room: a bathroom (shower, sink, toilet, towels) behind a partition,
- * a bedroom (bed, nightstand lamp, desk, armchair), a door on the corridor.
+ * a bedroom (bed, nightstand lamp, desk, armchair, wardrobe), a door on the corridor.
  */
-export const WING_MIN_COL = -29;
+export const WING_MIN_COL = -49;
 
-/** Left tile column of each 9-tile block (walls at -29, -19, -9 and 1). */
+/** Left tile column of each 9-tile block (walls at -49, -39, -29, -19, -9 and 1). */
 const B1 = -28;
 const B2 = -18;
 const B3 = -8;
+const B4 = -38;
+const B5 = -48;
+/** End wall of the starting corridor, opened by the extension. */
+export const CORRIDOR_END_COL = -29;
+/** First-floor blocks (walls at 69, 79, 89, 99). */
+export const FLOOR1_BLOCKS = [70, 80, 90] as const;
 
 export type FixtureId =
   "bed" | "towels" | "sink" | "toilet" | "shower" | "desk" | "lamp" | "trash-0" | "trash-1";
@@ -54,13 +68,22 @@ export interface RoomLayout {
   fixtures: Record<FixtureId, Fixture>;
   /** Plaque next to the door (number + status light). */
   plaque: Point;
+  /** Build item that creates the room (null: a starting room). */
+  requires: string | null;
+  /** Map area of the room. */
+  area: "ground" | "floor1";
   /** Prop ids of the state-driven furniture. */
   bedProp: string;
   lampProp: string;
   towelsProp: string;
 }
 
-function roomLayout(roomId: string, a: number, side: "north" | "south"): RoomLayout {
+export function roomLayout(
+  roomId: string,
+  a: number,
+  side: "north" | "south",
+  requires: string | null = null,
+): RoomLayout {
   const bx = px(a); // bathroom left edge
   const right = px(a + 9); // bedroom right edge
   const doorX = px(a + 6);
@@ -104,6 +127,8 @@ function roomLayout(roomId: string, a: number, side: "north" | "south"): RoomLay
         : { point: { x: bx + 40, y: bottom - 18 }, marker: { x: bx + 40, y: bottom - 10 } },
     },
     plaque: north ? { x: doorX - 26, y: px(12) - 12 } : { x: doorX - 26, y: px(15) - 1 },
+    requires,
+    area: a >= FLOOR1_BLOCKS[0] ? "floor1" : "ground",
     bedProp: `bed-${roomId}`,
     lampProp: `nightstand-${roomId}`,
     towelsProp: `towels-${roomId}`,
@@ -115,7 +140,23 @@ export const ROOM_LAYOUTS: RoomLayout[] = [
   roomLayout("102", B1, "north"),
   roomLayout("103", B3, "south"),
   roomLayout("104", B2, "south"),
+  roomLayout("105", B1, "south", "room-105"),
+  roomLayout("106", B4, "north", "room-106"),
+  roomLayout("107", B4, "south", "room-107"),
+  roomLayout("108", B5, "north", "room-108"),
+  roomLayout("109", B5, "south", "room-109"),
+  roomLayout("201", FLOOR1_BLOCKS[0], "north", "room-201"),
+  roomLayout("202", FLOOR1_BLOCKS[1], "north", "room-202"),
+  roomLayout("203", FLOOR1_BLOCKS[2], "north", "room-203"),
+  roomLayout("204", FLOOR1_BLOCKS[0], "south", "room-204"),
+  roomLayout("205", FLOOR1_BLOCKS[1], "south", "room-205"),
+  roomLayout("206", FLOOR1_BLOCKS[2], "south", "room-206"),
 ];
+
+/** Left tile column of the block of a room (for painting and covers). */
+export function roomBlock(layout: RoomLayout): number {
+  return Math.round(layout.bounds.x / 16);
+}
 
 export function roomLayoutOf(roomId: string): RoomLayout | undefined {
   return ROOM_LAYOUTS.find((r) => r.roomId === roomId);
@@ -126,7 +167,7 @@ export function roomLayoutOf(roomId: string): RoomLayout | undefined {
 type SetTiles = (x0: number, y0: number, x1: number, y1: number, kind: TileKind) => void;
 type SetStyle = (x0: number, y0: number, x1: number, y1: number, style: WallStyle) => void;
 
-function paintRoom(set: SetTiles, style: SetStyle, a: number, side: "north" | "south") {
+export function paintRoom(set: SetTiles, style: SetStyle, a: number, side: "north" | "south") {
   const north = side === "north";
   const faceY = north ? 1 : 15;
   const floorY0 = north ? 3 : 17;
@@ -148,8 +189,8 @@ function paintRoom(set: SetTiles, style: SetStyle, a: number, side: "north" | "s
 export function paintWestWing(set: SetTiles, style: SetStyle): void {
   set(WING_MIN_COL, 0, 1, 23, "cap");
   // Corridor and the passage through the lobby west wall (doors are cut after).
-  set(B1, 10, 0, 11, "face");
-  set(B1, 12, 0, 13, "corridor");
+  set(B5, 10, 0, 11, "face");
+  set(B5, 12, 0, 13, "corridor");
   set(1, 12, 1, 13, "corridor");
 
   paintRoom(set, style, B2, "north"); // 101
@@ -167,23 +208,27 @@ export function paintWestWing(set: SetTiles, style: SetStyle): void {
   set(B3 + 5, 3, B3 + 8, 8, "tile");
   set(B3 + 6, 9, B3 + 7, 11, "doorway");
 
-  // Works area: future room 105, closed by a barrier.
-  set(B1, 15, B1 + 8, 16, "face");
-  style(B1, 15, B1 + 8, 16, "service");
-  set(B1, 17, B1 + 8, 22, "concrete");
-  set(B1 + 5, 14, B1 + 6, 16, "doorway");
+  // Room 105 (the former works area) and the extension slots 106–109.
+  paintRoom(set, style, B1, "south"); // 105
+  paintRoom(set, style, B4, "north"); // 106
+  paintRoom(set, style, B4, "south"); // 107
+  paintRoom(set, style, B5, "north"); // 108
+  paintRoom(set, style, B5, "south"); // 109
+  // The extension wall face at the corridor end (closed until the works).
+  style(CORRIDOR_END_COL, 10, CORRIDOR_END_COL, 11, "service");
 }
 
 /* ------------------------------------------------------------ props */
 
-function roomProps(room: RoomLayout): PropPlacement[] {
+export function roomProps(room: RoomLayout): PropPlacement[] {
   const north = room.side === "north";
   const { x: bx, y: top } = room.bounds;
   const bottom = top + room.bounds.h;
   const right = bx + room.bounds.w;
   const id = room.roomId;
   const y = (fromTop: number) => (north ? top + fromTop : bottom - 2);
-  return [
+  const requires = room.requires ?? undefined;
+  const list: PropPlacement[] = [
     {
       id: room.bedProp,
       texture: north ? "bed-made" : "bed-up-made",
@@ -257,7 +302,17 @@ function roomProps(room: RoomLayout): PropPlacement[] {
       solid: { w: 10, h: 6 },
       dynamic: true,
     },
+    {
+      id: `wardrobe-${id}`,
+      texture: "wardrobe",
+      x: bx + 73,
+      y: north ? bottom - 2 : top + 30,
+      layer: "floor",
+      solid: { w: 16, h: 8 },
+      shadow: true,
+    },
   ];
+  return list.map((p) => ({ ...p, requires }));
 }
 
 /** Service points of the wing (linen room, public toilets, works). */
@@ -266,14 +321,15 @@ export const WING_POINTS = {
   washer: { x: -82, y: 92 },
   fridge: { x: -120, y: 116 },
   wc: { x: -24, y: 92 },
-  works: { x: px(B1 + 6), y: px(13) + 6 },
+  /** Corridor end: where the extension works are announced. */
+  works: { x: px(CORRIDOR_END_COL) + 8, y: px(13) + 6 },
 } as const;
 
 /** Where public-toilet dirt is drawn. */
 export const WC_MARKER: Point = { x: -36, y: 70 };
 
 export const WING_PROPS: PropPlacement[] = [
-  ...ROOM_LAYOUTS.flatMap(roomProps),
+  ...ROOM_LAYOUTS.filter((r) => r.area === "ground").flatMap(roomProps),
 
   // Linen room
   {
@@ -326,33 +382,6 @@ export const WING_PROPS: PropPlacement[] = [
   },
   { id: "wc-sign", texture: "wc-sign", x: -42, y: 176, layer: "wall" },
 
-  // Works area (future room 105)
-  {
-    id: "works-barrier",
-    texture: "barrier",
-    x: px(B1 + 6),
-    y: px(16) - 2,
-    layer: "floor",
-    solid: { w: 34, h: 10 },
-  },
-  { id: "works-sign", texture: "works-sign", x: px(B1 + 3), y: px(14) + 12, layer: "wall" },
-  {
-    id: "scaffold",
-    texture: "scaffold",
-    x: px(B1 + 3),
-    y: px(21),
-    layer: "floor",
-    solid: { w: 40, h: 10 },
-  },
-  {
-    id: "cement-bags",
-    texture: "cement-bags",
-    x: px(B1 + 7),
-    y: px(22) + 10,
-    layer: "floor",
-    solid: { w: 20, h: 8 },
-  },
-
   // Corridor
   ...[-26, -16, -10].map((tx, i): PropPlacement => ({
     id: `corridor-sconce-${i}`,
@@ -360,6 +389,14 @@ export const WING_PROPS: PropPlacement[] = [
     x: px(tx),
     y: 178,
     layer: "wall",
+  })),
+  ...[-46, -36].map((tx, i): PropPlacement => ({
+    id: `extension-sconce-${i}`,
+    texture: "sconce",
+    x: px(tx),
+    y: 178,
+    layer: "wall",
+    requires: "corridor-west",
   })),
   {
     id: "corridor-plant",
@@ -373,14 +410,14 @@ export const WING_PROPS: PropPlacement[] = [
 ];
 
 export const WING_LIGHTS = [
-  ...[-26, -16, -10].map((tx) => ({
+  ...[-46, -36, -26, -16, -10].map((tx) => ({
     x: px(tx),
     y: 176,
     radius: 46,
     color: 0xffc673,
     intensity: 0.85,
   })),
-  ...ROOM_LAYOUTS.map((r) => ({
+  ...ROOM_LAYOUTS.filter((r) => r.area === "ground").map((r) => ({
     x: r.fixtures.lamp.marker.x,
     y: r.fixtures.lamp.marker.y - 8,
     radius: 54,

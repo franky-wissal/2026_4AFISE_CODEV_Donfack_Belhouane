@@ -1,18 +1,30 @@
 import { closeDay } from "./day";
-import { checkOut, guestInRoom, leave } from "./desk";
+import { callFromLounge, checkOut, guestInRoom, leave } from "./desk";
 import { soilPublicAreas, updateLaundry } from "./housekeeping";
 import {
   absNow,
   addScore,
   changeSatisfaction,
+  isBuilt,
   presentGuests,
   rand,
   randInt,
   setGuestState,
+  spend,
   weighted,
   type Emit,
 } from "./model";
+import { updateObjectives } from "./progression";
 import { createRequest, openRequestOf, updateRequests } from "./requests";
+import {
+  diningMinute,
+  dropOrdersOf,
+  guestAtTable,
+  maybeGoToDinner,
+  restaurantOpen,
+  updateKitchen,
+} from "./restaurant";
+import { staffMinute } from "./staff";
 import { MINUTES_PER_DAY, RULES } from "./rules";
 import type { Guest, RequestKind, SimState } from "./types";
 
@@ -45,8 +57,10 @@ export function guestAtDesk(s: SimState, emit: Emit, guestId: string): void {
 export function guestLeft(s: SimState, guestId: string): void {
   const guest = s.guests[guestId];
   if (!guest) return;
-  if (guest.state === "leaving") guest.state = "gone";
-  else if (guest.state === "going-out") setGuestState(guest, "away");
+  if (guest.state === "leaving") {
+    guest.state = "gone";
+    dropOrdersOf(s, guestId);
+  } else if (guest.state === "going-out") setGuestState(guest, "away");
 }
 
 function deskMinute(s: SimState, emit: Emit, guest: Guest): void {
@@ -73,6 +87,7 @@ function deskMinute(s: SimState, emit: Emit, guest: Guest): void {
       checkOut(s, emit, guest.id, { late: true });
     } else if (!guest.reservationId) {
       s.today.leftUnserved += 1;
+      s.today.satisfactionSamples.push(guest.satisfaction);
       addScore(s, emit, RULES.score.guestLeftUnserved, "Client parti sans être servi", {
         guestId: guest.id,
       });
@@ -81,6 +96,32 @@ function deskMinute(s: SimState, emit: Emit, guest: Guest): void {
     }
     // Booked guests keep waiting (their satisfaction keeps dropping).
   }
+}
+
+/** In the lounge: waits for a room, a little less happy every few minutes. */
+function loungeMinute(s: SimState, emit: Emit, guest: Guest): void {
+  guest.loungePatience = Math.max(0, guest.loungePatience - 1);
+  const every = isBuilt(s, "lounge")
+    ? RULES.satisfaction.loungeEveryBuilt
+    : RULES.satisfaction.loungeEvery;
+  if (guest.waited % every === 0) changeSatisfaction(guest, -1);
+  if (guest.loungePatience > 0) return;
+  const reservation = guest.reservationId ? s.reservations[guest.reservationId] : undefined;
+  if (reservation && reservation.status === "CONFIRMED" && !reservation.walkIn) {
+    reservation.status = "CANCELLED";
+    spend(s, emit, `Dédommagement — ${guest.name}`, RULES.costs.compensation);
+    addScore(s, emit, RULES.score.reservationCancelled, "Réservation non honorée", {
+      guestId: guest.id,
+    });
+  } else {
+    addScore(s, emit, RULES.score.guestLeftUnserved, "Client parti sans être servi", {
+      guestId: guest.id,
+    });
+  }
+  s.today.leftUnserved += 1;
+  s.today.satisfactionSamples.push(guest.satisfaction);
+  leave(s, guest);
+  emit({ type: "guest-left", guestId: guest.id, reason: "unserved" });
 }
 
 function roomMinute(s: SimState, emit: Emit, guest: Guest): void {
@@ -113,13 +154,17 @@ function roomMinute(s: SimState, emit: Emit, guest: Guest): void {
     setGuestState(guest, "going-out");
     return;
   }
+  if (maybeGoToDinner(s, guest)) return;
   const r = RULES.requests;
   if (now >= r.windowFrom && now < r.windowTo && guest.requestedOnDay !== s.day) {
     const tutorial = s.day === 1 && !s.tutorial.requestDone && now >= 18 * 60 && !anyRequest(s);
     if (tutorial) {
       createRequest(s, emit, guest, "towels");
     } else if (rand(s) < r.perEvening / (r.windowTo - r.windowFrom)) {
-      createRequest(s, emit, guest, weighted(s, r.weights) as RequestKind);
+      const weights = restaurantOpen(s)
+        ? { ...r.weights, meal: RULES.requests.mealWeightWithRestaurant }
+        : r.weights;
+      createRequest(s, emit, guest, weighted(s, weights) as RequestKind);
     }
   }
 }
@@ -135,6 +180,7 @@ const WALKS: Partial<Record<Guest["state"], number>> = {
   "to-checkout": RULES.time.walkTimeout,
   leaving: RULES.time.walkTimeout,
   "going-out": RULES.time.walkTimeout,
+  "to-restaurant": RULES.time.walkTimeout,
   following: RULES.time.followTimeout,
   "checked-in": 5,
 };
@@ -163,6 +209,9 @@ function walkMinute(s: SimState, emit: Emit, guest: Guest): void {
     case "leaving":
     case "going-out":
       guestLeft(s, guest.id);
+      break;
+    case "to-restaurant":
+      guestAtTable(s, emit, guest.id);
       break;
     default:
   }
@@ -194,6 +243,12 @@ export function stepMinute(s: SimState, emit: Emit): void {
       case "in-room":
         roomMinute(s, emit, guest);
         break;
+      case "lounge":
+        loungeMinute(s, emit, guest);
+        break;
+      case "dining":
+        diningMinute(s, guest);
+        break;
       case "away":
         if (guest.backAt !== null && now >= guest.backAt) {
           setGuestState(guest, "returning");
@@ -205,8 +260,12 @@ export function stepMinute(s: SimState, emit: Emit): void {
     }
   }
 
+  if (s.lounge.length > 0) callFromLounge(s, emit);
   updateRequests(s, emit);
   updateLaundry(s, emit);
+  updateKitchen(s, emit);
+  staffMinute(s, emit);
+  updateObjectives(s, emit);
   soilPublicAreas(s, presentGuests(s).length);
 
   if (s.minute >= RULES.time.dayEnd) closeDay(s, emit);

@@ -1,5 +1,6 @@
+import { areaAt, PORTALS, type AreaId, type Portal } from "./extensions";
 import { inRect, type Point, type Rect } from "./grid";
-import { isFree, MAP_HEIGHT, MAP_LEFT, MAP_WIDTH } from "./hotelMap";
+import { blockerVersion, isFree, MAP_HEIGHT, MAP_LEFT, MAP_WIDTH } from "./hotelMap";
 
 /**
  * Grid pathfinding for the guests (A* on 8 px cells, 8 directions without
@@ -36,9 +37,16 @@ function buildGrid(staff: boolean): Uint8Array {
 
 let guestGrid: Uint8Array | null = null;
 let staffGrid: Uint8Array | null = null;
+let gridVersion = -1;
 
 /** Guests never go behind the counter; staff (the director) may. */
 function grid(staff = false): Uint8Array {
+  if (gridVersion !== blockerVersion()) {
+    // A gate opened or closed (construction): rebuild both grids.
+    guestGrid = null;
+    staffGrid = null;
+    gridVersion = blockerVersion();
+  }
   if (staff) {
     staffGrid ??= buildGrid(true);
     return staffGrid;
@@ -185,4 +193,58 @@ export function findPath(from: Point, to: Point, opts: { staff?: boolean } = {})
 
 function walkableOr(p: Point, cell: { cx: number; cy: number }): Point {
   return isFree(p) && walkable(p) ? p : cellPoint(cell.cx, cell.cy);
+}
+
+/* ------------------------------------------------------------ routes across areas */
+
+/** A point of a route; `teleport` = appear there at once (portal). */
+export interface RouteStep extends Point {
+  teleport?: boolean;
+}
+
+/** Portal leading from `from` area towards `to` area (always through the ground floor). */
+function portalTowards(from: AreaId, to: AreaId): { portal: Portal; out: Point; in: Point } | null {
+  if (from === to) return null;
+  if (from === "ground") {
+    const portal = PORTALS.find((p) =>
+      to === "restaurant" ? p.id === "restaurant" : p.id === "elevator",
+    );
+    return portal ? { portal, out: portal.a, in: portal.b } : null;
+  }
+  const portal = PORTALS.find((p) =>
+    from === "restaurant" ? p.id === "restaurant" : p.id === "elevator",
+  );
+  return portal ? { portal, out: portal.b, in: portal.a } : null;
+}
+
+/**
+ * Route between any two points of the hotel: a normal path inside an area,
+ * otherwise walk to the portal, appear at its other end and go on. `open`
+ * tells which portals can be used (built). Empty when unreachable.
+ */
+export function findRoute(
+  from: Point,
+  to: Point,
+  opts: { staff?: boolean; open?: (portal: Portal) => boolean } = {},
+): RouteStep[] {
+  const route: RouteStep[] = [];
+  let at = from;
+  for (let guard = 0; guard < 3; guard++) {
+    const here = areaAt(at);
+    const target = areaAt(to);
+    if (here === target) {
+      const path = findPath(at, to, opts);
+      if (path.length === 0) return [];
+      route.push(...(route.length > 0 ? path.slice(1) : path));
+      return route;
+    }
+    const step = portalTowards(here, here === "ground" ? target : "ground");
+    if (!step || (opts.open && !opts.open(step.portal))) return [];
+    const path = findPath(at, step.out, opts);
+    if (path.length === 0) return [];
+    route.push(...(route.length > 0 ? path.slice(1) : path));
+    route.push({ ...step.in, teleport: true });
+    at = step.in;
+  }
+  return [];
 }

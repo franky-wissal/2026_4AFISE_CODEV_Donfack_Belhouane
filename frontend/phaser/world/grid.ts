@@ -57,4 +57,8 @@ export interface PropPlacement {
   shadow?: boolean;
   /** Drawn by the scene with a texture that follows the game state (bed, towels…). */
   dynamic?: boolean;
+  /** Build item (M3.7) without which the prop is hidden. */
+  requires?: string;
+  /** Build item that removes the prop (e.g. the "closed" rope of the restaurant). */
+  removedBy?: string;
 }
