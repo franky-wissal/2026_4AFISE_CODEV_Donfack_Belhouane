@@ -22,11 +22,15 @@ describe("apiErrorFromResponse", () => {
   });
 
   it("preserves unknown codes reported by the backend", () => {
-    expect(apiErrorFromResponse(400, { error: { code: "CUSTOM", message: "x" } }).code).toBe("CUSTOM");
+    expect(apiErrorFromResponse(400, { error: { code: "CUSTOM", message: "x" } }).code).toBe(
+      "CUSTOM",
+    );
   });
 
   it("ignores non-string detail values", () => {
-    const error = apiErrorFromResponse(400, { error: { code: "VALIDATION_ERROR", message: "x", details: { a: "b", n: 1 } } });
+    const error = apiErrorFromResponse(400, {
+      error: { code: "VALIDATION_ERROR", message: "x", details: { a: "b", n: 1 } },
+    });
     expect(error.details).toEqual({ a: "b" });
   });
 });
@@ -34,7 +38,9 @@ describe("apiErrorFromResponse", () => {
 describe("getUserMessage", () => {
   it("returns a French message for known codes", () => {
     const error = new ApiError({ status: 409, code: "CONFLICT", message: "raw" });
-    expect(getUserMessage(error)).toBe("Cette action n'est pas possible dans l'état actuel de l'hôtel.");
+    expect(getUserMessage(error)).toBe(
+      "Cette action n'est pas possible dans l'état actuel de l'hôtel.",
+    );
   });
 
   it("returns a generic message for non-API errors", () => {

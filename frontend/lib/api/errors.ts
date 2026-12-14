@@ -131,7 +131,9 @@ const USER_MESSAGES: Record<string, string> = {
 /** French message suitable for end users. */
 export function getUserMessage(error: unknown): string {
   if (isApiError(error)) {
-    return USER_MESSAGES[error.code] ?? USER_MESSAGES[codeFromStatus(error.status)] ?? error.message;
+    return (
+      USER_MESSAGES[error.code] ?? USER_MESSAGES[codeFromStatus(error.status)] ?? error.message
+    );
   }
   return "Une erreur inattendue est survenue.";
 }

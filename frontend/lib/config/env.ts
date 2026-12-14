@@ -49,9 +49,7 @@ function parseTimeout(value: string | undefined): number {
   if (value === undefined || value.trim() === "") return DEFAULT_API_TIMEOUT_MS;
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed <= 0) {
-    throw new EnvConfigError(
-      `NEXT_PUBLIC_API_TIMEOUT_MS doit être un entier positif : "${value}"`,
-    );
+    throw new EnvConfigError(`NEXT_PUBLIC_API_TIMEOUT_MS doit être un entier positif : "${value}"`);
   }
   return parsed;
 }

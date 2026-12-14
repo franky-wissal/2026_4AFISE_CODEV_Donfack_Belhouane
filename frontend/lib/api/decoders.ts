@@ -21,7 +21,8 @@ function invalid(status: number, message: string): ApiError {
 /** Raw body, as written in docs/api-contracts.md §4 (default). */
 export function rawBody<T>(): Decoder<T> {
   return (body, status) => {
-    if (body === undefined) throw invalid(status, "Réponse vide alors qu'un contenu était attendu.");
+    if (body === undefined)
+      throw invalid(status, "Réponse vide alors qu'un contenu était attendu.");
     return body as T;
   };
 }

@@ -24,7 +24,9 @@ describe("parsePublicEnv", () => {
 
   it("rejects an invalid or non-http URL", () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "pas-une-url" })).toThrow(EnvConfigError);
-    expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "ftp://example.test" })).toThrow(EnvConfigError);
+    expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "ftp://example.test" })).toThrow(
+      EnvConfigError,
+    );
   });
 
   it("parses the timeout and rejects invalid values", () => {

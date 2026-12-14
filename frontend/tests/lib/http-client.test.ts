@@ -37,15 +37,21 @@ describe("buildUrl", () => {
 describe("createHttpClient", () => {
   it("returns the raw body by default (contract as written)", async () => {
     const { client, fetchImpl } = setup(jsonResponse(200, [{ id: "r1" }]));
-    await expect(client.request<{ id: string }[]>({ path: "/rooms" })).resolves.toEqual([{ id: "r1" }]);
+    await expect(client.request<{ id: string }[]>({ path: "/rooms" })).resolves.toEqual([
+      { id: "r1" },
+    ]);
     const [url, init] = fetchImpl.mock.calls[0]!;
     expect(url).toBe(`${BASE}/rooms`);
     expect(init?.method).toBe("GET");
   });
 
   it("unwraps ApiResponse only when the wrapped decoder is requested", async () => {
-    const { client } = setup(jsonResponse(200, { data: { score: 10 }, timestamp: "t", requestId: "r" }));
-    await expect(client.request({ path: "/scoring", decode: wrappedBody<{ score: number }>() })).resolves.toEqual({
+    const { client } = setup(
+      jsonResponse(200, { data: { score: 10 }, timestamp: "t", requestId: "r" }),
+    );
+    await expect(
+      client.request({ path: "/scoring", decode: wrappedBody<{ score: number }>() }),
+    ).resolves.toEqual({
       score: 10,
     });
   });
@@ -100,7 +106,10 @@ describe("createHttpClient", () => {
 
   it("falls back to a status-based code for non-JSON errors", async () => {
     const { client } = setup(
-      new Response("<html>Bad gateway</html>", { status: 502, headers: { "content-type": "text/html" } }),
+      new Response("<html>Bad gateway</html>", {
+        status: 502,
+        headers: { "content-type": "text/html" },
+      }),
     );
     await expect(client.request({ path: "/hotels" })).rejects.toMatchObject({
       status: 502,
@@ -122,7 +131,9 @@ describe("createHttpClient", () => {
       const fetchImpl = vi.fn<typeof fetch>(
         (_url, init) =>
           new Promise((_resolve, reject) => {
-            init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+            init?.signal?.addEventListener("abort", () =>
+              reject(new DOMException("aborted", "AbortError")),
+            );
           }),
       );
       const client = createHttpClient({

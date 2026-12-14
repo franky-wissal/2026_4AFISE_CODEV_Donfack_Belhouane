@@ -1,19 +1,17 @@
 import * as Phaser from "phaser";
+import { registerTextures } from "../art/registerTextures";
 
+/** Generates every texture and animation (all art is drawn in code), then opens the hotel. */
 export class BootScene extends Phaser.Scene {
+  static readonly KEY = "BootScene";
+
   constructor() {
-    super("BootScene");
+    super(BootScene.KEY);
   }
 
-  preload() {
-    // Chargement des assets de base
-    this.load.image("room", "assets/images/room.png");
-    this.load.image("hotel-bg", "assets/images/hotel-bg.png");
-    this.load.image("staff-icon", "assets/images/staff-icon.png");
-    this.load.image("guest-icon", "assets/images/guest-icon.png");
-  }
-
-  create() {
-    this.scene.start("MenuScene");
+  create(): void {
+    const portraits = registerTextures(this);
+    this.registry.set("portraits", portraits);
+    this.scene.start("HotelScene");
   }
 }

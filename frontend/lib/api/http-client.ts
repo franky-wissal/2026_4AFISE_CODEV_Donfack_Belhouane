@@ -38,7 +38,11 @@ export interface HttpClientConfig {
   fetchImpl?: typeof fetch;
 }
 
-export function buildUrl(baseUrl: string, path: string, query?: Record<string, QueryValue>): string {
+export function buildUrl(
+  baseUrl: string,
+  path: string,
+  query?: Record<string, QueryValue>,
+): string {
   if (!path.startsWith("/")) {
     throw new Error(`Le chemin d'API doit commencer par "/" : "${path}"`);
   }
@@ -100,12 +104,22 @@ export function createHttpClient(config: HttpClientConfig) {
       });
     } catch (cause) {
       if (timedOut) {
-        throw new ApiError({ status: 0, code: "TIMEOUT", message: "Délai de réponse dépassé.", cause });
+        throw new ApiError({
+          status: 0,
+          code: "TIMEOUT",
+          message: "Délai de réponse dépassé.",
+          cause,
+        });
       }
       if (options.signal?.aborted) {
         throw new ApiError({ status: 0, code: "ABORTED", message: "Requête annulée.", cause });
       }
-      throw new ApiError({ status: 0, code: "NETWORK_ERROR", message: "Serveur injoignable.", cause });
+      throw new ApiError({
+        status: 0,
+        code: "NETWORK_ERROR",
+        message: "Serveur injoignable.",
+        cause,
+      });
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener("abort", onExternalAbort);

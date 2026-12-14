@@ -4,7 +4,12 @@
  * Last-resort boundary when the root layout itself fails. It replaces the whole
  * document, so it cannot rely on the app shell, fonts or Tailwind tokens.
  */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <html lang="fr">
       <body
@@ -14,13 +19,17 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           display: "grid",
           placeItems: "center",
           fontFamily: "system-ui, sans-serif",
-          background: "#f8f6f1",
-          color: "#171b26",
+          background: "#100c16",
+          color: "#f3ead7",
         }}
       >
         <main role="alert" style={{ textAlign: "center", padding: 24 }}>
-          <h1 style={{ fontSize: 24, marginBottom: 8 }}>Hotel Empire est momentanément indisponible</h1>
-          <p style={{ color: "#575d6c", marginBottom: 24 }}>Une erreur inattendue a interrompu l&apos;application.</p>
+          <h1 style={{ fontSize: 24, marginBottom: 8 }}>
+            Hotel Empire est momentanément indisponible
+          </h1>
+          <p style={{ color: "#575d6c", marginBottom: 24 }}>
+            Une erreur inattendue a interrompu l&apos;application.
+          </p>
           <button
             type="button"
             onClick={reset}

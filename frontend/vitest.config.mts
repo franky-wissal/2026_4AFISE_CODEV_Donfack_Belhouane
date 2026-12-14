@@ -16,8 +16,13 @@ export default defineConfig({
     restoreMocks: true,
     coverage: {
       provider: "v8",
-      include: ["components/**", "features/**", "hooks/**", "lib/**", "config/**"],
-      exclude: ["**/index.ts", "features/game/**"],
+      include: ["features/**", "lib/**", "phaser/world/**"],
+      // Need a real canvas / WebGL (not available in jsdom): verified in the browser instead.
+      exclude: [
+        "**/index.ts",
+        "features/game/components/GameCanvas.tsx",
+        "features/game/components/GameViewport.tsx",
+      ],
       reporter: ["text", "html"],
     },
   },
