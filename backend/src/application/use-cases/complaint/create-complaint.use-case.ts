@@ -3,6 +3,7 @@ import { IComplaintRepository } from '@domain/repositories/i-complaint.repositor
 import { createComplaint } from '@domain/entities/complaint.entity';
 
 export interface CreateComplaintRequest {
+  hotelId: string;
   guestId: string;
   reservationId?: string | null;
   category: string;
@@ -16,6 +17,7 @@ export class CreateComplaintUseCase {
 
   async execute(request: CreateComplaintRequest) {
     const complaint = createComplaint({
+      hotelId: request.hotelId,
       guestId: request.guestId,
       reservationId: request.reservationId ?? null,
       category: request.category as any,

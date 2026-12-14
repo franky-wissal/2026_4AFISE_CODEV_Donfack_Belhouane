@@ -1,4 +1,4 @@
-import type { EmployeeTask } from '@domain/entities/employee-task.entity';
+import { EmployeeTask } from '@domain/entities/employee-task.entity';
 import type { Prisma, EmployeeTask as PrismaEmployeeTask } from '@prisma/client';
 
 export class EmployeeTaskMapper {
@@ -16,7 +16,7 @@ export class EmployeeTaskMapper {
     );
   }
 
-  toPrisma(domain: EmployeeTask): Prisma.EmployeeTaskCreateInput {
+  toPrisma(domain: EmployeeTask): Prisma.EmployeeTaskUncheckedCreateInput {
     return {
       id: domain.id,
       employeeId: domain.employeeId,

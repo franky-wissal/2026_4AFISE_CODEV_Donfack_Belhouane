@@ -15,7 +15,6 @@ export class ReservationController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createReservationUseCase.execute({
       roomId: body.roomId,
@@ -33,7 +32,6 @@ export class ReservationController {
   }
 
   @Post(':id/cancel')
-  @UseGuards(AuthGuard)
   async cancel(@Param('id') id: string) {
     return this.cancelReservationUseCase.execute({ id });
   }

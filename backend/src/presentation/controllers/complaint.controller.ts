@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch } from '@nestjs/common';
 import { CreateComplaintUseCase } from '@application/use-cases/complaint/create-complaint.use-case';
 import { ResolveComplaintUseCase } from '@application/use-cases/complaint/resolve-complaint.use-case';
 
@@ -15,9 +15,9 @@ export class ComplaintController {
   }
 
   @Post()
-  @UseGuards(AuthGuard)
   async create(@Body() body: any) {
     return this.createComplaintUseCase.execute({
+      hotelId: body.hotelId,
       guestId: body.guestId,
       reservationId: body.reservationId ?? null,
       category: body.category,
@@ -27,7 +27,6 @@ export class ComplaintController {
   }
 
   @Patch(':id/resolve')
-  @UseGuards(AuthGuard)
   async resolve(@Param('id') id: string, @Body() body: any) {
     return this.resolveComplaintUseCase.execute({ id, resolution: body.resolution });
   }

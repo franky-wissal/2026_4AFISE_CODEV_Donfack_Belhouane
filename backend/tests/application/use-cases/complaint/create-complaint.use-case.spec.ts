@@ -13,6 +13,7 @@ describe('CreateComplaintUseCase', () => {
     const useCase = new CreateComplaintUseCase(mockRepository);
 
     const result = await useCase.execute({
+      hotelId: 'hotel-1',
       guestId: 'guest-1',
       reservationId: 'res-1',
       category: 'ROOM_CLEANLINESS',

@@ -1,4 +1,4 @@
-import type { Complaint } from '@domain/entities/complaint.entity';
+import { Complaint } from '@domain/entities/complaint.entity';
 import type { Prisma, Complaint as PrismaComplaint } from '@prisma/client';
 
 export class ComplaintMapper {
@@ -18,7 +18,7 @@ export class ComplaintMapper {
     );
   }
 
-  toPrisma(domain: Complaint): Prisma.ComplaintCreateInput {
+  toPrisma(domain: Complaint): Prisma.ComplaintUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,

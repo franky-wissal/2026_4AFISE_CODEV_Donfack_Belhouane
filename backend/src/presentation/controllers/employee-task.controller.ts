@@ -10,7 +10,6 @@ export class EmployeeTaskController {
   ) {}
 
   @Post()
-  @UseGuards(AuthGuard)
   async assign(@Param('employeeId') employeeId: string, @Body() body: any) {
     return this.assignTaskUseCase.execute({
       employeeId,
@@ -32,7 +31,6 @@ export class TaskController {
   constructor(private readonly completeTaskUseCase: CompleteTaskUseCase) {}
 
   @Post(':id/complete')
-  @UseGuards(AuthGuard)
   async complete(@Param('id') id: string, @Body() body: any) {
     return this.completeTaskUseCase.execute({
       id,

@@ -1,4 +1,4 @@
-import type { GameState } from '@domain/entities/game-state.entity';
+import { GameState } from '@domain/entities/game-state.entity';
 import type { Prisma, GameState as PrismaGameState } from '@prisma/client';
 
 export class GameStateMapper {
@@ -16,7 +16,7 @@ export class GameStateMapper {
     );
   }
 
-  toPrisma(domain: GameState): Prisma.GameStateCreateInput {
+  toPrisma(domain: GameState): Prisma.GameStateUncheckedCreateInput {
     return {
       id: domain.id,
       hotelId: domain.hotelId,
