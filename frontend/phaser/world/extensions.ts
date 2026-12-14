@@ -104,12 +104,14 @@ export const TABLES: Point[] = [
 
 /** Where guests wait in the lobby lounge (feet), when no room is ready yet. */
 export const LOUNGE_SEATS: Point[] = [
+  // Between the armchairs and the coffee table, in front of the north sofa,
+  // and at both ends of the south sofa: never on a piece of furniture.
   { x: 68, y: 318 },
   { x: 124, y: 318 },
-  { x: 96, y: 296 },
-  { x: 80, y: 344 },
-  { x: 112, y: 344 },
-  { x: 96, y: 276 },
+  { x: 80, y: 292 },
+  { x: 112, y: 292 },
+  { x: 58, y: 346 },
+  { x: 134, y: 346 },
 ];
 
 /** Where the guest of each table sits (feet). */

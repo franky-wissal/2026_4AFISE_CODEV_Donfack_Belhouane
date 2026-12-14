@@ -4,6 +4,7 @@ import { INTERACTIONS } from "@/features/game/content/interactables";
 import {
   FLOOR1_LANDING,
   KITCHEN,
+  LOUNGE_SEATS,
   PORTALS,
   RESTAURANT_ENTRY,
   TABLE_SEATS,
@@ -240,5 +241,22 @@ describe("NPC routes", () => {
         }
       });
     }
+  });
+
+  it("seats every lounge guest on free floor, never on the furniture, and the seats are reachable", () => {
+    const built = ["lounge", "deco-piano", "deco-fountain", "vending"];
+    setBlockers(dynamicSolids(built));
+    const solids = [...solidRects, ...dynamicSolids(built)];
+    for (const seat of LOUNGE_SEATS) {
+      expect(solids.some((r) => rectsOverlap(feetRect(seat), r))).toBe(false);
+      expect(isFree(seat)).toBe(true);
+      const path = findPath(ENTRY_POINT, seat);
+      expect(path.length).toBeGreaterThan(0);
+      const end = path[path.length - 1]!;
+      expect(Math.hypot(end.x - seat.x, end.y - seat.y)).toBeLessThan(2);
+    }
+    // Two guests never share a seat.
+    expect(new Set(LOUNGE_SEATS.map((p) => `${p.x},${p.y}`)).size).toBe(LOUNGE_SEATS.length);
+    setBlockers([]);
   });
 });

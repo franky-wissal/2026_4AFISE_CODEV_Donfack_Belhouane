@@ -1,7 +1,7 @@
 # HOTEL EMPIRE — Frontend Progress
 
-**Last updated:** 2026-12-13
-**Workspace:** `C:\Users\Wissal\Documents\frontend` (source) — published as `frontend/` on branch **`interface`** of the team repository (2026-12-12, based on `develop` @ `6011635`; not merged)
+**Last updated:** 2026-12-14
+**Workspace:** `C:\Users\Wissal\Documents\frontend` (source) — published as `frontend/` on branch **`feature/fe-hotel-empire`** of the team repository (merged into `develop` by PR #19, then into `main` by PR #20 on 2026-12-14; later work is pushed to `feature/fe-hotel-empire` only)
 **Reference repository state (2026-12-12):** `main` @ `aaca3a0` · `develop` @ `6011635` (contains Developer 1's dashboard frontend, unchanged) · `interface` = this game frontend
 **Contract version consumed:** `docs/api-contracts.md` v1.0 (Draft, 2026-12-02)
 
@@ -12,7 +12,7 @@
 | M0 | Repository audit and requirements | ✅ **COMPLETED** (frontend scope, 2026-12-06) — official team sign-off pending (INT-15) | Pending review | [M0.md](M0.md) |
 | M1 | Common architecture and domain model | ✅ **COMPLETED** (frontend scope, validated 2026-12-12) — team sign-off pending | Pending review | [M1.md](M1.md) |
 | M2 | Backend and hotel operations | 📋 PLANNED — frontend reviews contracts only | Not started | [M2.md](M2.md) |
-| M3 | Frontend and 2D environment | 🟡 **IN PROGRESS** — M3.1 implemented and tested, awaiting formal validation · gameplay design validated · M3.2–M3.5 **partial** (main cycle played end to end in Edge; open items in [M3.md §9](M3.md)) · M3.6–M3.10 not started | Design ✅ · M3.1 pending | [M3.md](M3.md) |
+| M3 | Frontend and 2D environment | 🟡 **IN PROGRESS** — M3.1 implemented and tested, awaiting formal validation · gameplay design validated · **M3.2–M3.10 implemented and verified by tests** (Vitest 153/153, Playwright 5/5 in Edge, production build) — **à valider par la joueuse**; remaining items in [M3.md §9–§10](M3.md) | Design ✅ · M3.1–M3.10 pending | [M3.md](M3.md) |
 | M4 | Simulation and integration | 📋 PLANNED | Not started | [M4.md](M4.md) |
 | M5 | Gamification and scoring | 📋 PLANNED | Not started | [M5.md](M5.md) |
 | M6 | Testing and quality assurance | 📋 PLANNED | Not started | [M6.md](M6.md) |
@@ -33,20 +33,29 @@
   - [x] Gameplay design v3 (decision document, validated by the player)
   - [x] M3.1 — Playable vertical slice, implemented and verified by tests
   - [ ] M3.1 — Formal validation by Developer 2
-  - [ ] M3.2 — Foundations, empty hotel (partial — [M3.md §9.1](M3.md))
-  - [ ] M3.3 — Solo guest loop (partial — [M3.md §9.2](M3.md))
-  - [ ] M3.4 — Housekeeping (partial — [M3.md §9.3](M3.md))
-  - [ ] M3.5 — Requests and living hotel (partial — [M3.md §9.4](M3.md))
-  - [ ] M3.6 — Hiring and delegation
-  - [ ] M3.7 — Expansion and purchases
-  - [ ] M3.8 — Restaurant and services
-  - [ ] M3.9 — Progression and balancing
-  - [ ] M3.10 — Polish
+  - [ ] M3.2 — Foundations, empty hotel — implemented and tested, **à valider par la joueuse** (remaining: file split, A3, A6, A7 — [M3.md §9.1](M3.md))
+  - [ ] M3.3 — Solo guest loop — implemented and tested, **à valider par la joueuse** ([M3.md §9.2](M3.md))
+  - [ ] M3.4 — Housekeeping — implemented and tested, **à valider par la joueuse** ([M3.md §9.3](M3.md))
+  - [ ] M3.5 — Requests and living hotel — implemented and tested, **à valider par la joueuse** ([M3.md §9.4](M3.md))
+  - [ ] M3.6 — Hiring and delegation — implemented and tested, **à valider par la joueuse** ([M3.md §10](M3.md))
+  - [ ] M3.7 — Expansion and purchases — implemented and tested, **à valider par la joueuse** ([M3.md §10](M3.md))
+  - [ ] M3.8 — Restaurant and services — implemented and tested, **à valider par la joueuse** ([M3.md §10](M3.md))
+  - [ ] M3.9 — Progression and balancing — implemented and tested, **à valider par la joueuse** ([M3.md §10](M3.md))
+  - [ ] M3.10 — Polish — implemented and tested, **à valider par la joueuse** ([M3.md §10](M3.md))
 - [ ] **M4** — Simulation and integration (backend) — [M4.md §4](M4.md); needs the backend, not verifiable in standalone mode
 - [ ] **M5** — Gamification and scoring — [M5.md §3](M5.md)
 - [ ] **M6** — Testing and quality assurance — [M6.md §3](M6.md)
 - [ ] **M7** — Docker, report and final delivery — [M7.md §3](M7.md)
-  - [ ] `frontend/Dockerfile` on branch `interface` (present on `develop`, not in this frontend)
+  - [ ] `frontend/Dockerfile` — the team's file is kept on `feature/fe-hotel-empire` (from `develop`); not part of the local workspace and not checked against the game
+
+## M3.2–M3.10 record (2026-12-14) — the whole game
+
+- **Authorization:** "termine tout" brief (M3.2→M3.10 without stopping at each sub-milestone; commit and push to `feature/fe-hotel-empire` authorized). Backend, `main` and `develop` untouched; no new branch.
+- **Delivered:** simulation v2 with v1 save migration; lounge, pre-assignment, inspection, room change, room types; staff (6 roles, shifts, priorities, fatigue, salaries, autonomous tasks, characters in the world); works and purchases (rooms 105–109 and 201–206, west corridor, restaurant, first floor, cart, laundry, vending, lounge, decorations, upgrades) with hoardings, gates and portals; restaurant (dinner, orders, stove, pass, trays, room service); daily objectives, random events, critic, weekend demand, 7-mission chain; management panels (staff board, office computer, ledger, rules notebook); HUD gauges; synthesized sounds; reduced motion; status icons on plaques; off-screen desk hint. Details: [M3.md §10](M3.md).
+- **Bugs found by playing in Edge and fixed:** no candidate on day 1; the restaurant's "closed" rope kept blocking its door once built; no texture for a carried tray; two lounge seats over the sofa; a staff helper named like a React hook.
+- **Checks (real runs, 2026-12-14):** `tsc` 0 error · ESLint 0 warning · Prettier clean · Vitest **153/153** · Playwright **5/5 run together** in Edge (main cycle, room states, growth: works → hiring → night → restaurant → cook → serve, settings) · `next build` OK.
+- **Balancing log (seed 77, scripted players):** attentive solo player +300 to +450 €/day, 4.5 stars by day 5, ~15 000 points by day 10; growth player builds room 105 on day 2, the corridor on day 9, room 106 on day 12, hires from day 13; skill 0.6 solo ~5 880 € on day 14; idle player bankrupt on day 7. Compensation raised 45 € → 90 € so that an idle hotel fails within a week. Values stay provisional (D-G5) until the player's play-tests.
+- **Status:** every sub-milestone is **à valider par la joueuse**; nothing is marked complete before that validation.
 
 ## Audit note — 2026-12-12 (game pivot)
 
