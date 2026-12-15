@@ -51,6 +51,12 @@ export function DaySummary() {
               tone={money >= 0 ? undefined : "bad"}
             />
             <ul className="mt-2 max-h-28 space-y-0.5 overflow-y-auto text-sm text-cream/65">
+              {summary.revenueLines.map((l, i) => (
+                <li key={`r-${l.label}-${i}`} className="flex justify-between gap-2">
+                  <span>{l.label}</span>
+                  <span>+{formatMoneyFromCents(l.amount)}</span>
+                </li>
+              ))}
               {summary.expenseLines.map((l, i) => (
                 <li key={`${l.label}-${i}`} className="flex justify-between gap-2">
                   <span>{l.label}</span>
@@ -86,6 +92,29 @@ export function DaySummary() {
               value={`${summary.scoreGained >= 0 ? "+" : ""}${summary.scoreGained}`}
               tone={summary.scoreGained >= 0 ? "good" : "bad"}
             />
+            {summary.objectivesTotal > 0 ? (
+              <Row
+                label="Objectifs du jour"
+                value={`${summary.objectivesDone} / ${summary.objectivesTotal}`}
+                tone={summary.objectivesDone > 0 ? "good" : undefined}
+              />
+            ) : null}
+            {summary.scoreLines.length > 0 ? (
+              <ul
+                className="mt-2 max-h-28 space-y-0.5 overflow-y-auto text-sm text-cream/65"
+                aria-label="Détail des points"
+              >
+                {summary.scoreLines.map((l, i) => (
+                  <li key={`${l.label}-${i}`} className="flex justify-between gap-2">
+                    <span>{l.label}</span>
+                    <span className={l.amount >= 0 ? "text-[#8fe08f]" : "text-[#ff8a7a]"}>
+                      {l.amount >= 0 ? "+" : ""}
+                      {l.amount}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </dl>
         </div>
         {negativeDays > 0 ? (

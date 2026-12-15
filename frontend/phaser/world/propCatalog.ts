@@ -63,6 +63,19 @@ export const PROP_SIZES = {
   barrier: { w: 36, h: 20 },
   scaffold: { w: 44, h: 52 },
   "cement-bags": { w: 22, h: 12 },
+  // Extensions (M3.6–M3.9)
+  wardrobe: { w: 16, h: 28 },
+  stove: { w: 32, h: 26 },
+  "pass-counter": { w: 44, h: 20 },
+  vending: { w: 20, h: 34 },
+  "housekeeping-cart": { w: 30, h: 24 },
+  chandelier: { w: 28, h: 22 },
+  fountain: { w: 32, h: 28 },
+  piano: { w: 36, h: 28 },
+  "dining-table": { w: 24, h: 20 },
+  "dining-chair": { w: 12, h: 20 },
+  "kitchen-shelf": { w: 30, h: 30 },
+  "restaurant-sign": { w: 32, h: 10 },
 } as const;
 
 export type PropTexture = keyof typeof PROP_SIZES;

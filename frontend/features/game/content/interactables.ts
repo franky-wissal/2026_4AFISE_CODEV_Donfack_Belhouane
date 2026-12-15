@@ -138,16 +138,17 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
     name: "le tableau d'affichage",
     panel: {
       variant: "paper",
-      title: "Note de la direction",
+      title: "Carnet de la propriétaire",
       location: "Tableau d'affichage du hall",
       intro:
         "Bienvenue à la nouvelle directrice ! Pour l'instant, vous tenez l'hôtel seule : quatre chambres, la réception et beaucoup d'énergie.",
       actions: [
         "Les clients arrivent seuls : accueillez-les derrière le comptoir (passage par l'abattant, à gauche).",
         "Une chambre se donne propre et libre. La clé se prend sur le tableau, derrière le comptoir.",
-        "Après un départ, faites le ménage : lit, salle de bain, bureau, déchets. Le linge est à la lingerie.",
+        "Après un départ, faites le ménage puis inspectez la chambre à sa porte. Le linge est à la lingerie.",
         "Les demandes des clients s'affichent en haut à droite : ne les laissez pas attendre.",
-        "Touche T : accélérer le temps. Échap : pause et sauvegarde.",
+        "Au bureau : le planning du personnel (recrutement) et l'ordinateur (travaux, finances).",
+        "Touche T : accélérer le temps. Échap : pause, carnet des règles et sauvegarde.",
       ],
       endpoints: [endpoints.hotels.get, endpoints.hotelDay.get],
       availableIn: "live",
@@ -163,7 +164,7 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
       title: "Planning du personnel",
       location: "Bureau de la direction",
       intro:
-        "Le tableau de l'équipe. Pour l'instant, une seule personne y figure : vous. Le recrutement ouvrira avec le développement de l'hôtel.",
+        "Le tableau de l'équipe : vos employés, leurs horaires, et les candidatures épinglées chaque matin. Le temps s'arrête pendant que vous le consultez.",
       actions: [
         "Voir les employés et leur poste",
         "Assigner une tâche",
@@ -186,10 +187,10 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
     name: "l'ordinateur",
     panel: {
       variant: "terminal",
-      title: "Terminal de gestion — Finances",
+      title: "Terminal de gestion",
       location: "Bureau de la direction",
       intro:
-        "Le terminal relié au serveur de l'hôtel : comptes, transactions et clôture de la journée.",
+        "Comptes, catalogue de travaux, rénovations et fournitures. Le temps s'arrête pendant que vous travaillez ici.",
       actions: [
         "Consulter les transactions",
         "Suivre revenus et dépenses",
@@ -227,7 +228,9 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
     name: "l'ascenseur",
     lines: () => [
       { text: "L'ascenseur mène aux étages… qui n'existent pas encore." },
-      { text: "Les étages supérieurs seront construits quand l'hôtel se développera." },
+      {
+        text: "Le premier étage se commande à l'ordinateur du bureau (niveau 5) : six chambres et deux suites.",
+      },
     ],
   },
   "restaurant-door": {
@@ -237,7 +240,9 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
     name: "la porte du restaurant",
     lines: () => [
       { text: "Restaurant « Le Grand Empire » — fermé pour travaux." },
-      { text: "Les cuisines et la salle ouvriront prochainement." },
+      {
+        text: "La salle et les cuisines se commandent à l'ordinateur du bureau (niveau 3). Une fois ouvert, entrez par cette porte.",
+      },
     ],
   },
   entrance: {

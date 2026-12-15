@@ -2,8 +2,8 @@
 
 import { formatMoneyFromCents } from "@/lib/utils/format";
 import { PREFERENCE_LABEL, PROFILE_LABEL } from "../../sim/content";
-import { invoiceFor, roomRefusal } from "../../sim/desk";
-import { ROOM_PRICE } from "../../sim/rules";
+import { invoiceFor, nightPrice, roomRefusal, roomSoonReady } from "../../sim/desk";
+import { ROOM_PRICE, RULES } from "../../sim/rules";
 import { roomTraits } from "../../sim/state";
 import type { Room } from "../../sim/types";
 import { useGameState, useGameStore } from "../../state/GameStoreContext";
@@ -16,14 +16,16 @@ export const STATUS_LABEL: Record<Room["status"], string> = {
   OCCUPIED: "Occupée",
   DIRTY: "Sale",
   CLEANING: "Ménage en cours",
+  OUT_OF_ORDER: "Travaux",
 };
 
 export const STATUS_COLOR: Record<Room["status"], string> = {
   VACANT: "bg-[#5fbf6a]",
   RESERVED: "bg-[#d6ab52]",
   OCCUPIED: "bg-[#c43c3c]",
-  DIRTY: "bg-[#8a6a3a]",
-  CLEANING: "bg-[#4569a0]",
+  DIRTY: "bg-[#b07a2e]",
+  CLEANING: "bg-[#4f7fc4]",
+  OUT_OF_ORDER: "bg-[#8d8d96]",
 };
 
 function Scrim({ children, label }: { children: React.ReactNode; label: string }) {
@@ -51,6 +53,9 @@ export function DeskPanel({ guestId }: { guestId: string }) {
   const booking = guest.reservationId ? sim.reservations[guest.reservationId] : undefined;
   const rooms = sim.roomOrder.map((id) => sim.rooms[id]).filter((r): r is Room => Boolean(r));
   const anyFree = rooms.some((r) => roomRefusal(sim, r, guest) === null);
+  const soon = !anyFree && roomSoonReady(sim);
+  const booked = booking !== undefined && !booking.walkIn;
+  const held = booking?.roomId ? sim.rooms[booking.roomId] : undefined;
 
   return (
     <Scrim label={`Enregistrement de ${guest.name}`}>
@@ -73,13 +78,20 @@ export function DeskPanel({ guestId }: { guestId: string }) {
               <div className="flex justify-between gap-2">
                 <dt>Séjour</dt>
                 <dd>
-                  {guest.nights} nuit{guest.nights > 1 ? "s" : ""} · Standard
+                  {guest.nights} nuit{guest.nights > 1 ? "s" : ""} ·{" "}
+                  {RULES.rooms.label[guest.roomType]}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt>Tarif</dt>
-                <dd>{formatMoneyFromCents(ROOM_PRICE("STANDARD"))} / nuit</dd>
+                <dd>{formatMoneyFromCents(ROOM_PRICE(guest.roomType))} / nuit</dd>
               </div>
+              {held ? (
+                <div className="flex justify-between gap-2 text-teal">
+                  <dt>Préparée</dt>
+                  <dd>Chambre {held.number} ✓</dd>
+                </div>
+              ) : null}
               <div className="flex justify-between gap-2">
                 <dt>Souhait</dt>
                 <dd className="text-right">
@@ -99,10 +111,18 @@ export function DeskPanel({ guestId }: { guestId: string }) {
                   ...rooms.map((room) => {
                     const refusal = roomRefusal(sim, room, guest);
                     const match = guest.preferences.some((p) => roomTraits(room.id).includes(p));
+                    const type =
+                      room.type !== "STANDARD" ? ` · ${RULES.rooms.label[room.type]}` : "";
+                    const cheaper =
+                      nightPrice(guest, room) < ROOM_PRICE(guest.roomType)
+                        ? ` · ${formatMoneyFromCents(nightPrice(guest, room))}`
+                        : "";
                     return {
                       key: room.id,
                       disabled: refusal !== null,
-                      hint: refusal ?? (match ? "★ souhait" : STATUS_LABEL[room.status]),
+                      hint:
+                        refusal ??
+                        `${held?.id === room.id ? "✓ préparée" : match ? "★ souhait" : STATUS_LABEL[room.status]}${type}${cheaper}`,
                       label: (
                         <span className="flex items-center gap-2">
                           <span
@@ -115,12 +135,30 @@ export function DeskPanel({ guestId }: { guestId: string }) {
                       onChoose: () => store.actions.chooseRoom(guest.id, room.id),
                     };
                   }),
+                  ...(soon
+                    ? [
+                        {
+                          key: "lounge-discount",
+                          label: `Patienter au salon (−${Math.round(RULES.lateRoomDiscount * 100)} %)`,
+                          hint: booked ? "chambre réservée pas prête" : "une chambre se libère",
+                          onChoose: () => store.actions.sendToLounge(guest.id, true),
+                        },
+                        {
+                          key: "lounge",
+                          label: "Patienter au salon",
+                          hint: "sans geste commercial",
+                          onChoose: () => store.actions.sendToLounge(guest.id, false),
+                        },
+                      ]
+                    : []),
                   ...(anyFree
                     ? []
                     : [
                         {
                           key: "refuse",
-                          label: "Aucune chambre prête : s'excuser",
+                          label: booked
+                            ? `S'excuser et dédommager (${formatMoneyFromCents(RULES.costs.compensation)})`
+                            : "Aucune chambre prête : s'excuser",
                           onChoose: () => store.actions.refuseAtDesk(guest.id),
                         },
                       ]),
@@ -143,7 +181,7 @@ export function InvoicePanel({ guestId }: { guestId: string }) {
   const sim = useGameState((s) => s.sim);
   const guest = sim.guests[guestId];
   if (!guest) return null;
-  const bill = invoiceFor({ ...guest, discount: Math.max(0, guest.discount) });
+  const bill = invoiceFor(sim, { ...guest, discount: Math.max(0, guest.discount) });
   return (
     <Scrim label={`Facture de ${guest.name}`}>
       <div className="gui-paper w-full max-w-md p-6">

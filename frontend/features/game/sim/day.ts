@@ -1,7 +1,10 @@
+import { finishProjects } from "./build";
 import { leave } from "./desk";
-import { remainingTasks } from "./housekeeping";
+import { needsHousekeeping } from "./housekeeping";
 import { clamp, emptyDay, roomList, spend, addScore, type Emit } from "./model";
 import { planDay } from "./planning";
+import { closeObjectives, drawObjectives, rollEvent, vendingTakings } from "./progression";
+import { paySalaries, refreshCandidates, restStaff } from "./staff";
 import { RULES } from "./rules";
 import type { DaySummary, SimState } from "./types";
 
@@ -21,10 +24,13 @@ export function roundHalf(value: number): number {
 export function closeDay(s: SimState, emit: Emit): DaySummary {
   // Guests still waiting at 23:00 give up.
   for (const guest of Object.values(s.guests)) {
-    if (guest.state === "queued" || guest.state === "awaiting-key") {
+    if (guest.state === "queued" || guest.state === "awaiting-key" || guest.state === "lounge") {
       const reservation = guest.reservationId ? s.reservations[guest.reservationId] : undefined;
       if (reservation && reservation.status === "CONFIRMED") {
         reservation.status = "CANCELLED";
+        if (!reservation.walkIn) {
+          spend(s, emit, `Dédommagement — ${guest.name}`, RULES.costs.compensation);
+        }
         addScore(s, emit, RULES.score.reservationCancelled, "Réservation non honorée", {
           guestId: guest.id,
         });
@@ -45,6 +51,10 @@ export function closeDay(s: SimState, emit: Emit): DaySummary {
   s.schedule = s.schedule.filter((e) => s.guests[e.guestId]?.state === "expected");
 
   const rooms = roomList(s);
+  const inHouseCount = Object.values(s.guests).filter((g) => g.roomId && g.state !== "gone").length;
+  vendingTakings(s, emit, inHouseCount);
+  paySalaries(s, emit);
+  closeObjectives(s, emit);
   spend(
     s,
     emit,
@@ -57,14 +67,22 @@ export function closeDay(s: SimState, emit: Emit): DaySummary {
     mean([...s.today.satisfactionSamples, ...inHouse.map((g) => g.satisfaction)]) ??
     s.lastSummary?.satisfaction ??
     RULES.satisfaction.start;
-  const roomsLeftDirty = rooms.filter((r) => remainingTasks(r).length > 0).length;
+  const roomsLeftDirty = rooms.filter((r) => needsHousekeeping(r)).length;
+  const c = RULES.rating.cleanliness;
   const cleanliness = clamp(
-    100 - 20 * roomsLeftDirty - 10 * s.publicAreas.wcDirt - 5 * s.publicAreas.lobbyTrash.length,
+    100 -
+      c.perDirtyRoom * roomsLeftDirty -
+      c.perWcDirt * s.publicAreas.wcDirt -
+      c.perLobbyTrash * s.publicAreas.lobbyTrash.length,
     0,
     100,
   );
+  const sv = RULES.rating.service;
   const service = clamp(
-    100 - 25 * s.today.leftUnserved - 15 * s.today.requestsExpired - 10 * s.today.refused,
+    100 -
+      sv.perUnserved * s.today.leftUnserved -
+      sv.perExpired * s.today.requestsExpired -
+      sv.perRefused * s.today.refused,
     0,
     100,
   );
@@ -101,6 +119,9 @@ export function closeDay(s: SimState, emit: Emit): DaySummary {
     starsAfter: s.stars,
     scoreGained: s.today.scoreGained,
     moneyAfter: s.money,
+    scoreLines: s.today.scoreLines,
+    objectivesDone: s.objectives.filter((o) => o.done).length,
+    objectivesTotal: s.objectives.length,
   };
   s.lastSummary = summary;
   s.history = [...s.history, summary].slice(-30);
@@ -117,7 +138,7 @@ export function closeDay(s: SimState, emit: Emit): DaySummary {
 }
 
 /** After the summary: night passes, a new day starts at 07:00. */
-export function startNextDay(s: SimState): void {
+export function startNextDay(s: SimState, emit: Emit = () => undefined): void {
   if (s.phase !== "summary") return;
   s.day += 1;
   s.minute = RULES.time.dayStart;
@@ -136,5 +157,10 @@ export function startNextDay(s: SimState): void {
       if (reservation.arrivalDay < s.day - 3) delete s.reservations[id];
     }
   }
+  finishProjects(s, emit);
+  restStaff(s);
+  rollEvent(s, emit);
   planDay(s, s.day);
+  drawObjectives(s);
+  refreshCandidates(s);
 }

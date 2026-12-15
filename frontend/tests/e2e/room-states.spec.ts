@@ -13,8 +13,8 @@ const TINT = {
   VACANT: 0x5fbf6a,
   RESERVED: 0xd6ab52,
   OCCUPIED: 0xc43c3c,
-  DIRTY: 0x8a6a3a,
-  CLEANING: 0x4569a0,
+  DIRTY: 0xb07a2e,
+  CLEANING: 0x4f7fc4,
 } as const;
 type Status = keyof typeof TINT;
 const KEY_GOLD = 0xf3d98d;

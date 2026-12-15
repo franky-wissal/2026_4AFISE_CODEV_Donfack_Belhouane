@@ -61,7 +61,11 @@ export const SECOND_MISSION: MissionDefinition = {
   title: "Les premiers départs",
   steps: [
     { id: "first-check-out", event: "checked-out", label: "Encaissez le départ d'un client" },
-    { id: "first-cleaning", event: "room-ready", label: "Faites le ménage d'une chambre libérée" },
+    {
+      id: "first-cleaning",
+      event: "room-ready",
+      label: "Faites le ménage d'une chambre libérée et inspectez-la",
+    },
     { id: "first-wash", event: "wash", label: "Lancez une lessive à la lingerie" },
     {
       id: "five-guests",
@@ -91,7 +95,98 @@ export const THIRD_MISSION: MissionDefinition = {
   completionText: "Bravo ! L'Hotel Empire gagne en renommée.",
 };
 
-export const MISSIONS: MissionDefinition[] = [FIRST_MISSION, SECOND_MISSION, THIRD_MISSION];
+export const FOURTH_MISSION: MissionDefinition = {
+  id: "premiere-recrue",
+  title: "Première recrue",
+  steps: [
+    {
+      id: "open-staff-board",
+      target: "staff-board",
+      label: "Consultez les candidatures (planning du personnel, bureau)",
+    },
+    { id: "hire", event: "hired", label: "Embauchez un premier employé" },
+    {
+      id: "open-computer",
+      target: "office-computer",
+      label: "Ouvrez le catalogue de travaux sur l'ordinateur du bureau",
+    },
+    { id: "order", event: "ordered", label: "Commandez un achat ou des travaux" },
+  ],
+  completionText: "Vous ne gérez plus seule : l'hôtel peut grandir.",
+};
+
+export const FIFTH_MISSION: MissionDefinition = {
+  id: "complet",
+  title: "Complet !",
+  steps: [
+    {
+      id: "five-rooms",
+      check: (sim) => sim.roomOrder.length >= 5,
+      label: "Ouvrez une cinquième chambre",
+    },
+    {
+      id: "objectives",
+      check: (sim) =>
+        sim.history.reduce((n, d) => n + (d.objectivesDone ?? 0), 0) +
+          sim.objectives.filter((o) => o.done).length >=
+        3,
+      label: "Remplissez 3 objectifs du jour",
+    },
+    {
+      id: "full-house",
+      check: (sim) =>
+        sim.roomOrder.length > 0 &&
+        sim.roomOrder.every((id) => sim.rooms[id]?.status === "OCCUPIED"),
+      label: "Affichez complet : toutes les chambres occupées",
+    },
+  ],
+  completionText: "Complet ! Le bouche-à-oreille fonctionne.",
+};
+
+export const SIXTH_MISSION: MissionDefinition = {
+  id: "restaurant",
+  title: "Ouverture du restaurant",
+  steps: [
+    {
+      id: "level-3",
+      check: (sim) => sim.score >= 4_000,
+      label: "Atteignez le niveau 3 (4 000 pts)",
+    },
+    {
+      id: "restaurant-built",
+      check: (sim) => sim.built.includes("restaurant"),
+      label: "Construisez le restaurant (ordinateur du bureau)",
+    },
+    { id: "enter-restaurant", event: "enter-restaurant", label: "Entrez dans le restaurant" },
+    { id: "first-meal", event: "order-served", label: "Servez un premier repas" },
+  ],
+  completionText: "Le restaurant est ouvert : de nouvelles recettes chaque soir !",
+};
+
+export const SEVENTH_MISSION: MissionDefinition = {
+  id: "prestige",
+  title: "Un hôtel de prestige",
+  steps: [
+    {
+      id: "floor-1",
+      check: (sim) => sim.built.includes("floor-1"),
+      label: "Ouvrez le premier étage (niveau 5)",
+    },
+    { id: "ten-rooms", check: (sim) => sim.roomOrder.length >= 10, label: "Exploitez 10 chambres" },
+    { id: "stars-45", check: (sim) => sim.stars >= 4.5, label: "Obtenez 4,5 étoiles" },
+  ],
+  completionText: "L'Hotel Empire fait partie des grandes maisons. Bravo, directrice !",
+};
+
+export const MISSIONS: MissionDefinition[] = [
+  FIRST_MISSION,
+  SECOND_MISSION,
+  THIRD_MISSION,
+  FOURTH_MISSION,
+  FIFTH_MISSION,
+  SIXTH_MISSION,
+  SEVENTH_MISSION,
+];
 
 export function missionById(id: string): MissionDefinition {
   return MISSIONS.find((m) => m.id === id) ?? FIRST_MISSION;

@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { PLAQUE_ICONS } from "./extensionProps";
 import { CHARACTER_LOOKS } from "../world/hotelMap";
 import { PROP_SIZES, PROP_TEXTURES } from "../world/propCatalog";
 import { BACKGROUND_SIZE, paintBackground } from "./background";
@@ -61,6 +62,19 @@ export function registerTextures(scene: Phaser.Scene): Record<string, string> {
 
   for (const [key, art] of Object.entries({ ...FX_ART, ...GAME_FX })) {
     canvasTexture(scene, `fx-${key}`, art.w, art.h, art.draw);
+  }
+
+  // Status icons of the door plaques: a cream tag with a shape per status
+  // (readable without colours).
+  for (const [status, draw] of Object.entries(PLAQUE_ICONS)) {
+    canvasTexture(scene, `fx-plaque-${status}`, 11, 11, (ctx) => {
+      fill(ctx, 1, 1, 9, 9, P.cream);
+      ctx.save();
+      ctx.translate(2, 2);
+      draw(ctx);
+      ctx.restore();
+      addOutline(ctx, 11, 11, P.outline);
+    });
   }
 
   // Door plaques of the rooms (brass plate, engraved number).

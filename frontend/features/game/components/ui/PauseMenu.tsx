@@ -5,13 +5,16 @@ import { CONTROLS } from "../../content/hud";
 import type { GameSettings } from "../../state/gameStore";
 import { useGameState, useGameStore } from "../../state/GameStoreContext";
 import { KeyCap } from "./KeyCap";
+import { RulesNotebook } from "./ManagementPanels";
 
-type View = "main" | "controls" | "settings";
+type View = "main" | "controls" | "settings" | "rules";
 
 const SETTINGS: { key: keyof GameSettings; label: string }[] = [
   { key: "showControls", label: "Afficher l'aide des commandes" },
   { key: "showQuestMarkers", label: "Afficher les marqueurs de mission" },
   { key: "lighting", label: "Effets de lumière" },
+  { key: "sound", label: "Effets sonores" },
+  { key: "reducedMotion", label: "Réduire les animations" },
 ];
 
 /** Moves focus between the menu's buttons with the arrow keys. */
@@ -50,10 +53,16 @@ export function PauseMenu() {
         aria-modal="true"
         aria-labelledby="pause-title"
         onKeyDown={onMenuKeyDown}
-        className="gui-frame animate-gui-pop relative w-full max-w-sm px-6 py-5"
+        className={`gui-frame animate-gui-pop relative w-full px-6 py-5 ${view === "rules" ? "max-w-2xl" : "max-w-sm"}`}
       >
         <h2 id="pause-title" className="gui-title-text text-center text-xl">
-          {view === "main" ? "PAUSE" : view === "controls" ? "COMMANDES" : "PARAMÈTRES"}
+          {view === "main"
+            ? "PAUSE"
+            : view === "controls"
+              ? "COMMANDES"
+              : view === "rules"
+                ? "CARNET DES RÈGLES"
+                : "PARAMÈTRES"}
         </h2>
 
         {view === "main" ? (
@@ -66,6 +75,9 @@ export function PauseMenu() {
             </button>
             <button type="button" className="gui-button" onClick={() => setView("controls")}>
               Commandes
+            </button>
+            <button type="button" className="gui-button" onClick={() => setView("rules")}>
+              Carnet des règles
             </button>
             <button type="button" className="gui-button" onClick={() => setView("settings")}>
               Paramètres
@@ -94,6 +106,17 @@ export function PauseMenu() {
                 </li>
               ))}
             </ul>
+            <button type="button" className="gui-button" onClick={() => setView("main")}>
+              Retour
+            </button>
+          </div>
+        ) : null}
+
+        {view === "rules" ? (
+          <div className="mt-4 space-y-3">
+            <div className="gui-paper max-h-[55vh] overflow-y-auto p-4 text-sepia">
+              <RulesNotebook compact />
+            </div>
             <button type="button" className="gui-button" onClick={() => setView("main")}>
               Retour
             </button>
