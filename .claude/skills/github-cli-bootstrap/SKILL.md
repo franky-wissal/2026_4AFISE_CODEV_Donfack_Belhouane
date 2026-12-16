@@ -57,10 +57,10 @@ $git = 'C:\Program Files\Git\cmd\git.exe'
 & $gh.FullName repo create OWNER/REPOSITORY --private --source=. --remote=origin --push
 ```
 
-### 5. Créer la branche de développement
+### 5. Créer la branche d'intégration `develop`
 ```powershell
-& $git switch -c dev
-& $git push -u origin dev
+& $git switch -c develop
+& $git push -u origin develop
 ```
 
 ## Sécurité

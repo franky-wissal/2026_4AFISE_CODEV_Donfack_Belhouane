@@ -4,7 +4,7 @@ Interface de **HOTEL EMPIRE — Smart Hospitality Manager**, jeu sérieux de ges
 
 Stack : **Next.js 14.2 (App Router) · React 18 · TypeScript (strict) · Tailwind CSS 3.4 · Phaser 3**.
 
-> État : **jeu complet en mode démo local (M3.2 → M3.10, à valider par la joueuse)**. Le jeu tourne avec un moteur de simulation local ; la liaison avec le backend arrive au jalon M4. Suivi : [`docs/milestones/PROGRESS.md`](docs/milestones/PROGRESS.md).
+> État : **jeu complet en mode démo local (M3.2 → M3.10, à valider par la joueuse)**. Le jeu tourne avec un moteur de simulation local ; la liaison avec le backend arrive au jalon M4. Suivi : milestones et issues du dépôt GitHub.
 
 ## Prérequis
 
@@ -69,7 +69,7 @@ lib/config/           Lecture typée des variables d'environnement
 lib/shared/           Frontière vers les types partagés du dépôt (vide tant que INT-01 est ouvert)
 lib/utils/            Utilitaires (classes CSS, formatage français)
 tests/                Tests Vitest (game/, lib/) et Playwright (e2e/)
-docs/                 Exigences, problèmes d'intégration, jalons
+docs/                 Exigences, problèmes d'intégration
 ```
 
 ## Jouer
