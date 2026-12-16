@@ -4,6 +4,7 @@ import type { ComplaintStatus } from '@shared/enums';
 
 export abstract class IComplaintRepository {
   abstract findById(id: EntityId): Promise<Complaint | null>;
+  abstract findAll(): Promise<Complaint[]>;
   abstract findByHotelId(hotelId: EntityId): Promise<Complaint[]>;
   abstract findByGuestId(guestId: EntityId): Promise<Complaint[]>;
   abstract findByStatus(status: ComplaintStatus): Promise<Complaint[]>;

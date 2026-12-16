@@ -13,6 +13,11 @@ export class FinancialTransactionRepositoryImpl implements IFinancialTransaction
     return prisma ? this.mapper.toDomain(prisma) : null;
   }
 
+  async findAll(): Promise<FinancialTransaction[]> {
+    const transactions = await this.prisma.financialTransaction.findMany();
+    return transactions.map((t) => this.mapper.toDomain(t));
+  }
+
   async findByHotelId(hotelId: string): Promise<FinancialTransaction[]> {
     const transactions = await this.prisma.financialTransaction.findMany({ where: { hotelId } });
     return transactions.map(t => this.mapper.toDomain(t));

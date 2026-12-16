@@ -13,6 +13,11 @@ export class ServiceRepositoryImpl implements IServiceRepository {
     return prisma ? this.mapper.toDomain(prisma) : null;
   }
 
+  async findAll(): Promise<Service[]> {
+    const services = await this.prisma.service.findMany();
+    return services.map((s) => this.mapper.toDomain(s));
+  }
+
   async findByHotelId(hotelId: string): Promise<Service[]> {
     const services = await this.prisma.service.findMany({ where: { hotelId } });
     return services.map(s => this.mapper.toDomain(s));

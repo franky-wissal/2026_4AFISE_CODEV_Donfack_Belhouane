@@ -13,6 +13,11 @@ export class ReservationRepositoryImpl implements IReservationRepository {
     return prisma ? this.mapper.toDomain(prisma) : null;
   }
 
+  async findAll(): Promise<Reservation[]> {
+    const reservations = await this.prisma.reservation.findMany();
+    return reservations.map((r) => this.mapper.toDomain(r));
+  }
+
   async findByHotelId(hotelId: string): Promise<Reservation[]> {
     const reservations = await this.prisma.reservation.findMany({ where: { hotelId } });
     return reservations.map(r => this.mapper.toDomain(r));

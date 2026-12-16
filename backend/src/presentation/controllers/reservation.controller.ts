@@ -1,17 +1,27 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+﻿import { Body, Controller, Get, Param, Patch, Post, Query, BadRequestException } from '@nestjs/common';
 import { CreateReservationUseCase } from '@application/use-cases/reservation/create-reservation.use-case';
 import { CancelReservationUseCase } from '@application/use-cases/reservation/cancel-reservation.use-case';
+import { ListReservationsUseCase } from '@application/use-cases/reservation/list-reservations.use-case';
+import { GetReservationUseCase } from '@application/use-cases/reservation/get-reservation.use-case';
+import type { ReservationStatus } from '@shared/enums';
 
 @Controller('reservations')
 export class ReservationController {
   constructor(
     private readonly createReservationUseCase: CreateReservationUseCase,
     private readonly cancelReservationUseCase: CancelReservationUseCase,
+    private readonly listReservationsUseCase: ListReservationsUseCase,
+    private readonly getReservationUseCase: GetReservationUseCase,
   ) {}
 
   @Get()
-  async findAll() {
-    return { reservations: [] };
+  async findAll(
+    @Query('hotelId') hotelId?: string,
+    @Query('roomId') roomId?: string,
+    @Query('guestId') guestId?: string,
+    @Query('status') status?: ReservationStatus,
+  ) {
+    return this.listReservationsUseCase.execute({ hotelId, roomId, guestId, status });
   }
 
   @Post()
@@ -28,11 +38,14 @@ export class ReservationController {
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    return { id, status: 'PENDING' };
+    return this.getReservationUseCase.execute(id);
   }
 
-  @Post(':id/cancel')
-  async cancel(@Param('id') id: string) {
-    return this.cancelReservationUseCase.execute({ id });
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() body: any) {
+    if (body.status === 'CANCELLED') {
+      return this.cancelReservationUseCase.execute({ id });
+    }
+    throw new BadRequestException('Only status=CANCELLED is supported by PATCH /reservations/:id for now');
   }
 }

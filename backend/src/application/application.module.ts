@@ -1,11 +1,19 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { CreateHotelUseCase } from './use-cases/hotel/create-hotel.use-case';
 import { UpdateHotelUseCase } from './use-cases/hotel/update-hotel.use-case';
+import { ListHotelsUseCase } from './use-cases/hotel/list-hotels.use-case';
+import { GetHotelUseCase } from './use-cases/hotel/get-hotel.use-case';
 import { CreateRoomUseCase } from './use-cases/room/create-room.use-case';
+import { UpdateRoomUseCase } from './use-cases/room/update-room.use-case';
+import { DeleteRoomUseCase } from './use-cases/room/delete-room.use-case';
+import { ListRoomsUseCase } from './use-cases/room/list-rooms.use-case';
+import { GetRoomUseCase } from './use-cases/room/get-room.use-case';
 import { CreateReservationUseCase } from './use-cases/reservation/create-reservation.use-case';
 import { CancelReservationUseCase } from './use-cases/reservation/cancel-reservation.use-case';
 import { CheckInUseCase } from './use-cases/reservation/check-in.use-case';
 import { CheckOutUseCase } from './use-cases/reservation/check-out.use-case';
+import { ListReservationsUseCase } from './use-cases/reservation/list-reservations.use-case';
+import { GetReservationUseCase } from './use-cases/reservation/get-reservation.use-case';
 import { CreateEmployeeUseCase } from './use-cases/employee/create-employee.use-case';
 import { AssignTaskUseCase } from './use-cases/employee/assign-task.use-case';
 import { CompleteTaskUseCase } from './use-cases/employee/complete-task.use-case';
@@ -18,6 +26,19 @@ import { CreateGameSessionUseCase } from './use-cases/game/create-game-session.u
 import { UpdateGameSessionUseCase } from './use-cases/game/update-game-session.use-case';
 import { TriggerRandomEventUseCase } from './use-cases/game/trigger-random-event.use-case';
 import { ScoringUseCase } from './use-cases/game/scoring.use-case';
+import { CreateGuestUseCase } from './use-cases/guest/create-guest.use-case';
+import { ListGuestsUseCase } from './use-cases/guest/list-guests.use-case';
+import { GetGuestUseCase } from './use-cases/guest/get-guest.use-case';
+import { ListEmployeesUseCase } from './use-cases/employee/list-employees.use-case';
+import { GetEmployeeUseCase } from './use-cases/employee/get-employee.use-case';
+import { UpdateEmployeeUseCase } from './use-cases/employee/update-employee.use-case';
+import { ListServicesUseCase } from './use-cases/service/list-services.use-case';
+import { ListComplaintsUseCase } from './use-cases/complaint/list-complaints.use-case';
+import { ListFinancialTransactionsUseCase } from './use-cases/finance/list-transactions.use-case';
+import { ListEmployeeTasksUseCase } from './use-cases/employee/list-employee-tasks.use-case';
+import { UpdateTaskUseCase } from './use-cases/employee/update-task.use-case';
+import { GetActiveGameSessionUseCase } from './use-cases/game/get-active-game-session.use-case';
+import { GetHotelDayUseCase } from './use-cases/finance/get-hotel-day.use-case';
 import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
 
 @Module({
@@ -25,11 +46,19 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
   providers: [
     CreateHotelUseCase,
     UpdateHotelUseCase,
+    ListHotelsUseCase,
+    GetHotelUseCase,
     CreateRoomUseCase,
+    UpdateRoomUseCase,
+    DeleteRoomUseCase,
+    ListRoomsUseCase,
+    GetRoomUseCase,
     CreateReservationUseCase,
     CancelReservationUseCase,
     CheckInUseCase,
     CheckOutUseCase,
+    ListReservationsUseCase,
+    GetReservationUseCase,
     CreateEmployeeUseCase,
     AssignTaskUseCase,
     CompleteTaskUseCase,
@@ -42,15 +71,36 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     UpdateGameSessionUseCase,
     TriggerRandomEventUseCase,
     ScoringUseCase,
+    CreateGuestUseCase,
+    ListGuestsUseCase,
+    GetGuestUseCase,
+    ListEmployeesUseCase,
+    GetEmployeeUseCase,
+    UpdateEmployeeUseCase,
+    ListServicesUseCase,
+    ListComplaintsUseCase,
+    ListFinancialTransactionsUseCase,
+    ListEmployeeTasksUseCase,
+    UpdateTaskUseCase,
+    GetActiveGameSessionUseCase,
+    GetHotelDayUseCase,
   ],
   exports: [
     CreateHotelUseCase,
     UpdateHotelUseCase,
+    ListHotelsUseCase,
+    GetHotelUseCase,
     CreateRoomUseCase,
+    UpdateRoomUseCase,
+    DeleteRoomUseCase,
+    ListRoomsUseCase,
+    GetRoomUseCase,
     CreateReservationUseCase,
     CancelReservationUseCase,
     CheckInUseCase,
     CheckOutUseCase,
+    ListReservationsUseCase,
+    GetReservationUseCase,
     CreateEmployeeUseCase,
     AssignTaskUseCase,
     CompleteTaskUseCase,
@@ -63,6 +113,20 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     UpdateGameSessionUseCase,
     TriggerRandomEventUseCase,
     ScoringUseCase,
+    CreateGuestUseCase,
+    ListGuestsUseCase,
+    GetGuestUseCase,
+    ListEmployeesUseCase,
+    GetEmployeeUseCase,
+    UpdateEmployeeUseCase,
+    ListServicesUseCase,
+    ListComplaintsUseCase,
+    ListFinancialTransactionsUseCase,
+    ListEmployeeTasksUseCase,
+    UpdateTaskUseCase,
+    GetActiveGameSessionUseCase,
+    GetHotelDayUseCase,
   ],
 })
 export class ApplicationModule {}
+

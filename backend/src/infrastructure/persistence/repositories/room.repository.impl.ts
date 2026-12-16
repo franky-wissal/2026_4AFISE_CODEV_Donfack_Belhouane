@@ -13,6 +13,11 @@ export class RoomRepositoryImpl implements IRoomRepository {
     return prismaRoom ? this.mapper.toDomain(prismaRoom) : null;
   }
 
+  async findAll(): Promise<Room[]> {
+    const rooms = await this.prisma.room.findMany();
+    return rooms.map((r) => this.mapper.toDomain(r));
+  }
+
   async findByHotelId(hotelId: string): Promise<Room[]> {
     const rooms = await this.prisma.room.findMany({ where: { hotelId } });
     return rooms.map(r => this.mapper.toDomain(r));
