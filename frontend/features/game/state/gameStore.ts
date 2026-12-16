@@ -8,14 +8,22 @@ import {
   REQUEST_LABEL,
   REQUEST_LINE,
 } from "../sim/content";
+import { projectLabel, type StockKind } from "../sim/build";
 import { deskGuest, wantsDiscount } from "../sim/desk";
 import { createLocalEngine, type GameEngine, type Result } from "../sim/engine";
-import { taskDuration, type ShelfItem } from "../sim/housekeeping";
-import { openRequestOf, REQUEST_ITEM, type ComplaintAnswer } from "../sim/requests";
+import { taskDuration, washMinutes, type ShelfItem } from "../sim/housekeeping";
+import { isBuilt } from "../sim/model";
+import {
+  openRequestOf,
+  REQUEST_ITEM,
+  roomChangeOptions,
+  type ComplaintAnswer,
+} from "../sim/requests";
 import { RULES } from "../sim/rules";
 import { createSimState } from "../sim/state";
-import type { CarriedKind, SimEvent, SimState } from "../sim/types";
-import { fixtureTask, parseTarget, type Target } from "../world/targets";
+import type { CarriedKind, Employee, Shift, SimEvent, SimState } from "../sim/types";
+import { PORTALS, type AreaId } from "@/phaser/world/extensions";
+import { fixtureRepair, fixtureTask, parseTarget, type Target } from "../world/targets";
 import {
   applyCheck,
   applyEvent,
@@ -49,6 +57,7 @@ export type ChoiceAction =
   | { type: "accept-request"; requestId: string }
   | { type: "info"; requestId: string; answer: number }
   | { type: "complaint"; requestId: string; answer: ComplaintAnswer }
+  | { type: "change-room"; requestId: string; roomId: string }
   | { type: "take"; item: ShelfItem }
   | { type: "put-back" }
   | { type: "close" };
@@ -98,6 +107,10 @@ export interface GameSettings {
   showControls: boolean;
   showQuestMarkers: boolean;
   lighting: boolean;
+  /** Synthesized sound effects (M3.10). */
+  sound: boolean;
+  /** Fewer animations (camera shakes, confetti, bobbing). */
+  reducedMotion: boolean;
 }
 
 /** A timed action of the director (cleaning, repairing…): she stands still meanwhile. */
@@ -137,7 +150,9 @@ export type GameEvent =
   | { type: "objective-completed"; step: MissionStep }
   | { type: "mission-completed"; missionId: string }
   | { type: "sim"; event: SimEvent }
-  | { type: "work-done"; key: string };
+  | { type: "work-done"; key: string }
+  /** The director takes a portal (restaurant door, elevator). */
+  | { type: "travel"; to: { x: number; y: number }; area: AreaId };
 
 type Listener = () => void;
 type EventListener = (event: GameEvent) => void;
@@ -155,7 +170,13 @@ export function initialGameState(
     mission: startMission(mission),
     toasts: [],
     feed: [],
-    settings: { showControls: true, showQuestMarkers: true, lighting: true },
+    settings: {
+      showControls: true,
+      showQuestMarkers: true,
+      lighting: true,
+      sound: true,
+      reducedMotion: false,
+    },
     day: sim.day,
     minute: sim.minute,
     sim,
@@ -264,8 +285,71 @@ export function createGameStore(options: GameStoreOptions = {}) {
       case "notice":
         toast("info", "Hôtel", event.text);
         break;
-      case "room-ready":
-        toast("info", "Ménage terminé", `La chambre ${event.roomId} est de nouveau disponible.`);
+      case "room-ready": {
+        const by = event.by ? sim.staff[event.by]?.name : undefined;
+        toast(
+          "info",
+          "Chambre prête",
+          `La chambre ${event.roomId} est de nouveau disponible${by ? ` (${by})` : ""}.`,
+        );
+        break;
+      }
+      case "inspection-failed":
+        toast(
+          "alert",
+          `Inspection — chambre ${event.roomId}`,
+          `Oublis : ${event.missing.join(", ").toLowerCase()}.`,
+        );
+        break;
+      case "lounge": {
+        const guest = sim.guests[event.guestId];
+        toast("info", "Salon", `${guest?.name ?? "Le client"} patiente au salon du hall.`);
+        break;
+      }
+      case "hired":
+        break; // the notice of the hire says when the employee arrives
+      case "staff-arrived": {
+        const employee = sim.staff[event.employeeId];
+        if (employee) {
+          toast(
+            "objective",
+            "Nouvelle recrue",
+            `${employee.name} (${RULES.staff.roles[employee.role].label}) prend son service.`,
+          );
+        }
+        break;
+      }
+      case "fired":
+        toast("info", "Personnel", "Le contrat est terminé ; l'indemnité a été versée.");
+        break;
+      case "built":
+        toast("mission", "Travaux terminés", `${projectLabel(event.projectId)} : c'est prêt !`);
+        break;
+      case "order-new": {
+        const order = sim.orders[event.orderId];
+        if (order) {
+          toast(
+            "alert",
+            "Commande",
+            order.where === "room"
+              ? `Chambre ${order.roomId} : ${order.dish}.`
+              : `Table ${(order.table ?? 0) + 1} : ${order.dish}.`,
+          );
+        }
+        break;
+      }
+      case "order-ready": {
+        const order = sim.orders[event.orderId];
+        if (order) toast("info", "Au passe", `${order.dish} est prêt à servir.`);
+        break;
+      }
+      case "objective-done": {
+        const objective = sim.objectives.find((o) => o.id === event.objectiveId);
+        if (objective) toast("objective", "Objectif du jour", objective.label);
+        break;
+      }
+      case "random-event":
+        toast("alert", "Événement", event.text);
         break;
       case "level-up":
         toast("mission", `Niveau ${event.level} !`, "Votre talent de directrice est reconnu.");
@@ -284,7 +368,12 @@ export function createGameStore(options: GameStoreOptions = {}) {
       event.type === "request-done" ||
       event.type === "checked-out" ||
       event.type === "room-ready" ||
-      event.type === "day-summary"
+      event.type === "day-summary" ||
+      event.type === "hired" ||
+      event.type === "built" ||
+      event.type === "order-served" ||
+      event.type === "objective-done" ||
+      event.type === "lounge"
     ) {
       missionEvent(event.type);
     }
@@ -339,6 +428,38 @@ export function createGameStore(options: GameStoreOptions = {}) {
     const sim = state.sim;
     const guest = sim.guests[guestId];
     if (!guest) return;
+    const tray = sim.carrying?.kind === "tray" ? sim.orders[sim.carrying.orderId ?? ""] : undefined;
+    if (tray && tray.guestId === guestId) {
+      if (attempt(engine.serveTray(guestId))) {
+        openDialogue(`guest:${guestId}`, [guestLine(guestId, "Ça a l'air délicieux, merci !")]);
+      }
+      return;
+    }
+    if (guest.state === "lounge") {
+      openDialogue(`guest:${guestId}`, [
+        guestLine(
+          guestId,
+          guest.loungePatience > RULES.patience.lounge / 2
+            ? "Je patiente, ce salon est agréable. Ma chambre sera bientôt prête ?"
+            : "Cela commence à faire long… J'espère que ma chambre est enfin prête !",
+        ),
+      ]);
+      return;
+    }
+    if (guest.state === "dining") {
+      const order = Object.values(sim.orders).find(
+        (o) => o.guestId === guestId && o.status !== "served",
+      );
+      openDialogue(`guest:${guestId}`, [
+        guestLine(
+          guestId,
+          order
+            ? `J'ai commandé : ${order.dish.toLowerCase()}. Ce sera long ?`
+            : "Un vrai régal, mes compliments au chef !",
+        ),
+      ]);
+      return;
+    }
     const request =
       openRequestOf(sim, guestId) ??
       Object.values(sim.requests).find((r) => r.guestId === guestId && r.status === "expired");
@@ -397,6 +518,41 @@ export function createGameStore(options: GameStoreOptions = {}) {
           label,
           action: { type: "info", requestId: request.id, answer },
         })),
+      );
+      return;
+    }
+    if (request.kind === "meal") {
+      openDialogue(`guest:${guestId}`, [
+        guestLine(guestId, REQUEST_LINE.meal),
+        {
+          text: isBuilt(sim, "restaurant")
+            ? "La commande est partie en cuisine : préparez-la au fourneau, puis apportez le plateau."
+            : "Le restaurant n'est pas encore ouvert.",
+        },
+      ]);
+      return;
+    }
+    if (request.kind === "room-change") {
+      const options = roomChangeOptions(sim, request.id).slice(0, 3);
+      openDialogue(
+        `guest:${guestId}`,
+        [guestLine(guestId, REQUEST_LINE["room-change"])],
+        [
+          ...options.map((room) => ({
+            label: `Je vous installe en chambre ${room.number}`,
+            action: { type: "change-room" as const, requestId: request.id, roomId: room.id },
+          })),
+          {
+            label: options.length
+              ? "Je vous offre 10 % sur votre séjour"
+              : "Tout est complet : je vous offre 10 %",
+            action: { type: "complaint", requestId: request.id, answer: "gesture" },
+          },
+          {
+            label: "Je n'y peux rien",
+            action: { type: "complaint", requestId: request.id, answer: "ignore" },
+          },
+        ],
       );
       return;
     }
@@ -549,6 +705,15 @@ export function createGameStore(options: GameStoreOptions = {}) {
       case "complaint":
         engine.answerComplaint(action.requestId, action.answer);
         break;
+      case "change-room":
+        if (attempt(engine.changeRoom(action.requestId, action.roomId))) {
+          toast(
+            "info",
+            "Changement de chambre",
+            `La chambre quittée est à nettoyer ; le client rejoint la ${action.roomId}.`,
+          );
+        }
+        break;
       case "take":
         attempt(engine.takeFromStore(action.item));
         break;
@@ -565,6 +730,22 @@ export function createGameStore(options: GameStoreOptions = {}) {
     switch (target.kind) {
       case "static": {
         const id = target.id;
+        const portal =
+          id === "restaurant-door"
+            ? PORTALS.find((p) => p.id === "restaurant")
+            : id === "elevator"
+              ? PORTALS.find((p) => p.id === "elevator")
+              : undefined;
+        if (portal && isBuilt(sim, portal.requires)) {
+          emit({
+            type: "travel",
+            to: portal.b,
+            area: portal.id === "restaurant" ? "restaurant" : "floor1",
+          });
+          emit({ type: "interacted", id });
+          missionEvent(portal.id === "restaurant" ? "enter-restaurant" : "enter-floor1");
+          return;
+        }
         const interaction = INTERACTIONS[id];
         const update = applyInteraction(missionDef(), state.mission, id);
         const overlay: Overlay =
@@ -582,22 +763,18 @@ export function createGameStore(options: GameStoreOptions = {}) {
       case "key-rack":
         if (sim.carrying?.kind === "key") attempt(engine.putBack());
         else if (sim.pendingKey) attempt(engine.takeKey());
-        else
-          toast(
-            "info",
-            "Tableau des clés",
-            "Les clés des chambres libres sont ici. Aucune à préparer.",
-          );
+        // Nothing to take: the key rack shows the rooms and their state.
+        else set({ overlay: { kind: "panel", id: "ledger" } });
         emit({ type: "interacted", id: "key-rack" });
         return;
       case "guest":
         talkToGuest(target.guestId);
         return;
       case "fixture": {
-        if (target.fixture === "lamp") {
+        if (fixtureRepair(sim, target.roomId, target.fixture)) {
           set({
             work: {
-              key: `fixture:${target.roomId}:lamp`,
+              key: `fixture:${target.roomId}:${target.fixture}`,
               label: "Réparation…",
               durationMs: taskDuration("repair"),
             },
@@ -653,10 +830,60 @@ export function createGameStore(options: GameStoreOptions = {}) {
         return;
       }
       case "washer":
+        if (sim.washerBroken) {
+          set({
+            work: {
+              key: "washer",
+              label: "Réparation…",
+              durationMs: taskDuration("washer-repair"),
+            },
+          });
+          return;
+        }
         if (attempt(engine.startWash())) {
-          toast("info", "Lessive lancée", "Le linge sera propre dans 45 minutes.");
+          toast(
+            "info",
+            "Lessive lancée",
+            `Le linge sera propre dans ${washMinutes(engine.getState())} minutes.`,
+          );
           missionEvent("wash");
         }
+        return;
+      case "stove":
+        if (!sim.orders || !Object.values(sim.orders).some((o) => o.status === "ordered")) {
+          toast("info", "Cuisine", "Aucune commande en attente.");
+          return;
+        }
+        set({ work: { key: "stove", label: "Cuisine…", durationMs: taskDuration("cook") } });
+        return;
+      case "pass": {
+        if (!attempt(engine.takeTray())) return;
+        const carried = engine.getState().carrying;
+        const order = carried?.orderId ? engine.getState().orders[carried.orderId] : undefined;
+        if (order) {
+          toast(
+            "info",
+            order.dish,
+            order.where === "room"
+              ? `Montez le plateau en chambre ${order.roomId}.`
+              : `Servez la table ${(order.table ?? 0) + 1}.`,
+          );
+        }
+        return;
+      }
+      case "exit": {
+        const portal = PORTALS.find((p) => p.id === target.portal);
+        if (portal) emit({ type: "travel", to: portal.a, area: "ground" });
+        return;
+      }
+      case "door":
+        set({
+          work: {
+            key: `door:${target.roomId}`,
+            label: "Inspection…",
+            durationMs: taskDuration("inspect"),
+          },
+        });
         return;
       case "fridge":
         if (sim.carrying?.kind === "water") attempt(engine.putBack());
@@ -802,6 +1029,47 @@ export function createGameStore(options: GameStoreOptions = {}) {
       );
     },
 
+    /** No room ready: the guest waits in the lounge (with or without a discount). */
+    sendToLounge(guestId: string, discount: boolean) {
+      if (!attempt(engine.sendToLounge(guestId, discount))) return;
+      set({ overlay: null });
+    },
+
+    /** Ledger: holds a clean room for a booked arrival (or frees it). */
+    preAssign(reservationId: string, roomId: string | null) {
+      if (roomId) attempt(engine.preAssign(reservationId, roomId), "Préparation impossible");
+      else attempt(engine.unassign(reservationId));
+    },
+
+    /* Management (staff board and office computer, M3.6–M3.7). */
+    hire(candidateId: string, shift: Shift) {
+      if (attempt(engine.hire(candidateId, shift), "Embauche impossible")) missionEvent("hired");
+    },
+    fire(employeeId: string) {
+      attempt(engine.fire(employeeId));
+    },
+    setShift(employeeId: string, shift: Shift) {
+      attempt(engine.setShift(employeeId, shift));
+    },
+    setPriority(employeeId: string, key: keyof Employee["priorities"], value: boolean) {
+      attempt(engine.setPriority(employeeId, key, value));
+    },
+    build(itemId: string) {
+      if (attempt(engine.build(itemId), "Commande impossible")) missionEvent("ordered");
+    },
+    upgradeRoom(roomId: string) {
+      attempt(engine.upgradeRoom(roomId), "Rénovation impossible");
+    },
+    buyStock(kind: StockKind) {
+      if (attempt(engine.buyStock(kind), "Achat impossible")) {
+        toast(
+          "info",
+          "Livraison",
+          kind === "linen" ? "Linge neuf rangé à la lingerie." : "Produits d'accueil livrés.",
+        );
+      }
+    },
+
     /** Check-in impossible (no clean room): the guest is turned away. */
     refuseAtDesk(guestId: string) {
       set({ overlay: null });
@@ -890,12 +1158,18 @@ export function createGameStore(options: GameStoreOptions = {}) {
       const target = parseTarget(work.key);
       if (!target) return;
       if (target.kind === "fixture") {
-        if (target.fixture === "lamp") {
+        if (fixtureRepair(state.sim, target.roomId, target.fixture)) {
           attempt(engine.repair(target.roomId));
         } else {
           const task = fixtureTask(state.sim, target.roomId, target.fixture);
           if (task) attempt(engine.doTask(target.roomId, task));
         }
+      } else if (target.kind === "stove") {
+        attempt(engine.cook());
+      } else if (target.kind === "door") {
+        attempt(engine.inspectRoom(target.roomId), "Inspection ratée");
+      } else if (target.kind === "washer") {
+        attempt(engine.repairWasher());
       } else if (target.kind === "wc") {
         attempt(engine.cleanWc());
       } else if (target.kind === "lobby-trash") {

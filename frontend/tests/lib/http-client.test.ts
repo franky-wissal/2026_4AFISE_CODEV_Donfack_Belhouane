@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+﻿import { describe, expect, it, vi } from "vitest";
 import { noContent, wrappedBody } from "@/lib/api/decoders";
 import { ApiError } from "@/lib/api/errors";
 import { buildUrl, createHttpClient } from "@/lib/api/http-client";
@@ -14,11 +14,16 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 function setup(response: Response | Error, token: string | null = null) {
-  const fetchImpl = vi.fn<typeof fetch>(() =>
+  const fetchImpl = vi.fn((..._args: unknown[]) =>
     response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
   );
   const tokenProvider: TokenProvider = { getToken: () => token };
-  const client = createHttpClient({ baseUrl: BASE, timeoutMs: 1000, tokenProvider, fetchImpl });
+  const client = createHttpClient({
+    baseUrl: BASE,
+    timeoutMs: 1000,
+    tokenProvider,
+    fetchImpl: fetchImpl as unknown as typeof fetch,
+  });
   return { client, fetchImpl };
 }
 
@@ -40,7 +45,7 @@ describe("createHttpClient", () => {
     await expect(client.request<{ id: string }[]>({ path: "/rooms" })).resolves.toEqual([
       { id: "r1" },
     ]);
-    const [url, init] = fetchImpl.mock.calls[0]!;
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(`${BASE}/rooms`);
     expect(init?.method).toBe("GET");
   });
@@ -73,7 +78,7 @@ describe("createHttpClient", () => {
   it("sends JSON bodies and the bearer token only when one exists", async () => {
     const withToken = setup(jsonResponse(201, { id: "g1" }), "jeton-test");
     await withToken.client.request({ method: "POST", path: "/guests", body: { name: "A" } });
-    const init = withToken.fetchImpl.mock.calls[0]![1]!;
+    const init = withToken.fetchImpl.mock.calls[0]![1] as RequestInit;
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe("Bearer jeton-test");
     expect(headers["Content-Type"]).toBe("application/json");
@@ -81,7 +86,7 @@ describe("createHttpClient", () => {
 
     const withoutToken = setup(jsonResponse(200, []));
     await withoutToken.client.request({ path: "/guests" });
-    const headers2 = withoutToken.fetchImpl.mock.calls[0]![1]!.headers as Record<string, string>;
+    const headers2 = (withoutToken.fetchImpl.mock.calls[0]![1] as RequestInit).headers as Record<string, string>;
     expect(headers2.Authorization).toBeUndefined();
   });
 
@@ -128,19 +133,19 @@ describe("createHttpClient", () => {
   it("reports TIMEOUT when the request exceeds the configured delay", async () => {
     vi.useFakeTimers();
     try {
-      const fetchImpl = vi.fn<typeof fetch>(
-        (_url, init) =>
-          new Promise((_resolve, reject) => {
-            init?.signal?.addEventListener("abort", () =>
-              reject(new DOMException("aborted", "AbortError")),
-            );
-          }),
-      );
+      const fetchImpl = vi.fn((...args: unknown[]) => {
+        const init = args[1] as RequestInit | undefined;
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        });
+      });
       const client = createHttpClient({
         baseUrl: BASE,
         timeoutMs: 50,
         tokenProvider: { getToken: () => null },
-        fetchImpl,
+        fetchImpl: fetchImpl as unknown as typeof fetch,
       });
       const pending = client.request({ path: "/hotels" }).catch((e: unknown) => e);
       await vi.advanceTimersByTimeAsync(60);

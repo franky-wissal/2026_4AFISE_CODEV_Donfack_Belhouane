@@ -1,3 +1,4 @@
+import { migrateSimState } from "../sim/state";
 import type { SimState } from "../sim/types";
 import type { MissionProgress } from "../state/mission";
 
@@ -8,7 +9,11 @@ import type { MissionProgress } from "../state/mission";
  * sent as is to the backend (M4, `PUT /game-sessions/:id/state`).
  */
 export const SAVE_KEY = "hotel-empire:save:v1";
-export const SAVE_VERSION = 1;
+/**
+ * Version 2 (M3.6–M3.9): staff, construction, restaurant, objectives. Saves of
+ * version 1 are migrated when read (nothing is lost, new features start empty).
+ */
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: typeof SAVE_VERSION;
@@ -27,19 +32,23 @@ function storage(): Storage | null {
   }
 }
 
-function isSave(value: unknown): value is SaveData {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Partial<SaveData>;
-  return (
-    v.version === SAVE_VERSION &&
-    typeof v.savedAt === "string" &&
-    typeof v.sim === "object" &&
-    v.sim !== null &&
-    v.sim.version === 1 &&
-    typeof v.sim.day === "number" &&
-    typeof v.player?.x === "number" &&
-    typeof v.mission?.missionId === "string"
-  );
+/** Checks (and migrates) a parsed save; null when it is not a usable save. */
+export function parseSave(value: unknown): SaveData | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Partial<Omit<SaveData, "version">> & { version?: number };
+  if (v.version !== 1 && v.version !== SAVE_VERSION) return null;
+  if (typeof v.savedAt !== "string") return null;
+  if (typeof v.player?.x !== "number" || typeof v.mission?.missionId !== "string") return null;
+  const sim = migrateSimState(v.sim);
+  if (!sim) return null;
+  return {
+    version: SAVE_VERSION,
+    savedAt: v.savedAt,
+    sim,
+    player: v.player,
+    mission: v.mission,
+    speed: typeof v.speed === "number" ? v.speed : 1,
+  };
 }
 
 export function writeSave(data: Omit<SaveData, "version" | "savedAt">): boolean {
@@ -59,7 +68,7 @@ export function readSave(): SaveData | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
-    return isSave(parsed) ? parsed : null;
+    return parseSave(parsed);
   } catch {
     return null;
   }

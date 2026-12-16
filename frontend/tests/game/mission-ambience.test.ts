@@ -35,7 +35,8 @@ describe("missions", () => {
 
   it("chains the missions and checks goals on the game state", () => {
     expect(nextMission(FIRST_MISSION)).toBe(MISSIONS[1]);
-    expect(nextMission(THIRD_MISSION)).toBeNull();
+    expect(nextMission(THIRD_MISSION)?.id).toBe("premiere-recrue");
+    expect(nextMission(MISSIONS[MISSIONS.length - 1] as typeof THIRD_MISSION)).toBeNull();
     const sim = createSimState(1);
     const progress = startMission(THIRD_MISSION);
     expect(applyCheck(THIRD_MISSION, progress, sim).completedStep).toBeNull();

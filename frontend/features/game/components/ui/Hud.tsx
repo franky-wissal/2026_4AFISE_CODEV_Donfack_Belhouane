@@ -6,6 +6,7 @@ import { ambienceAt, formatClock } from "@/phaser/world/ambience";
 import { CONTROLS, DEMO_NOTICE, HUD_RESOURCES } from "../../content/hud";
 import { REQUEST_LABEL } from "../../sim/content";
 import { levelFor } from "../../sim/model";
+import { EVENT_TEXT, todaysEvent } from "../../sim/progression";
 import { activeRequests, pendingOrLate } from "../../sim/requests";
 import { RULES } from "../../sim/rules";
 import type { CarriedKind, SimState } from "../../sim/types";
@@ -44,6 +45,8 @@ function HotelPlate() {
   const satisfaction = useGameState((s) => averageSatisfaction(s.sim));
   const level = levelFor(score);
   const nextLevel = RULES.levels[level];
+  const floor = RULES.levels[level - 1] ?? 0;
+  const progress = nextLevel ? Math.min(1, (score - floor) / (nextLevel - floor)) : 1;
   return (
     <section aria-label="Votre hôtel" className="gui-frame flex items-center gap-3 px-3 py-2">
       <PixelIcon name="crest" scale={3} />
@@ -57,6 +60,16 @@ function HotelPlate() {
         >
           Directrice · Niv. {level} · {score} pts
         </p>
+        <span
+          className="mt-0.5 block h-1 w-40 bg-black/40"
+          role="progressbar"
+          aria-label="Progression vers le niveau suivant"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
+          <span className="block h-full bg-gold" style={{ width: `${progress * 100}%` }} />
+        </span>
         <div className="mt-1 flex items-center gap-4 text-base leading-5">
           <span
             className={`flex items-center gap-1.5 ${money < 0 ? "text-[#ff8a7a]" : ""}`}
@@ -73,6 +86,14 @@ function HotelPlate() {
             <PixelIcon name="heart" scale={2} />
             <span className="sr-only">Satisfaction : </span>
             {satisfaction === null ? "—" : satisfaction}
+            {satisfaction !== null ? (
+              <span aria-hidden="true" className="ml-1 inline-block h-1.5 w-10 bg-black/40">
+                <span
+                  className={`block h-full ${satisfaction >= 70 ? "bg-[#5fbf6a]" : satisfaction >= 45 ? "bg-gold" : "bg-[#c43c3c]"}`}
+                  style={{ width: `${satisfaction}%` }}
+                />
+              </span>
+            ) : null}
           </span>
         </div>
       </div>
@@ -160,6 +181,48 @@ function ObjectiveTracker() {
   );
 }
 
+/** The three objectives of the day (M3.9). */
+function DailyObjectives() {
+  const objectives = useGameState((s) => s.sim.objectives);
+  if (!objectives.length) return null;
+  return (
+    <section
+      aria-label="Objectifs du jour"
+      className="gui-frame-thin w-72 px-3 py-2"
+      data-testid="hud-objectives"
+    >
+      <p className="font-title text-[9px] uppercase tracking-wider text-gold">Objectifs du jour</p>
+      <ul className="mt-1 space-y-0.5 text-[15px] leading-5">
+        {objectives.map((o) => (
+          <li
+            key={o.id}
+            className={
+              o.done ? "text-[#8fe08f]" : o.failed ? "text-cream/40 line-through" : "text-cream/85"
+            }
+          >
+            {o.done ? "✓ " : "· "}
+            {o.label} <span className="text-sm text-cream/60">+{o.points}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The random event of the day, shown at the top of the screen. */
+function EventBanner() {
+  const event = useGameState((s) => todaysEvent(s.sim));
+  if (!event) return null;
+  return (
+    <p
+      className="gui-frame-thin pointer-events-auto max-w-xl px-3 py-1 text-center text-base leading-5 text-gold-light"
+      role="status"
+    >
+      {EVENT_TEXT[event.kind]}
+    </p>
+  );
+}
+
 /** Pending requests, waiting guests and rooms to clean: the director's to-do list. */
 function DutyTracker() {
   const sim = useGameState((s) => s.sim);
@@ -168,7 +231,9 @@ function DutyTracker() {
   const dirty = Object.values(sim.rooms).filter(
     (r) => r.status === "DIRTY" || r.status === "CLEANING",
   ).length;
-  if (!requests.length && !waiting && !dirty && !sim.pendingKey) return null;
+  const lounge = Object.values(sim.guests).filter((g) => g.state === "lounge").length;
+  const kitchen = Object.values(sim.orders).filter((o) => o.status !== "served").length;
+  if (!requests.length && !waiting && !dirty && !sim.pendingKey && !lounge && !kitchen) return null;
   return (
     <section
       aria-label="À faire"
@@ -181,6 +246,17 @@ function DutyTracker() {
           <li className="flex items-center gap-2">
             <PixelIcon name="bell" scale={2} />
             {waiting} client{waiting > 1 ? "s" : ""} au comptoir
+          </li>
+        ) : null}
+        {lounge > 0 ? (
+          <li className="flex items-center gap-2">
+            <PixelIcon name="bell" scale={2} />
+            {lounge} client{lounge > 1 ? "s" : ""} au salon
+          </li>
+        ) : null}
+        {kitchen > 0 ? (
+          <li className="text-cream/90">
+            {kitchen} commande{kitchen > 1 ? "s" : ""} en cuisine
           </li>
         ) : null}
         {sim.pendingKey ? (
@@ -228,17 +304,22 @@ const CARRY_LABEL: Record<CarriedKind, string> = {
   towels: "Serviettes propres",
   pillow: "Oreiller",
   water: "Bouteille d'eau",
+  tray: "Plateau-repas",
 };
 
 function CarryBadge() {
   const carrying = useGameState((s) => s.sim.carrying);
   const laundry = useGameState((s) => s.sim.laundry);
+  const orders = useGameState((s) => s.sim.orders);
   if (!carrying) return null;
   return (
     <p className="gui-frame-thin px-3 py-1.5 text-lg" data-testid="hud-carry">
       En main : {CARRY_LABEL[carrying.kind]}
       {carrying.kind === "key" ? ` (chambre ${carrying.roomId})` : ""}
       {carrying.kind === "linen" ? ` · ${carrying.uses ?? 0} usage(s)` : ""}
+      {carrying.kind === "tray" && carrying.orderId
+        ? ` · ${orders[carrying.orderId]?.dish ?? ""}`
+        : ""}
       <span className="sr-only"> · {laundry.clean} kits propres en réserve</span>
     </p>
   );
@@ -299,8 +380,9 @@ export function Hud() {
   const showControls = useGameState((s) => s.settings.showControls && s.overlay === null);
   return (
     <div className="animate-gui-fade pointer-events-none absolute inset-0 p-4">
-      <div className="absolute inset-x-0 top-2 flex justify-center">
+      <div className="absolute inset-x-0 top-2 flex flex-col items-center gap-1">
         <DemoBanner />
+        <EventBanner />
       </div>
       <div className="pointer-events-auto absolute left-5 top-5">
         <HotelPlate />
@@ -308,6 +390,7 @@ export function Hud() {
       <div className="pointer-events-auto absolute right-5 top-5 flex max-h-[calc(100vh-2.5rem)] flex-col items-end gap-4 overflow-hidden">
         <ClockPlate />
         <ObjectiveTracker />
+        <DailyObjectives />
         <DutyTracker />
       </div>
       <div className="absolute bottom-5 left-5 flex flex-col items-start gap-3">
