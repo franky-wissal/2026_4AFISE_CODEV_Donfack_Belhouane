@@ -175,6 +175,6 @@ Créer **une seule** branche, celle de la tâche qui démarre. Les branches des 
 ## Rapport final
 
 Afficher : le numéro et le lien du milestone, la liste des issues (numéro, titre, lien), la branche créée et son commit de base (`git rev-parse --short HEAD`), et le nombre d'issues en cours (au plus 2). Rappeler :
-- PR vers `develop` avec `Closes #<n>` ;
+- à la fin de chaque tâche : `/finish-task` (PR vers `develop` avec `Closes #<n>`, CI, fusion) ;
 - suppression de la branche après une fusion vérifiée ;
 - `/close-milestone` à la fin du milestone.
