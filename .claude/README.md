@@ -11,7 +11,11 @@ Un skill est une procédure réutilisable. Il est déclenché par son nom (`/<no
 |---|---|
 | [`repo-sync`](skills/repo-sync/SKILL.md) | Au début de chaque session : vérifier et mettre à jour la copie locale (voir `AGENTS.md`) |
 | [`create-milestone`](skills/create-milestone/SKILL.md) | Au moment où l'on **commence réellement** un milestone, ou la tâche suivante d'un milestone |
+| [`finish-task`](skills/finish-task/SKILL.md) | Quand une tâche (issue) est finie : vérifications, PR vers `develop`, CI, fusion, suppression de la branche |
 | [`close-milestone`](skills/close-milestone/SKILL.md) | Quand le travail d'un milestone est **terminé** |
+| [`project-status`](skills/project-status/SKILL.md) | État des lieux en lecture seule : milestones, issues en cours, PR, branches, CI, règles non respectées |
+| [`run-checks`](skills/run-checks/SKILL.md) | Lancer en local les mêmes vérifications que la CI avant une PR |
+| [`api-contract-check`](skills/api-contract-check/SKILL.md) | Comparer le contrat d'API, les routes du backend et les appels du frontend |
 | [`nestjs-backend`](skills/nestjs-backend/SKILL.md) | Pour créer ou modifier du code dans `backend/` |
 | [`nextjs-phaser-frontend`](skills/nextjs-phaser-frontend/SKILL.md) | Pour créer ou modifier du code dans `frontend/` |
 | [`prisma-schema`](skills/prisma-schema/SKILL.md) | Avant toute modification du schéma Prisma ou des migrations |
@@ -32,6 +36,10 @@ Un agent est un assistant spécialisé, avec un rôle et des limites. Il travail
 | [`game-balancer`](agents/game-balancer.md) | Équilibrage économique et de difficulté |
 | [`reviewer`](agents/reviewer.md) | Relecture avant fusion dans `develop` |
 | [`orchestrator`](agents/orchestrator.md) | Coordination des binômes, branches et fusions |
+
+## Cycle d'une tâche
+
+`project-status` (où en est-on ?) → `create-milestone` (démarrer le milestone ou la tâche suivante) → travail sur la branche de tâche → `run-checks` → `finish-task` (PR, CI, fusion dans `develop`) → `close-milestone` (quand toutes les tâches du milestone sont faites).
 
 ## Règles de gestion GitHub (appliquées par les skills milestone)
 

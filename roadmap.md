@@ -376,17 +376,13 @@ Chaque transition de milestone doit s'appuyer sur des fichiers de spécification
 
 ---
 
-## 7. Annexe – Création des milestones sur GitHub
+## 7. Annexe – Gestion des milestones sur GitHub
 
-Les milestones M0–M7 doivent être créées sur l'interface web GitHub (ou via `gh` CLI si disponible) à l'adresse :
+Les milestones, issues et branches se gèrent **directement sur GitHub** (onglet *Milestones* du dépôt), et non dans un fichier ou un script.
 
-```
-https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/milestones
-```
-
-Puisque `gh` CLI n'est pas installé dans cet environnement, utilisez le script de référence `scripts/create-github-milestones.ps1` (PowerShell) ou créez-les manuellement en copiant les descriptions depuis les fichiers locaux `milestones/Mx/README.md`.
-
-Voir `scripts/create-github-milestones.ps1` pour les commandes `gh api` prêtes à l'emploi.
+- Au plus **2 milestones ouverts** et au plus **2 issues en cours** à la fois (une par binôme).
+- Un milestone et ses issues sont créés au moment où le travail commence, jamais à l'avance.
+- Procédure : skills `create-milestone`, `finish-task` et `close-milestone` dans `.claude/skills/` (voir `.claude/README.md`).
 
 ---
 
