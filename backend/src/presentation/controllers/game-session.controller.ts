@@ -1,17 +1,22 @@
-import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
+﻿import { Controller, Get, Post, Patch, Body, Param, Query, BadRequestException, NotFoundException } from '@nestjs/common';
 import { CreateGameSessionUseCase } from '@application/use-cases/game/create-game-session.use-case';
 import { UpdateGameSessionUseCase } from '@application/use-cases/game/update-game-session.use-case';
+import { GetActiveGameSessionUseCase } from '@application/use-cases/game/get-active-game-session.use-case';
 
 @Controller('game-session')
 export class GameSessionController {
   constructor(
     private readonly createGameSessionUseCase: CreateGameSessionUseCase,
     private readonly updateGameSessionUseCase: UpdateGameSessionUseCase,
+    private readonly getActiveGameSessionUseCase: GetActiveGameSessionUseCase,
   ) {}
 
   @Get()
-  async findActive() {
-    return { session: null };
+  async findActive(@Query('hotelId') hotelId?: string) {
+    if (!hotelId) throw new BadRequestException('hotelId is required');
+    const session = await this.getActiveGameSessionUseCase.execute(hotelId);
+    if (!session) throw new NotFoundException('Active game session not found');
+    return session;
   }
 
   @Post()

@@ -1,13 +1,30 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+﻿import { Body, Controller, Get, Param, Patch, Post, Query, BadRequestException } from '@nestjs/common';
 import { CreateEmployeeUseCase } from '@application/use-cases/employee/create-employee.use-case';
+import { ListEmployeesUseCase } from '@application/use-cases/employee/list-employees.use-case';
+import { GetEmployeeUseCase } from '@application/use-cases/employee/get-employee.use-case';
+import { UpdateEmployeeUseCase } from '@application/use-cases/employee/update-employee.use-case';
 
 @Controller('employees')
 export class EmployeeController {
-  constructor(private readonly createEmployeeUseCase: CreateEmployeeUseCase) {}
+  constructor(
+    private readonly createEmployeeUseCase: CreateEmployeeUseCase,
+    private readonly listEmployeesUseCase: ListEmployeesUseCase,
+    private readonly getEmployeeUseCase: GetEmployeeUseCase,
+    private readonly updateEmployeeUseCase: UpdateEmployeeUseCase,
+  ) {}
 
   @Get()
-  async findAll() {
-    return { employees: [] };
+  async findAll(
+    @Query('hotelId') hotelId?: string,
+    @Query('role') role?: string,
+    @Query('isActive') isActive?: string,
+  ) {
+    const employees = await this.listEmployeesUseCase.execute({ hotelId });
+    return employees.filter((e: any) => {
+      if (role && e.role !== role) return false;
+      if (isActive !== undefined && e.isActive !== (isActive === 'true')) return false;
+      return true;
+    });
   }
 
   @Post()
@@ -24,6 +41,18 @@ export class EmployeeController {
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    return { id, name: 'Employee Placeholder' };
+    return this.getEmployeeUseCase.execute(id);
+  }
+
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() body: any) {
+    return this.updateEmployeeUseCase.execute({
+      id,
+      role: body.role,
+      name: body.name,
+      salary: body.salary,
+      skill: body.skill,
+      isActive: body.isActive,
+    });
   }
 }

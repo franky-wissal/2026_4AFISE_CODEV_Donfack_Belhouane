@@ -23,9 +23,9 @@
 |--------|---------|------------|-----------------|
 | `main` | Stable, production-ready code | **Protected** – no direct commits | Merged only via PR |
 | `develop` | Shared integration branch | Protected | Both developers merge feature branches here |
-| `feature/be-hotel-operations` | Developer 1: backend, domain, DB, operations | Unprotected | Developer 1 |
-| `feature/fe-game-interface` | Developer 2: frontend, Phaser, UI | Unprotected | Developer 2 |
-| `fix/*` | Bug fixes | Unprotected | Either developer |
+| `feature/be-<issue>-<task>` | Developer 1: one branch per backend issue (domain, DB, operations) | Unprotected | Developer 1 |
+| `feature/fe-<issue>-<task>` | Developer 2: one branch per frontend issue (Phaser, UI) | Unprotected | Developer 2 |
+| `fix/<issue>-<task>` | Bug fixes | Unprotected | Either developer |
 | `test/*` | Testing improvements | Unprotected | Either developer |
 
 ---
@@ -34,8 +34,8 @@
 
 1. **Never work directly on `main`.** All changes flow through `develop` → `main` via PR.
 2. **Both developers start from `develop`.** Create feature branches from `develop`.
-3. **Each developer works on their assigned branch.** Developer 1 → `feature/be-hotel-operations`, Developer 2 → `feature/fe-game-interface`.
-4. **Pull the latest `develop` changes regularly.** Rebase or merge `develop` into your feature branch at least once per day.
+3. **One branch per issue.** Create it from `develop` when the task starts (e.g. `feature/be-12-room-filters`), merge it into `develop` by PR, then delete it once the merge is verified. At most **2 issues in progress** at once (one per pair) and at most **2 open milestones**.
+4. **Pull the latest `develop` changes regularly.** Merge `develop` into your task branch at least once per day (do not rebase a branch that is already pushed).
 5. **Never create another repository.** One repo only.
 6. **Never create another independent database.** One shared database only.
 7. **Do not overwrite another developer's files.** Respect file ownership; coordinate on shared files.
@@ -56,22 +56,22 @@ cd 2026_4AFISE_CODEV_Donfack_Belhouane
 # 2. Create your feature branch from develop
 git checkout develop
 git pull origin develop
-git checkout -b feature/be-hotel-operations   # Developer 1
-# OR: git checkout -b feature/fe-game-interface  # Developer 2
+gh issue develop <issue> --base develop --name feature/be-<issue>-<task> --checkout   # Developer 1
+# OR: gh issue develop <issue> --base develop --name feature/fe-<issue>-<task> --checkout  # Developer 2
 
 # 3. Work, commit, push
-git add .
+git add <files>        # never add .env or build output
 git commit -m "feat: description of change"
-git push -u origin feature/be-hotel-operations
+git push -u origin feature/be-<issue>-<task>
 
 # 4. Pull latest develop regularly (at least daily)
 git checkout develop
 git pull origin develop
-git checkout feature/be-hotel-operations
-git merge develop   # or git rebase develop
+git checkout feature/be-<issue>-<task>
+git merge develop
 
-# 5. When ready, open PR: feature/* → develop
-#    Review + tests pass → merge → delete feature branch
+# 5. When ready, open PR: task branch → develop ("Closes #<issue>" in the description)
+#    Review + tests pass → merge → verify the merge → delete the task branch
 ```
 
 ---
@@ -79,7 +79,7 @@ git merge develop   # or git rebase develop
 ## 5. Pull Request Rules
 
 - PR title format: `type: short description` (e.g., `feat: add room reservation use case`)
-- PR must reference the milestone (e.g., `M2`, `M3`)
+- PR must target the milestone of its issue and contain `Closes #<issue>`
 - PR description must include:
   - What changed
   - Which shared contracts were touched (if any)

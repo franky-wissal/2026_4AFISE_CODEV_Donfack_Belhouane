@@ -4,11 +4,11 @@ Interface de **HOTEL EMPIRE — Smart Hospitality Manager**, jeu sérieux de ges
 
 Stack : **Next.js 14.2 (App Router) · React 18 · TypeScript (strict) · Tailwind CSS 3.4 · Phaser 3**.
 
-> État : **jeu complet en mode démo local (M3.2 → M3.10, à valider par la joueuse)**. Le jeu tourne avec un moteur de simulation local ; la liaison avec le backend arrive au jalon M4. Suivi : [`docs/milestones/PROGRESS.md`](docs/milestones/PROGRESS.md).
+> État : **jeu jouable en mode démo local** (contenu des jalons M3.2 à M3.10). Le jeu tourne avec son propre moteur de simulation et sauvegarde la partie dans le navigateur : **il n'a besoin ni du backend ni de la base** pour fonctionner. La liaison avec le backend est prévue au jalon M4. Suivi : milestones et issues du dépôt GitHub.
 
 ## Prérequis
 
-- Node.js **22 LTS** (voir `.nvmrc`; Next.js 14.2 exige ≥ 18.17). Sur le poste de développement, Node 22.24.0 portable est installé dans `%LOCALAPPDATA%\Programs\nodejs22` : ajoutez ce dossier au `PATH` de votre terminal (PowerShell : `$env:Path = "$env:LOCALAPPDATA\Programs\nodejs22;$env:Path"`).
+- Node.js **22 LTS** (voir `.nvmrc` : `nvm use` le sélectionne ; Next.js 14.2 exige au minimum 18.17). Vérifier avec `node --version`.
 - npm 10+
 
 ## Démarrage
@@ -40,7 +40,7 @@ Le build de production peut être écrit dans un autre dossier pour ne pas écra
 | ---------------------------- | --------------------------- | --------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`        | `http://localhost:3001/api` | URL de l'API REST du backend (identique à `docker-compose.yml`) |
 | `NEXT_PUBLIC_API_TIMEOUT_MS` | `10000`                     | Délai maximal d'une requête                                     |
-| `NEXT_PUBLIC_API_MOCKING`    | `disabled`                  | Réservé à MSW (M3), non utilisé en M1                           |
+| `NEXT_PUBLIC_API_MOCKING`    | `disabled`                  | Réservé à une future simulation de l'API (non utilisé)          |
 
 Les variables `NEXT_PUBLIC_*` sont visibles dans le navigateur : n'y placez jamais de secret ni de jeton.
 
@@ -69,7 +69,7 @@ lib/config/           Lecture typée des variables d'environnement
 lib/shared/           Frontière vers les types partagés du dépôt (vide tant que INT-01 est ouvert)
 lib/utils/            Utilitaires (classes CSS, formatage français)
 tests/                Tests Vitest (game/, lib/) et Playwright (e2e/)
-docs/                 Exigences, problèmes d'intégration, jalons
+docs/                 Exigences, problèmes d'intégration
 ```
 
 ## Jouer
@@ -94,3 +94,11 @@ La partie est **locale** (bannière « Mode démo ») : argent, réputation et n
 - **Interface en français**, identifiants de code en anglais (cohérence avec `shared/`).
 
 Dépendances d'intégration en attente : [`docs/integration-issues.md`](docs/integration-issues.md).
+
+## Contribuer
+
+1. Une branche par issue, créée depuis `develop` : `feature/fe-<numéro>-<tâche>` (skill `create-milestone`).
+2. Avant la PR : `npm run validate`, plus `npm run test:e2e` si le jeu change à l'écran (skill `run-checks`).
+3. PR vers `develop` avec `Closes #<numéro>`, puis suppression de la branche après la fusion (skill `finish-task`).
+
+Les règles complètes sont dans le [README du dépôt](../README.md#comment-on-travaille).
