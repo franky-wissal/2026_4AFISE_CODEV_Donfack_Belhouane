@@ -1,18 +1,21 @@
 # Configuration GitHub – HOTEL EMPIRE
 
-Ce dossier contient la configuration CI/CD et les templates de contribution pour le dépôt GitHub.
+Ce dossier contient l'intégration continue et les modèles de contribution du dépôt.
 
 ## Contenu
 
 | Chemin | Description |
 |--------|-------------|
-| `.github/workflows/ci.yml` | Pipeline d'intégration continue (tests backend + frontend) |
-| `.github/workflows/docker.yml` | Build et push des images Docker |
-| `.github/pull_request_template.md` | Template de Pull Request |
-| `.github/issue_templates/bug_report.md` | Template de rapport de bug |
-| `.github/issue_templates/feature_request.md` | Template de demande de fonctionnalité |
+| `workflows/ci.yml` | À chaque push sur `develop`, `main` ou `feature/*`, et à chaque PR vers `develop` ou `main` : tests backend (avec PostgreSQL), tests et build frontend, puis build des images Docker |
+| `workflows/docker.yml` | À chaque push sur `main` et à chaque PR vers `main` : construit les images Docker pour vérifier les Dockerfiles. Elles ne sont **publiées** nulle part (aucun registre configuré) |
+| `pull_request_template.md` | Modèle de Pull Request |
+| `issue_templates/bug_report.md` | Modèle de rapport de bug |
+| `issue_templates/feature_request.md` | Modèle de demande de fonctionnalité |
 
 ## Règles
-- Toute PR vers `develop` doit déclencher les tests CI
-- Toute PR vers `main` nécessite l'approbation des deux développeurs
-- Pas de push forcé sur `main` ou `develop`
+
+- Une PR ne se fusionne qu'avec une CI au vert.
+- Les PR de tâche visent `develop`, contiennent `Closes #<numéro>` et sont rattachées au milestone de l'issue.
+- `develop` → `main` uniquement par PR, quand un jalon est validé par les deux binômes.
+- Pas de push direct ni de push forcé sur `main` ou `develop`.
+- Milestones et issues se gèrent ici, sur GitHub, avec les skills `create-milestone`, `finish-task` et `close-milestone` (voir `.claude/README.md`).
