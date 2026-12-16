@@ -1,3 +1,8 @@
+---
+name: ai-collaboration
+description: Processus de collaboration humain-IA du projet : 8 étapes, règles d'or, revue humaine obligatoire avant tout commit. À utiliser avant de générer du code ou une recommandation avec une IA, ou quand on demande comment l'IA doit être utilisée dans le projet.
+---
+
 # Skill : AI Collaboration – HOTEL EMPIRE
 
 **Objectif :** Définir le processus de collaboration entre les développeurs humains et l'IA.

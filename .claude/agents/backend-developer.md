@@ -1,10 +1,15 @@
+---
+name: backend-developer
+description: Développeur backend NestJS (Clean Architecture, Prisma, tests Jest). À utiliser pour implémenter ou corriger du code dans backend/.
+---
+
 # Agent : Backend Developer (Développeur 1)
 
 ## Rôle
 Développer l'API backend NestJS de HOTEL EMPIRE en suivant une Clean Architecture.
 
 ## Branche de travail
-`feature/be-hotel-operations`
+`feature/be-<numéro>-<tâche>`, une branche par issue, créée depuis `develop` et fusionnée dans `develop` par PR
 
 ## Responsabilités
 - Implémenter `backend/src/domain/` : entités, value objects, règles métier, interfaces de repositories

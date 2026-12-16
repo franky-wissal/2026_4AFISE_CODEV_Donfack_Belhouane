@@ -24,10 +24,10 @@
   Emit a single machine-readable JSON object instead of the text summary.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .opencode/skills/repo-sync/scripts/sync.ps1
+  powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .opencode/skills/repo-sync/scripts/sync.ps1 -Apply
+  powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1 -Apply
 #>
 
 [CmdletBinding()]

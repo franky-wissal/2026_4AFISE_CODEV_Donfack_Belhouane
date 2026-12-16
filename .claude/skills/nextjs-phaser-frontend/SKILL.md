@@ -1,3 +1,8 @@
+---
+name: nextjs-phaser-frontend
+description: Structure, règles et commandes du frontend Next.js + React + Phaser 3 + Tailwind. À utiliser pour créer, modifier ou lancer du code dans frontend/.
+---
+
 # Skill : Frontend Next.js + Phaser 3 – HOTEL EMPIRE
 
 **Objectif :** Générer le frontend 2D top-down du jeu de gestion hôtelière.

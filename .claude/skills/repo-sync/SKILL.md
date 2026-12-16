@@ -1,5 +1,5 @@
 ---
-name: Repo Sync
+name: repo-sync
 description: Check whether this checkout is in sync with its GitHub upstream and fast-forward it when it is safe. Use at the start of every session, before starting work, and whenever asked "am I up to date with GitHub?", "pull the latest", or "is my repo behind?".
 ---
 
@@ -14,7 +14,7 @@ never stashes, never resets and never forces.
 From the repository root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .opencode/skills/repo-sync/scripts/sync.ps1 -Apply
+powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1 -Apply
 ```
 
 - `-Apply` allows the clean fast-forward. Omit it for a read-only check.
