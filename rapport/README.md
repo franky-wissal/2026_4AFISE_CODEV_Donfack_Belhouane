@@ -29,7 +29,7 @@ rapport/
 13. **Conclusion** – Bilan, difficultés, perspectives
 
 ## Jalons couverts
-- M0 à M7 (voir dossier `milestones/`)
+- M0 à M7 : suivi dans les Milestones GitHub du dépôt (le dossier `milestones/` n'est qu'un historique)
 
 ## Auteurs
 - Développeur 1 (Backend): Donfack
