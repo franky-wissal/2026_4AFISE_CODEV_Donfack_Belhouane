@@ -1,3 +1,8 @@
+---
+name: prisma-schema
+description: Règles et commandes pour maintenir le schéma Prisma unique (backend/prisma/schema.prisma) et ses migrations. À utiliser avant toute modification du schéma de base de données ou des migrations.
+---
+
 # Skill : Prisma Schema – HOTEL EMPIRE
 
 **Objectif :** Définir et maintenir le schéma de base de données PostgreSQL (source unique de vérité).

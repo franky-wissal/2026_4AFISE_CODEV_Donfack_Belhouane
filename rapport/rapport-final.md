@@ -47,7 +47,7 @@ Voir le dossier `milestones/` pour le détail de chaque jalon.
 
 ## 6. Collaboration IA
 
-Le projet utilise des skills et des agents IA documentés dans `skills/` et `agents/`. Le processus suit 8 étapes : identification, consultation, proposition, revue humaine, implémentation, test, documentation.
+Le projet utilise des skills et des agents IA documentés dans `.claude/skills/` et `.claude/agents/` (emplacement unique, voir `.claude/README.md`). Le processus suit 8 étapes : identification, consultation, proposition, revue humaine, implémentation, test, documentation.
 
 ---
 

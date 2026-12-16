@@ -7,7 +7,7 @@ Instructions for AI agents (OpenCode, Claude Code, Cursor, …) working in this 
 1. Load the `repo-sync` skill and run it **before answering the first request**:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .opencode/skills/repo-sync/scripts/sync.ps1 -Apply
+   powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1 -Apply
    ```
 
 2. Mention the result in **one sentence** (`up-to-date`, `fast-forwarded 3 commits`, `behind-dirty`, …).
@@ -60,5 +60,5 @@ Feature branches are cut from `develop` and merged back into `develop`.
 
 ## Project skills
 
-Hand-written procedure docs live in `skills/` and agent personas in `agents/`.
-The OpenCode-native skills (loaded on demand) live in `.opencode/skills/`.
+All project skills live in one place: `.claude/skills/<name>/SKILL.md` (read by both AI assistants used by the team).
+Agent personas live in `.claude/agents/`. See `.claude/README.md` for the list. Do not add skills anywhere else.

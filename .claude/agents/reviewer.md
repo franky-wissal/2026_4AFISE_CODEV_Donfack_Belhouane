@@ -1,3 +1,8 @@
+---
+name: reviewer
+description: Relecteur de code : vérifie Clean Architecture, contrats API, types partagés, tests et absence de secrets avant une fusion dans develop. À utiliser pour relire une branche ou une PR.
+---
+
 # Agent : Reviewer (Revue de code)
 
 ## Rôle

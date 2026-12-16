@@ -1,3 +1,8 @@
+---
+name: nestjs-backend
+description: Structure, règles de Clean Architecture et commandes du backend NestJS + Prisma (domain, application, infrastructure, presentation). À utiliser pour créer, modifier ou valider du code dans backend/.
+---
+
 # Skill : Backend NestJS – HOTEL EMPIRE
 
 **Objectif :** Générer l'API backend NestJS suivant une Clean Architecture, connectée à PostgreSQL via Prisma.

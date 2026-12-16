@@ -15,8 +15,8 @@ A 2D top-down hotel management serious game built by two developers using Clean 
 | `shared/` | Shared TypeScript types, enums, DTOs, validation schemas |
 | `docs/` | Architecture, domain model, API contracts, git workflow, responsibilities, testing, AI collaboration |
 | `milestones/` | M0–M7 milestone definitions |
-| `skills/` | AI skills (GitHub CLI, NestJS backend, Next.js frontend, Prisma schema, AI collaboration) |
-| `agents/` | AI agents (Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer) |
+| `.claude/skills/` | AI skills (repo sync, milestone management, GitHub CLI, NestJS backend, Next.js frontend, Prisma schema, AI collaboration) |
+| `.claude/agents/` | AI agents (Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer) |
 | `tests/` | E2E tests (Playwright) and shared fixtures |
 | `rapport/` | Final project report |
 | `.github/` | CI/CD workflows, PR and issue templates |
@@ -127,8 +127,8 @@ See `docs/git-workflow.md` for full rules.
 
 | Type | Path | Description |
 |------|------|-------------|
-| Skills | `skills/` | Reusable AI competencies: GitHub CLI bootstrap, NestJS backend, Next.js frontend, Prisma schema, AI collaboration |
-| Agents | `agents/` | Specialized AI agents: Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer |
+| Skills | `.claude/skills/` | Reusable AI competencies: repo sync, create/close milestone, GitHub CLI bootstrap, NestJS backend, Next.js frontend, Prisma schema, AI collaboration |
+| Agents | `.claude/agents/` | Specialized AI agents: Backend Developer, Frontend Developer, Reviewer, Orchestrator, Game Designer, Phaser Developer, Simulation Engineer, Game Balancer |
 
 ---
 

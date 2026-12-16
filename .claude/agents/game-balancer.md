@@ -1,3 +1,8 @@
+---
+name: game-balancer
+description: Équilibreur de jeu : prix, coûts, fréquence des événements, gains de réputation et de score. À utiliser pour proposer des ajustements d'équilibrage, sans modifier le code directement.
+---
+
 # Agent : Game Balancer (Équilibreur de jeu)
 
 ## Rôle

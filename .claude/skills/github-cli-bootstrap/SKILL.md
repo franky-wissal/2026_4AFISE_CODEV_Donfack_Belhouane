@@ -1,3 +1,8 @@
+---
+name: github-cli-bootstrap
+description: Installe GitHub CLI (gh) sur Windows sans droits administrateur et l'authentifie par le navigateur, sans jamais afficher de token. À utiliser quand gh est absent, non reconnu ou non connecté.
+---
+
 # Skill : GitHub CLI Bootstrap
 
 **Objectif :** Installer GitHub CLI (`gh`) sur Windows sans droits admin, s'authentifier, et préparer un dépôt GitHub pour création et push.
