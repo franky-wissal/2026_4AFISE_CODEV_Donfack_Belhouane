@@ -13,6 +13,11 @@ export class ComplaintRepositoryImpl implements IComplaintRepository {
     return prisma ? this.mapper.toDomain(prisma) : null;
   }
 
+  async findAll(): Promise<Complaint[]> {
+    const complaints = await this.prisma.complaint.findMany();
+    return complaints.map((c) => this.mapper.toDomain(c));
+  }
+
   async findByHotelId(hotelId: string): Promise<Complaint[]> {
     const complaints = await this.prisma.complaint.findMany({ where: { hotelId } });
     return complaints.map(c => this.mapper.toDomain(c));

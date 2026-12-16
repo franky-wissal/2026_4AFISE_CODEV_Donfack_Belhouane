@@ -1,17 +1,20 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { CheckInUseCase } from '@application/use-cases/reservation/check-in.use-case';
 import { CheckOutUseCase } from '@application/use-cases/reservation/check-out.use-case';
 
 @Controller('check-in')
-export class CheckInOutController {
-  constructor(
-    private readonly checkInUseCase: CheckInUseCase,
-    private readonly checkOutUseCase: CheckOutUseCase,
-  ) {}
+export class CheckInController {
+  constructor(private readonly checkInUseCase: CheckInUseCase) {}
 
   @Post()
-  async checkIn(@Body() body: any) {
-    return this.checkInUseCase.execute({ reservationId: body.reservationId });
+  async checkIn(@Body() body: { reservationId: string }) {
+    const result = await this.checkInUseCase.execute({ reservationId: body.reservationId });
+    return {
+      reservationId: result.reservationId,
+      roomId: result.roomId,
+      guestId: result.guestId,
+      checkedInAt: result.checkedInAt.toISOString(),
+    };
   }
 }
 
@@ -20,7 +23,14 @@ export class CheckOutController {
   constructor(private readonly checkOutUseCase: CheckOutUseCase) {}
 
   @Post()
-  async checkOut(@Body() body: any) {
-    return this.checkOutUseCase.execute({ reservationId: body.reservationId });
+  async checkOut(@Body() body: { reservationId: string }) {
+    const result = await this.checkOutUseCase.execute({ reservationId: body.reservationId });
+    return {
+      reservationId: result.reservationId,
+      roomId: result.roomId,
+      guestId: result.guestId,
+      checkedOutAt: result.checkedOutAt.toISOString(),
+      roomStatus: result.roomStatus,
+    };
   }
 }

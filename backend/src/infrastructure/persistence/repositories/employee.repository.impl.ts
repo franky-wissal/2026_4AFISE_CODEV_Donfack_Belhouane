@@ -13,6 +13,11 @@ export class EmployeeRepositoryImpl implements IEmployeeRepository {
     return prisma ? this.mapper.toDomain(prisma) : null;
   }
 
+  async findAll(): Promise<Employee[]> {
+    const employees = await this.prisma.employee.findMany();
+    return employees.map((e) => this.mapper.toDomain(e));
+  }
+
   async findByHotelId(hotelId: string): Promise<Employee[]> {
     const employees = await this.prisma.employee.findMany({ where: { hotelId } });
     return employees.map(e => this.mapper.toDomain(e));

@@ -4,6 +4,7 @@ import type { EmployeeRole } from '@shared/enums';
 
 export abstract class IEmployeeRepository {
   abstract findById(id: EntityId): Promise<Employee | null>;
+  abstract findAll(): Promise<Employee[]>;
   abstract findByHotelId(hotelId: EntityId): Promise<Employee[]>;
   abstract findByRole(role: EmployeeRole): Promise<Employee[]>;
   abstract findActiveByHotelId(hotelId: EntityId): Promise<Employee[]>;

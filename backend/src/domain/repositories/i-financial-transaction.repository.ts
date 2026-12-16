@@ -4,6 +4,7 @@ import type { TransactionType } from '@shared/enums';
 
 export abstract class IFinancialTransactionRepository {
   abstract findById(id: EntityId): Promise<FinancialTransaction | null>;
+  abstract findAll(): Promise<FinancialTransaction[]>;
   abstract findByHotelId(hotelId: EntityId): Promise<FinancialTransaction[]>;
   abstract findByType(type: TransactionType): Promise<FinancialTransaction[]>;
   abstract create(transaction: FinancialTransaction): Promise<FinancialTransaction>;
