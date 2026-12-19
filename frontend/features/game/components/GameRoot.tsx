@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { env } from "@/lib/config/env";
+import { attachRealtime } from "@/lib/realtime/socket-client";
 import { attachSounds } from "../audio/sfx";
 import { createGameStore } from "../state/gameStore";
 import { GameStoreProvider, useGameState } from "../state/GameStoreContext";
@@ -60,6 +62,12 @@ export function GameRoot() {
   }, [store]);
 
   useEffect(() => attachSounds(store), [store]);
+
+  // Hotel server events (WebSocket) become in-game notifications.
+  useEffect(
+    () => (env.wsUrl ? attachRealtime(store.actions, { url: env.wsUrl }) : undefined),
+    [store],
+  );
 
   return (
     <GameStoreProvider store={store}>

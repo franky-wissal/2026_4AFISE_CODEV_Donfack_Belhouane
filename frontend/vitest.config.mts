@@ -24,6 +24,8 @@ export default defineConfig({
         "features/game/components/GameViewport.tsx",
       ],
       reporter: ["text", "html"],
+      // Issue #12: the suite fails below 80 % (npm test runs with coverage).
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
     },
   },
 });

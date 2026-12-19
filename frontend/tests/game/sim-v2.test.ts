@@ -1,14 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { catalog } from "@/features/game/sim/build";
+import { catalog, lockReason, order, upgradeBlocker, upgradeRoom } from "@/features/game/sim/build";
 import { bestRoomFor } from "@/features/game/sim/desk";
 import { createLocalEngine, forceCloseDay, type GameEngine } from "@/features/game/sim/engine";
 import { markRoomDirty } from "@/features/game/sim/housekeeping";
 import { levelFor } from "@/features/game/sim/model";
 import { createGuest } from "@/features/game/sim/planning";
 import { drawObjectives, rollEvent } from "@/features/game/sim/progression";
-import { roomChangeOptions } from "@/features/game/sim/requests";
+import {
+  acceptRequest,
+  answerInfo,
+  changeRoom,
+  deliver,
+  roomChangeOptions,
+} from "@/features/game/sim/requests";
 import { ROOM_PRICE, RULES } from "@/features/game/sim/rules";
-import { refreshCandidates, workSpeed } from "@/features/game/sim/staff";
+import {
+  fire,
+  hire,
+  presentStaff,
+  refreshCandidates,
+  releaseTask,
+  roleLockReason,
+  salaries,
+  setPriority,
+  setShift,
+  unlockedRoles,
+  workSpeed,
+} from "@/features/game/sim/staff";
 import { createSimState, migrateSimState } from "@/features/game/sim/state";
 import type { Guest, SimEvent, SimState } from "@/features/game/sim/types";
 import { createAutoplayer, invariantErrors } from "./support/autoplayer";
@@ -668,3 +686,112 @@ describe("M3.9 — progression", () => {
 });
 
 export type { GameEngine };
+
+describe("M3.6 — staff actions that are refused", () => {
+  const noop = () => undefined;
+
+  it("refuses unknown candidates and employees, locked roles and missing money", () => {
+    const s = createSimState(3);
+    s.score = 0;
+    refreshCandidates(s);
+    expect(hire(s, noop, "c-unknown")).toEqual({
+      ok: false,
+      reason: expect.stringMatching(/plus disponible/),
+    });
+    expect(fire(s, noop, "e-unknown")).toEqual({ ok: false, reason: "Employé inconnu." });
+    expect(setShift(s, "e-unknown", "evening")).toEqual({ ok: false, reason: "Employé inconnu." });
+    expect(setPriority(s, "e-unknown", "escort", false)).toEqual({
+      ok: false,
+      reason: "Employé inconnu.",
+    });
+
+    const candidate = s.candidates[0]!;
+    s.money = candidate.hireFee - 1;
+    expect(hire(s, noop, candidate.id)).toEqual({
+      ok: false,
+      reason: expect.stringMatching(/Trésorerie/),
+    });
+
+    s.candidates.push({ ...candidate, id: "c-cook", role: "cook" });
+    s.money = 1_000_000;
+    expect(roleLockReason(s, "cook")).not.toBeNull();
+    expect(hire(s, noop, "c-cook")).toMatchObject({ ok: false });
+    expect(unlockedRoles(s)).not.toContain("cook");
+  });
+
+  it("hires, changes the shift and priorities, then frees the employee's task when fired", () => {
+    const s = createSimState(5);
+    s.money = 1_000_000;
+    refreshCandidates(s);
+    const candidate = s.candidates[0]!;
+    expect(hire(s, noop, candidate.id, "evening")).toEqual({ ok: true });
+    const employee = Object.values(s.staff).find((e) => e.name === candidate.name)!;
+    expect(employee.shift).toBe("evening");
+    expect(salaries(s)).toBe(0); // starts tomorrow
+    expect(presentStaff(s)).not.toContain(employee);
+
+    expect(setShift(s, employee.id, "morning")).toEqual({ ok: true });
+    expect(setPriority(s, employee.id, "escort", false)).toEqual({ ok: true });
+    expect(employee.priorities.escort).toBe(false);
+
+    s.requests["rq-x"] = { handledBy: employee.id } as unknown as SimState["requests"][string];
+    employee.task = { kind: "deliver", requestId: "rq-x" } as unknown as typeof employee.task;
+    releaseTask(s, employee);
+    expect(s.requests["rq-x"]!.handledBy).toBeNull();
+
+    s.orders["o-x"] = {
+      status: "carried",
+      handledBy: employee.id,
+    } as unknown as SimState["orders"][string];
+    employee.task = { kind: "serve", orderId: "o-x" } as unknown as typeof employee.task;
+    expect(fire(s, noop, employee.id)).toEqual({ ok: true });
+    expect(s.orders["o-x"]).toMatchObject({ status: "ready", handledBy: null });
+    expect(s.staff[employee.id]).toBeUndefined();
+  });
+});
+
+describe("M3.5–M3.7 — refused construction and requests", () => {
+  const noop = () => undefined;
+
+  it("explains why an item or an upgrade cannot be ordered", () => {
+    const s = createSimState(11);
+    s.score = 0;
+    expect(lockReason(s, "nope")).toBe("Inconnu");
+    expect(order(s, noop, "nope")).toEqual({ ok: false, reason: "Élément inconnu." });
+    const locked = catalog(s).find((e) => e.state === "locked")!;
+    expect(order(s, noop, locked.id)).toEqual({ ok: false, reason: locked.reason });
+
+    const roomId = s.roomOrder[0]!;
+    expect(upgradeBlocker(s, "r-none")).toBe("Chambre inconnue.");
+    expect(upgradeRoom(s, noop, "r-none")).toEqual({ ok: false, reason: "Chambre inconnue." });
+    expect(upgradeBlocker(s, roomId)).toMatch(/Niveau/);
+    s.score = 1_000_000;
+    s.rooms[roomId]!.status = "DIRTY";
+    expect(upgradeBlocker(s, roomId)).toMatch(/propre et libre/);
+    s.rooms[roomId]!.status = "VACANT";
+    s.money = 0;
+    expect(upgradeBlocker(s, roomId)).toBe("Trésorerie insuffisante.");
+    const available = catalog(s).find((e) => e.state === "available")!;
+    expect(order(s, noop, available.id)).toEqual({ ok: false, reason: "Trésorerie insuffisante." });
+    s.rooms[roomId]!.type = "SUPERIOR";
+    expect(upgradeBlocker(s, roomId)).toBe("Déjà rénovée.");
+  });
+
+  it("refuses to handle a request that does not exist", () => {
+    const s = createSimState(12);
+    expect(acceptRequest(s, "rq-none")).toEqual({
+      ok: false,
+      reason: "Aucune demande en attente.",
+    });
+    expect(deliver(s, noop, "rq-none")).toEqual({ ok: false, reason: "Aucune demande à servir." });
+    expect(answerInfo(s, noop, "rq-none", 0)).toEqual({
+      ok: false,
+      reason: "Aucune question en attente.",
+    });
+    expect(changeRoom(s, noop, "rq-none", "r101")).toEqual({
+      ok: false,
+      reason: "Aucune demande de ce type.",
+    });
+    expect(roomChangeOptions(s, "rq-none")).toEqual([]);
+  });
+});

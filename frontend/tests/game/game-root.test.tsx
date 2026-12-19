@@ -2,9 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GameRoot } from "@/features/game/components/GameRoot";
 import GamePage from "@/app/page";
+import { env } from "@/lib/config/env";
+import { attachRealtime } from "@/lib/realtime/socket-client";
 
 // The Phaser canvas needs WebGL; it is verified in the browser, not in jsdom.
 vi.mock("@/features/game/components/GameViewport", () => ({ GameViewport: () => null }));
+const detach = vi.fn();
+vi.mock("@/lib/realtime/socket-client", () => ({ attachRealtime: vi.fn(() => detach) }));
 
 describe("GameRoot", () => {
   it("is the whole page: no navigation, no sidebar, just the game", () => {
@@ -38,5 +42,27 @@ describe("GameRoot", () => {
     const event = fireEvent.keyDown(button, { key: "Enter" });
     expect(event).toBe(true);
     button.remove();
+  });
+
+  it("connects to the hotel server events only when NEXT_PUBLIC_WS_URL is set", () => {
+    vi.mocked(attachRealtime).mockClear();
+    render(<GameRoot />).unmount();
+    expect(attachRealtime).not.toHaveBeenCalled();
+
+    env.wsUrl = "http://localhost:3001";
+    try {
+      const { unmount } = render(<GameRoot />);
+      expect(attachRealtime).toHaveBeenCalledWith(
+        expect.objectContaining({
+          notify: expect.any(Function),
+          setServerLink: expect.any(Function),
+        }),
+        { url: "http://localhost:3001" },
+      );
+      unmount();
+      expect(detach).toHaveBeenCalled();
+    } finally {
+      env.wsUrl = null;
+    }
   });
 });

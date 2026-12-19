@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { describeEndpoint, endpoints } from "@/lib/api/endpoints";
 import { INTERACTIONS, interactionPrompt } from "@/features/game/content/interactables";
 import { HUD_RESOURCES } from "@/features/game/content/hud";
-import { readSave, SAVE_KEY } from "@/features/game/save/saveGame";
+import { clearSave, parseSave, readSave, SAVE_KEY, writeSave } from "@/features/game/save/saveGame";
 import { createLocalEngine } from "@/features/game/sim/engine";
 import { remainingTasks } from "@/features/game/sim/housekeeping";
 import { RULES } from "@/features/game/sim/rules";
@@ -414,5 +414,45 @@ describe("game content", () => {
     for (const resource of Object.values(HUD_RESOURCES)) {
       expect(resource.source).toMatch(/^GET \/api\//);
     }
+  });
+});
+
+describe("local saves", () => {
+  const valid = () => ({
+    version: 2,
+    savedAt: "2026-12-19T10:00:00.000Z",
+    sim: createSimState(1),
+    player: { x: 1, y: 2 },
+    mission: { missionId: "m1" },
+  });
+
+  it("rejects anything that is not a usable save", () => {
+    expect(parseSave(null)).toBeNull();
+    expect(parseSave("save")).toBeNull();
+    expect(parseSave({ ...valid(), version: 9 })).toBeNull();
+    expect(parseSave({ ...valid(), savedAt: 3 })).toBeNull();
+    expect(parseSave({ ...valid(), player: {} })).toBeNull();
+    expect(parseSave({ ...valid(), mission: {} })).toBeNull();
+    expect(parseSave({ ...valid(), sim: "broken" })).toBeNull();
+  });
+
+  it("defaults the speed and reads back what was written", () => {
+    expect(parseSave(valid())?.speed).toBe(1);
+    const { sim, player, mission } = valid();
+    expect(writeSave({ sim, player, mission: mission as never, speed: 2 })).toBe(true);
+    expect(readSave()).toMatchObject({ player, speed: 2 });
+    window.localStorage.setItem(SAVE_KEY, "{not json");
+    expect(readSave()).toBeNull();
+    clearSave();
+    expect(readSave()).toBeNull();
+  });
+
+  it("reports a failed write (full or blocked storage)", () => {
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    const { sim, player, mission } = valid();
+    expect(writeSave({ sim, player, mission: mission as never, speed: 1 })).toBe(false);
+    spy.mockRestore();
   });
 });
