@@ -120,7 +120,12 @@ export interface Work {
   durationMs: number;
 }
 
+/** Real-time link with the hotel server (lib/realtime). */
+export type ServerLink = "connecting" | "online" | "offline";
+
 export interface GameState {
+  /** State of the WebSocket connection to the backend. */
+  server: ServerLink;
   phase: GamePhase;
   overlay: Overlay;
   focus: string | null;
@@ -185,6 +190,7 @@ export function initialGameState(
     hasSave: false,
     lastSavedAt: null,
     portraits: {},
+    server: "offline",
   };
 }
 
@@ -1180,6 +1186,15 @@ export function createGameStore(options: GameStoreOptions = {}) {
 
     cancelWork() {
       if (state.work) set({ work: null });
+    },
+
+    /** Shows a notification coming from outside the simulation (server events). */
+    notify(tone: Toast["tone"], title: string, text: string) {
+      toast(tone, title, text);
+    },
+
+    setServerLink(server: ServerLink) {
+      if (state.server !== server) set({ server });
     },
 
     dismissToast(id: number) {

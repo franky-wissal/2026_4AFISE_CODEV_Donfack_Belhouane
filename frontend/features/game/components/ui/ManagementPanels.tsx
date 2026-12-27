@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { fetchHotelOverview, type HotelOverview } from "@/lib/api/hotel-service";
+import { getUserMessage } from "@/lib/api/errors";
+import { env } from "@/lib/config/env";
+import type { RoomStatus } from "@/lib/shared";
 import { formatMoneyFromCents } from "@/lib/utils/format";
 import { formatClock } from "@/phaser/world/ambience";
 import { catalog, upgradeBlocker, type CatalogEntry } from "../../sim/build";
@@ -9,7 +13,7 @@ import { levelFor } from "../../sim/model";
 import { RULES } from "../../sim/rules";
 import { roleLockReason, ROLE_ORDER, salaries, taskText } from "../../sim/staff";
 import type { Employee, Shift, SimState } from "../../sim/types";
-import { useGameStore } from "../../state/GameStoreContext";
+import { useGameState, useGameStore } from "../../state/GameStoreContext";
 import { STATUS_COLOR, STATUS_LABEL } from "./DeskPanels";
 import { Stars } from "./Stars";
 
@@ -260,7 +264,117 @@ export function StaffBoard({ sim }: { sim: SimState }) {
 
 /* ------------------------------------------------------------ office computer */
 
-type Tab = "finances" | "travaux" | "chambres" | "fournitures";
+type Tab = "finances" | "travaux" | "chambres" | "fournitures" | "serveur";
+
+/* ------------------------------------------------------ hotel server (API) */
+
+const SERVER_ROOM_LABEL: Record<RoomStatus, string> = {
+  VACANT: "libres",
+  RESERVED: "réservées",
+  OCCUPIED: "occupées",
+  DIRTY: "sales",
+  CLEANING: "en ménage",
+  MAINTENANCE: "en maintenance",
+  OUT_OF_ORDER: "hors service",
+};
+
+const LINK_LABEL = { online: "en ligne", connecting: "connexion…", offline: "hors ligne" };
+
+/** Real-time is off when NEXT_PUBLIC_WS_URL is not set (see lib/config/env.ts). */
+const realtimeConfigured = () => env.wsUrl !== null;
+
+type Load =
+  | { state: "loading" }
+  | { state: "empty" }
+  | { state: "error"; message: string }
+  | { state: "ready"; data: HotelOverview };
+
+type OverviewLoader = (signal: AbortSignal) => Promise<HotelOverview | null>;
+
+const defaultLoader: OverviewLoader = (signal) => fetchHotelOverview(undefined, signal);
+
+/**
+ * Data stored by the backend (GET /hotels, /rooms, /reservations, /hotel-day,
+ * /scoring). Read-only: the local game keeps running on its own engine.
+ */
+export function ServerHotel({ load = defaultLoader }: { load?: OverviewLoader }) {
+  const link = useGameState((s) => s.server);
+  const [result, setResult] = useState<Load>({ state: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setResult({ state: "loading" });
+    load(controller.signal).then(
+      (data) => {
+        if (!controller.signal.aborted)
+          setResult(data ? { state: "ready", data } : { state: "empty" });
+      },
+      (error: unknown) => {
+        if (!controller.signal.aborted)
+          setResult({ state: "error", message: getUserMessage(error) });
+      },
+    );
+    return () => controller.abort();
+  }, [load, attempt]);
+
+  return (
+    <div className="space-y-1 text-lg leading-6" aria-live="polite">
+      <p>
+        &gt; Événements en direct (WebSocket) :{" "}
+        {realtimeConfigured() ? LINK_LABEL[link] : "désactivés (NEXT_PUBLIC_WS_URL non défini)"}
+      </p>
+      {result.state === "loading" ? <p>&gt; Chargement des données du serveur…</p> : null}
+      {result.state === "empty" ? <p>&gt; Le serveur ne contient encore aucun hôtel.</p> : null}
+      {result.state === "error" ? (
+        <p className="text-gold-light">&gt; Serveur indisponible : {result.message}</p>
+      ) : null}
+      {result.state === "ready" ? <ServerData data={result.data} /> : null}
+      {result.state !== "loading" ? (
+        <SmallButton tone="dark" onClick={retry}>
+          Actualiser
+        </SmallButton>
+      ) : null}
+    </div>
+  );
+}
+
+function ServerData({ data }: { data: HotelOverview }) {
+  const { hotel, day, score } = data;
+  const statuses = Object.entries(data.roomsByStatus) as [RoomStatus, number][];
+  const active = data.reservations.filter(
+    (r) => r.status === "PENDING" || r.status === "CONFIRMED" || r.status === "CHECKED_IN",
+  ).length;
+  return (
+    <>
+      <p className="flex items-center gap-2">
+        &gt; {hotel.name} · <Stars value={hotel.stars} /> · réputation {hotel.reputationScore}/100
+      </p>
+      <p>
+        &gt; Budget : {money(hotel.budget, hotel.currency)} · occupation {data.occupancy} %
+      </p>
+      <p>
+        &gt; Chambres ({data.rooms.length}) :{" "}
+        {statuses.length === 0
+          ? "aucune"
+          : statuses.map(([status, n]) => `${n} ${SERVER_ROOM_LABEL[status]}`).join(", ")}
+      </p>
+      <p>
+        &gt; Réservations : {data.reservations.length} au total, {active} en cours
+      </p>
+      <p>
+        &gt;{" "}
+        {day
+          ? `Journée du ${day.date.slice(0, 10)} : recettes ${money(day.revenue, hotel.currency)}, dépenses ${money(day.expense, hotel.currency)}, ${day.guestCount} client(s)`
+          : "Aucune journée clôturée pour l'instant."}
+      </p>
+      <p>
+        &gt; Score {score.score} · niveau {score.level} · satisfaction {score.guestSatisfaction}/100
+      </p>
+    </>
+  );
+}
 
 function Finances({ sim }: { sim: SimState }) {
   const revenue = sim.today.revenue.reduce((a, l) => a + l.amount, 0);
@@ -447,6 +561,7 @@ export function OfficeComputer({ sim }: { sim: SimState }) {
     ["travaux", "Travaux et achats"],
     ["chambres", "Chambres"],
     ["fournitures", "Fournitures"],
+    ["serveur", "Serveur"],
   ];
   return (
     <div className="mt-3">
@@ -468,6 +583,7 @@ export function OfficeComputer({ sim }: { sim: SimState }) {
       {tab === "travaux" ? <Works sim={sim} /> : null}
       {tab === "chambres" ? <Rooms sim={sim} /> : null}
       {tab === "fournitures" ? <Supplies sim={sim} /> : null}
+      {tab === "serveur" ? <ServerHotel /> : null}
     </div>
   );
 }

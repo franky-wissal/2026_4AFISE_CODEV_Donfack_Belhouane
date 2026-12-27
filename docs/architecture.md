@@ -156,6 +156,8 @@ Because the game runs in **continuous real-time**, the backend pushes live state
 - The backend runs a periodic **tick** (simulation step) that advances time, updates employee fatigue, spawns guests, and checks for incidents.
 - REST endpoints remain for CRUD operations and configuration; WebSocket handles the live game loop.
 
+**Frontend client (M3, issue #11):** `frontend/lib/realtime/socket-client.ts` listens to `game:event` on the default namespace. Each payload is a JSON object whose `type` is one of `reservation.created`, `guest.checked-in`, `guest.checked-out`, `task.assigned`, `random-event.triggered`, `day.closed`, with optional display fields (`guestName`, `roomNumber`, `employeeName`, `taskType`, `eventType`, `description`, `date`). Each event becomes an in-game notification; other channels and unknown types are ignored. The client connects only when `NEXT_PUBLIC_WS_URL` is set, because the backend gateway does not exist yet.
+
 ---
 
 ## 7. Database (Single Shared)
@@ -265,3 +267,43 @@ hotel-empire/
 - [ ] Phaser scene structure and asset pipeline
 
 These must be confirmed in **M1** before implementation begins.
+
+---
+
+## 12. 2D Hotel Map (Phaser)
+
+The game shows one top-down hotel (3/4 perspective) drawn in code: no image asset is loaded. The map is **pure data** (no Phaser import), so it is unit-tested in `frontend/tests/game/hotelMap.test.ts`. The rendering is checked in a real browser by `frontend/tests/e2e/scenes.spec.ts`, which also takes the captures below.
+
+### 12.1 Scenes
+
+| Scene | Role | Next |
+|-------|------|------|
+| `BootScene` | Draws every texture and animation (`phaser/art/registerTextures.ts`) and stores the portraits in the registry | Starts `HotelScene` |
+| `HotelScene` | The world: map, director, NPCs, rooms, lighting. It reports `ready` to the store (title screen), then keeps running while the player plays | Stays active. Changing area only moves the camera |
+
+`phaser/createGame.ts` registers the scenes in this order and puts the game store in the registry (`preBoot`). React draws the HUD and the panels on top of the canvas.
+
+### 12.2 Grid and files
+
+- Tiles are 16 px (`phaser/world/grid.ts`). The map spans columns −50 to 99 and 31 rows. The west wing uses **negative** columns, so the M3.1 lobby coordinates never changed.
+- `hotelMap.ts`: tiles, wall styles, props, interactable spots, lights, NPC routes, collision rectangles and the lobby/office layout.
+- `westWing.ts`: the room block of the ground floor. `extensions.ts`: restaurant, first floor, areas, portals and construction sites. `propCatalog.ts`: prop sizes. `pathfinding.ts`: walking routes of the NPCs. `ambience.ts`: time-of-day lighting.
+- `phaser/actors/`: guests, staff, room states (door lights, key rack) and the visuals of what is built.
+
+### 12.3 Areas and zones
+
+The camera is bound to one **area** at a time (`AREAS` in `extensions.ts`). The player moves between areas through two **portals**: the restaurant door and the elevators (`PORTALS`). A portal works only once its area is built.
+
+| Area | Columns | Zones (M3 requirement) |
+|------|---------|------------------------|
+| Ground floor (`ground`) | −50 to 38 | **Reception**: desk, key rack, guest queue, ledger and entrance. Lobby lounge, elevators and notice board. **Rooms** 101–109 in the west wing. **Housekeeping**: linen room with washer and cart, public toilets. **Maintenance**: works areas behind barriers. **Staff**: director's office with the staff board, the office computer and the staff corner |
+| Restaurant (`restaurant`) | 41 to 63 | **Restaurant**: dining room with tables, and the kitchen (stove, counter, pass) behind a staff door |
+| First floor (`floor1`) | 64 to 99 | Landing at the elevators and **rooms** 201–206 (two suites) |
+
+Everything is painted from the start. What is not built yet (rooms 105–109, restaurant, first floor) is covered by the scene and closed by a gate, which is a dynamic collision rectangle. It is opened when the works end overnight.
+
+| Ground floor | Restaurant | First floor |
+|---|---|---|
+| ![Ground floor](images/map-ground.png) | ![Restaurant](images/map-restaurant.png) | ![First floor](images/map-floor1.png) |
+
+The captures show every area once all of the construction catalogue is built.

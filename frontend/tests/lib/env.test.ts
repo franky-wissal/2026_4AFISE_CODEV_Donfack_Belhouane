@@ -13,7 +13,19 @@ describe("parsePublicEnv", () => {
       apiUrlConfigured: false,
       apiTimeoutMs: DEFAULT_API_TIMEOUT_MS,
       apiMocking: "disabled",
+      wsUrl: null,
     });
+  });
+
+  it("turns real-time on only when NEXT_PUBLIC_WS_URL is set, keeping its origin", () => {
+    expect(parsePublicEnv({ NEXT_PUBLIC_WS_URL: "  " }).wsUrl).toBeNull();
+    expect(parsePublicEnv({ NEXT_PUBLIC_WS_URL: " wss://rt.example.test:8443/x " }).wsUrl).toBe(
+      "wss://rt.example.test:8443",
+    );
+    expect(() => parsePublicEnv({ NEXT_PUBLIC_WS_URL: "pas-une-url" })).toThrow(EnvConfigError);
+    expect(() => parsePublicEnv({ NEXT_PUBLIC_WS_URL: "ftp://example.test" })).toThrow(
+      EnvConfigError,
+    );
   });
 
   it("normalises a configured API URL by removing trailing slashes", () => {

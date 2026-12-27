@@ -18,4 +18,4 @@ Ce dossier contient l'intégration continue et les modèles de contribution du d
 - Les PR de tâche visent `develop`, contiennent `Closes #<numéro>` et sont rattachées au milestone de l'issue.
 - `develop` → `main` uniquement par PR, quand un jalon est validé par les deux binômes.
 - Pas de push direct ni de push forcé sur `main` ou `develop`.
-- Milestones et issues se gèrent ici, sur GitHub, avec les skills `create-milestone`, `finish-task` et `close-milestone` (voir `.claude/README.md`).
+- Milestones et issues se gèrent ici, sur GitHub, avec les skills `create-milestone`, `finish-task` et `close-milestone` (voir `.assistant/README.md`).
