@@ -28,7 +28,7 @@
 - [x] Git workflow defines branches, rules, commit convention
 - [x] Team responsibilities clearly split between Developer 1 and Developer 2
 - [x] Testing strategy covers unit, integration, E2E
-- [x] AI collaboration process documented (8 steps, no Claude Code config)
+- [x] AI collaboration process documented (8 steps, OpenCode workflow)
 
 ## Tests
 - No code to test at M0 (foundation only)

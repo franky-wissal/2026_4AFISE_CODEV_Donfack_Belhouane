@@ -382,7 +382,7 @@ Les milestones, issues et branches se gèrent **directement sur GitHub** (onglet
 
 - Au plus **2 milestones ouverts** et au plus **2 issues en cours** à la fois (une par binôme).
 - Un milestone et ses issues sont créés au moment où le travail commence, jamais à l'avance.
-- Procédure : skills `create-milestone`, `finish-task` et `close-milestone` dans `.claude/skills/` (voir `.claude/README.md`).
+- Procédure : skills `create-milestone`, `finish-task` et `close-milestone` dans `.assistant/skills/` (voir `.assistant/README.md`).
 
 ---
 

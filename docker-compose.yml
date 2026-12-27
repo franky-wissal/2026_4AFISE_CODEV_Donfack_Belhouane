@@ -20,8 +20,8 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: hotel-empire-backend
     depends_on:
       db:
@@ -29,31 +29,25 @@ services:
     environment:
       DATABASE_URL: postgresql://${DB_USER:-hoteluser}:${DB_PASSWORD:-hotelpass}@db:5432/${DB_NAME:-hotel_empire}?schema=public
       PORT: ${BACKEND_PORT:-3001}
-      NODE_ENV: ${NODE_ENV:-development}
+      NODE_ENV: ${NODE_ENV:-production}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
     ports:
-      - "${BACKEND_PORT:-3001}:${BACKEND_PORT:-3001}"
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
-    command: npm run start:dev
+      - "${BACKEND_PORT:-3001}:3001"
+    command: sh -c "npx prisma migrate deploy && npm run start:prod"
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
     container_name: hotel-empire-frontend
     depends_on:
       - backend
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
-      NODE_ENV: ${NODE_ENV:-development}
+      NODE_ENV: ${NODE_ENV:-production}
     ports:
-      - "${FRONTEND_PORT:-3000}:${FRONTEND_PORT:-3000}"
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    command: npm run dev
+      - "${FRONTEND_PORT:-3000}:3000"
 
   pgadmin:
     image: dpage/pgadmin4:latest
