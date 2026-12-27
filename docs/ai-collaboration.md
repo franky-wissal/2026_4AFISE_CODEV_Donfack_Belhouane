@@ -1,124 +1,72 @@
-# HOTEL EMPIRE – AI Collaboration
+# HOTEL EMPIRE — Co-développement humain–IA
 
-**Version:** 1.0  
-**Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** Software Architect (OpenCode)
+**Version :** 2.0  
+**Statut :** Documenté (basé sur l’historique réel du dépôt)  
+**Dernière mise à jour :** 2026-12-27
 
-> **Do not create Claude Code configuration or documentation.**  
-> Use OpenCode as the coding harness.  
-> Never invent agent interactions or test results.
+> Ce document décrit la démarche réelle de co-développement humain–IA du projet.
+> Il ne contient **aucun résultat inventé** : les entrées ci-dessous renvoient à des commits, PR, issues et résultats CI observables dans le dépôt GitHub.
 
 ---
 
-## 1. Human-AI Co-development Process
+## 1. Outil et cadre
 
-Each feature follows these 8 steps:
+- Outil utilisé : **OpenCode** (assistant IA en ligne de commande) pour aider à l’analyse, proposer des patches/docs et exécuter des vérifications locales.
+- Règles de pilotage humain (voir `AGENTS.md`) :
+  - l’humain définit le besoin et valide les décisions ;
+  - aucune action git destructive sans accord explicite ;
+  - aucun secret / fichier `.env` committé ;
+  - la logique métier reste dans `backend/src/domain` et `backend/src/application` (jamais dans React/Phaser) ;
+  - les contrats partagés (`shared/`, `docs/api-contracts.md`) ne changent qu’avec accord des deux membres.
+- Encadrement intégré au dépôt : `AGENTS.md` + skills/agents projet dans `.assistant/` (procédures réutilisables : synchronisation, vérifications, contrôle du contrat API, workflow PR/milestone).
 
-1. **Requirements analysis** – human defines what is needed
-2. **AI proposal** – OpenCode proposes design/implementation
-3. **Human validation** – both developers review and approve the proposal
-4. **Implementation** – code is written
-5. **Automated testing** – tests are written and run
-6. **Code review** – both developers review the implementation
-7. **Documentation** – docs/milestones updated
-8. **Milestone validation** – milestone marked complete with evidence
+## 2. Processus suivi (humain → IA → humain)
 
----
+Pour chaque tâche :
 
-## 2. OpenCode Agent Configuration
+1. **Besoin** formulé par un membre de l’équipe (issue / consigne / bug).
+2. **Proposition ou implémentation assistée** par l’IA (analyse, patch, commandes de vérification).
+3. **Revue humaine** : lecture du diff, ajustements, décision de merge.
+4. **Vérifications** : tests/build locaux et CI GitHub.
+5. **Intégration** : PR vers `develop` (puis vers `main` lors des releases), merge après validation.
 
-When supported, configure these specialized agents:
+Les PR mergées et la CI GitHub constituent la trace principale.
 
-| Agent | Role | Responsibilities |
-|-------|------|-----------------|
-| **Software Architect** | Architecture & design | Review Clean Architecture layering, ADRs, dependency rules, shared contracts |
-| **Hotel Domain Expert** | Domain knowledge | Validate domain model, business rules, entity relationships, status transitions |
-| **Frontend Developer** | Next.js/React/Phaser | Review Phaser scenes, React components, Tailwind UI, API consumption |
-| **Backend Developer** | NestJS/Prisma/PostgreSQL | Review controllers, services, repositories, migrations, API implementation |
-| **QA Engineer** | Testing | Review test strategy, coverage, E2E scenarios, test fixtures |
-| **Code Reviewer** | PR reviews | Review pull requests for quality, standards, contract compliance |
+## 3. Traçabilité réelle (extraite de l’historique Git/GitHub)
 
-### How to configure agents (when supported)
+| Date | Auteur (commit/PR) | Tâche réelle | Aide IA (usage déclaré) | Preuve | Validation |
+|---|---|---|---|---|---|
+| 2026-12-10 | Donfack / PR #14 | Mise au vert build/tests, migration initiale Prisma, CI typecheck + build | Assistance OpenCode pour corrections ciblées et vérifications | PR #14 mergée ; commits `9e27ff3`, `e4b633d`, `ddba763` | PR mergée + CI |
+| 2026-12-10 | Donfack / PR #15, #17, #18 | Correction statut M2, build Docker depuis la racine (monorepo), scène de jeu animée | Assistance OpenCode (analyse, patch, doc) | PR #15, #17, #18 mergées | PRs mergées |
+| 2026-12-14 | wiiissalbel-bot / PR #19, #21 | Jeu 2D Hotel Empire jouable (M3.1 puis gameplay M3.2–M3.10) | Génération/itération de code assistée par IA, revue humaine avant merge | PR #19, #21 ; commits `567271f`, `fb0cc83`, `c917c6f` | PRs mergées |
+| 2026-12-16 | Donfack / PR #23 | Alignement backend sur le contrat API | Assistance OpenCode (comparaison contrat/routes, corrections) | PR #23 ; commit `cfab140` | PR mergée |
+| 2026-12-16 | wiiissalbel-bot / PR #24–#27 | Workflow milestones GitHub, consolidation skills/agents, corrections skills, READMEs | Assistance OpenCode (rédaction docs/skills) | PR #24, #25, #26, #27 | PRs mergées |
+| 2026-12-19 | wiiissalbel-bot | M3 : données API, notifications WebSocket, seuil couverture 80 %, tests scènes | Assistance OpenCode (implémentation + tests) | commit `bf525c9` sur `develop` | CI `develop` verte (backend, frontend, docker = success) |
+| 2026-12-27 | équipe / branche de nettoyage | Nettoyage dépôt (nommage skills, docker-compose, doc co-dev, cohérence docs) | Assistance OpenCode (analyse du dépôt, patches, vérifications) | branche `chore/repo-cleanup` / PR associée | revue humaine + CI |
 
-OpenCode agents are configured through the coding harness. Document actual configurations used here as they are applied:
+> Remarque : les comptes GitHub (`Ateups` / `wiiissalbel-bot`) correspondent aux comptes utilisés par les deux membres du binôme. L’IA a servi d’assistant ; les décisions et validations restent humaines (revue/merge).
 
-```
-Agent: Software Architect
-Trigger: architecture decisions, Clean Architecture reviews, shared contract changes
-Status: pending configuration
+## 4. Éléments du dépôt qui encadrent le co-développement IA
 
-Agent: Hotel Domain Expert
-Trigger: domain model changes, business rule validation
-Status: pending configuration
+- `AGENTS.md` : règles de session, synchronisation, interdictions (secrets, git destructif), règles d’architecture.
+- `.assistant/README.md` : index des skills et agents projet.
+- `.assistant/skills/run-checks/` : rejoue localement les vérifications CI (backend build/tests, frontend tests+build).
+- `.assistant/skills/api-contract-check/` : compare `docs/api-contracts.md`, routes backend et appels frontend.
+- `.assistant/skills/finish-task/` : branche → PR (`Closes #n`) → CI → merge → nettoyage.
+- `.assistant/skills/project-status/` / `repo-sync/` : état du dépôt et synchronisation sûre.
+- `.github/workflows/ci.yml` et `.github/workflows/docker.yml` : garde-fous automatisés (preuves objectives).
+- `docs/decisions/` : décisions d’architecture (ADR).
 
-Agent: Frontend Developer
-Trigger: Phaser/React/Tailwind implementation, UI reviews
-Status: pending configuration
+## 5. Règles de sécurité / qualité appliquées
 
-Agent: Backend Developer
-Trigger: NestJS/Prisma/API implementation, database reviews
-Status: pending configuration
+- Aucune réécriture d’historique ni action destructive sans accord explicite.
+- Aucun secret committé (`.env` ignoré).
+- Toute sortie IA relue avant commit/merge.
+- Les résultats de tests/CI mentionnés doivent correspondre à des exécutions réelles (CI GitHub / commandes locales).
+- Les contrats partagés et le modèle de domaine ne sont modifiés qu’avec validation humaine.
 
-Agent: QA Engineer
-Trigger: test strategy, test writing, coverage checks
-Status: pending configuration
+## 6. Limites (état honnête)
 
-Agent: Code Reviewer
-Trigger: pull request reviews, code quality
-Status: pending configuration
-```
-
----
-
-## 3. Documentation of Actual Agent Usage
-
-As agents are used, record here:
-
-| Date | Agent | Task | Outcome | Human validated |
-|------|-------|------|---------|-----------------|
-| | | | | |
-| | | | | |
-
-> **Rule:** Never invent agent interactions or test results. Only record what actually happened.
-
----
-
-## 4. AI-Generated Content Rules
-
-1. All AI-generated code must be reviewed by a human before merging.
-2. AI-generated documentation must be validated against the shared domain model and API contracts.
-3. No AI agent may modify `docs/api-contracts.md` or `docs/domain-model.md` without both developers' approval.
-4. Test results claimed in docs/milestones must be real, executed results — never invented.
-
----
-
-## 5. Handoff Between AI and Humans
-
-- **AI proposes** → **Human validates** → **AI implements** → **Human tests** → **Human reviews** → **Human documents**
-- The human remains accountable for all decisions.
-- AI assists; humans decide.
-
----
-
-## 6. Milestone Validation Evidence
-
-For each milestone, collect:
-- [ ] Requirements analysis notes
-- [ ] AI proposal summary
-- [ ] Human validation confirmation (both developers)
-- [ ] Implementation diff (PR link)
-- [ ] Test results (coverage reports, test runs)
-- [ ] Code review approval (both developers)
-- [ ] Updated documentation
-- [ ] Milestone sign-off (both developers)
-
----
-
-## 7. Prohibited
-
-- [ ] Do not create Claude Code configuration or documentation.
-- [ ] Do not invent agent interactions.
-- [ ] Do not invent test results.
-- [ ] Do not allow AI to unilaterally change shared contracts.
-- [ ] Do not skip human validation before implementation.
+- L’intégration frontend ↔ backend complète (M4) n’est pas finalisée : le frontend fonctionne en **démo locale** avec moteur de simulation côté client.
+- Les usages IA non capturés dans des commits/PR ne sont pas inventés ici ; seules les traces vérifiables sont listées.
+- Le rapport PDF final et la vidéo de démonstration sont préparés séparément (livrables de rendu).

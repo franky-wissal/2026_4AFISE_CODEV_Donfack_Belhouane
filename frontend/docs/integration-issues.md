@@ -113,8 +113,8 @@ Branches referenced: `main` @ `36d9beb`, `feature/m1-architecture-domain` @ `e25
 
 ### INT-14 — Team rule on AI tooling · Process
 
-- **[VERIFIED]** `docs/ai-collaboration.md` (draft): "Do not create Claude Code configuration or documentation. Use OpenCode as the coding harness."
-- **Decision (Developer 2):** keep using Claude Code for now; create no AI configuration files until the rule is clarified. AI usage should still be recorded honestly per `docs/ai-collaboration.md` §3.
+- **[VERIFIED]** `docs/ai-collaboration.md` (draft): "Do not create OpenCode configuration or documentation. Use OpenCode as the coding harness."
+- **Decision (Developer 2):** keep using OpenCode for now; create no AI configuration files until the rule is clarified. AI usage should still be recorded honestly per `docs/ai-collaboration.md` §3.
 - **[PENDING]** Team: clarify the rule.
 
 ### INT-15 — Official M0 sign-off · Process

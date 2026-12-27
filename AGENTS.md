@@ -1,13 +1,13 @@
 # AGENTS.md — HOTEL EMPIRE
 
-Instructions for AI agents (OpenCode, Claude Code, Cursor, …) working in this repository.
+Instructions for AI agents (OpenCode) working in this repository.
 
 ## Session start (do this first, every session)
 
 1. Load the `repo-sync` skill and run it **before answering the first request**:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1 -Apply
+   powershell -ExecutionPolicy Bypass -File .assistant/skills/repo-sync/scripts/sync.ps1 -Apply
    ```
 
 2. Mention the result in **one sentence** (`up-to-date`, `fast-forwarded 3 commits`, `behind-dirty`, …).
@@ -60,5 +60,5 @@ Feature branches are cut from `develop` and merged back into `develop`.
 
 ## Project skills
 
-All project skills live in one place: `.claude/skills/<name>/SKILL.md` (read by both AI assistants used by the team).
-Agent personas live in `.claude/agents/`. See `.claude/README.md` for the list. Do not add skills anywhere else.
+All project skills live in one place: `.assistant/skills/<name>/SKILL.md` (read by both AI assistants used by the team).
+Agent personas live in `.assistant/agents/`. See `.assistant/README.md` for the list. Do not add skills anywhere else.
