@@ -1,6 +1,6 @@
 # AGENTS.md — HOTEL EMPIRE
 
-Instructions for AI agents (OpenCode, Claude Code) working in this repository.
+Instructions for AI agents (OpenCode) working in this repository.
 
 ## Session start (do this first, every session)
 
