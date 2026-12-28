@@ -1,57 +1,152 @@
-# Skills et agents IA du projet
+# HOTEL EMPIRE — Smart Hospitality Manager
 
-Ce dossier est l'**emplacement unique** des skills et des agents IA du projet.
-Les assistants IA utilis?s par les deux bin?mes le chargent automatiquement ? l'ouverture du d?p?t.
+[![CI](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/actions/workflows/ci.yml?query=branch%3Amain)
+[![Docker](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/actions/workflows/docker.yml?query=branch%3Amain)
+[![Release](https://img.shields.io/github/v/release/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane)](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/releases)
 
-## Skills (`skills/<nom>/SKILL.md`)
+Jeu sérieux de gestion hôtelière en **2D vue de dessus**, réalisé en binôme dans **un seul dépôt, une seule architecture Clean Architecture et une seule base de données**.
 
-Un skill est une proc?dure r?utilisable. Il est d?clench? par son nom (`/<nom>`) ou automatiquement, selon sa description.
+Vous incarnez la directrice d'un hôtel : accueil et installation des clients, ménage et inspection des chambres, demandes et réclamations, planning du personnel, travaux et extensions, service du soir au restaurant. L'objectif est de faire grandir l'établissement en équilibrant argent, réputation et satisfaction.
 
-| Skill | Quand l'utiliser |
+## État du projet
+
+| Composant | État |
 |---|---|
-| [`repo-sync`](skills/repo-sync/SKILL.md) | Au d?but de chaque session : v?rifier et mettre ? jour la copie locale (voir `AGENTS.md`) |
-| [`create-milestone`](skills/create-milestone/SKILL.md) | Au moment o? l'on commence r?ellement un milestone, ou la t?che suivante d'un milestone |
-| [`finish-task`](skills/finish-task/SKILL.md) | Quand une t?che (issue) est finie : v?rifications, PR vers `develop`, CI, fusion, suppression de la branche |
-| [`close-milestone`](skills/close-milestone/SKILL.md) | Quand le travail d'un milestone est termin? |
-| [`project-status`](skills/project-status/SKILL.md) | ?tat des lieux en lecture seule : milestones, issues en cours, PR, branches, CI, r?gles non respect?es |
-| [`run-checks`](skills/run-checks/SKILL.md) | Lancer en local les m?mes v?rifications que la CI avant une PR |
-| [`api-contract-check`](skills/api-contract-check/SKILL.md) | Comparer le contrat d'API, les routes du backend et les appels du frontend |
-| [`nestjs-backend`](skills/nestjs-backend/SKILL.md) | Pour cr?er ou modifier du code dans `backend/` |
-| [`nextjs-phaser-frontend`](skills/nextjs-phaser-frontend/SKILL.md) | Pour cr?er ou modifier du code dans `frontend/` |
-| [`prisma-schema`](skills/prisma-schema/SKILL.md) | Avant toute modification du sch?ma Prisma ou des migrations |
-| [`ai-collaboration`](skills/ai-collaboration/SKILL.md) | Processus humain-IA et r?gles d'or |
-| [`github-cli-bootstrap`](skills/github-cli-bootstrap/SKILL.md) | Installer et connecter `gh` sur Windows sans droits administrateur |
+| **Backend** (`backend/`) | API REST NestJS + Prisma/PostgreSQL sous `/api`, organisée en Clean Architecture et alignée sur [`docs/api-contracts.md`](docs/api-contracts.md). Documentation Swagger sur `/api/docs`. Tests Jest au vert en CI. |
+| **Frontend** (`frontend/`) | Jeu jouable en **mode démo local** (Next.js 14, React 18, Phaser 3, Tailwind) : simulation propre, sauvegarde dans le navigateur, lecture des données de l'API et client WebSocket. Pas besoin du backend pour jouer. |
+| **Intégration frontend ↔ backend** | Partiellement réalisée (M3) : lecture API + réception d'événements WebSocket. Restent à brancher l'authentification (INT-05), la gateway WebSocket backend et les formulaires d'écriture reliés à l'API (M4). |
+| **CI / Docker** | GitHub Actions : typecheck, tests backend et frontend, build des images Docker. Configuration `docker-compose.yml` prête à l'emploi (build depuis la racine). |
+| **Suivi** | Jalons et issues sur les [Milestones GitHub](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/milestones). Le dossier `milestones/` est un historique. |
 
-## Agents (`agents/<nom>.md`)
+## Démarrage rapide
 
-Un agent est un assistant sp?cialis?, avec un r?le et des limites. Il travaille sous la supervision des d?veloppeurs.
+### Prérequis
 
-| Agent | R?le |
+- **Node.js 22 LTS** recommandé (`frontend/.nvmrc`, `nvm use`) ; la CI tourne sur Node 20
+- **Docker Desktop** (PostgreSQL 15 et stack complète)
+- **Git** et, pour le suivi GitHub, **GitHub CLI** (`gh`)
+
+### Option A — Stack complète avec Docker Compose
+
+```bash
+git clone https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane.git
+cd 2026_4AFISE_CODEV_Donfack_Belhouane
+cp .env.example .env
+docker compose up --build
+```
+
+Les images sont construites depuis la **racine du dépôt** (contexte nécessaire pour partager `shared/`). Au démarrage, le backend applique les migrations Prisma (`npx prisma migrate deploy`) avant de lancer l'API.
+
+| Service | URL |
 |---|---|
-| [`backend-developer`](agents/backend-developer.md) | Code NestJS backend (Clean Architecture) |
-| [`frontend-developer`](agents/frontend-developer.md) | Code Next.js + React frontend |
-| [`phaser-developer`](agents/phaser-developer.md) | Rendu 2D top-down avec Phaser 3 |
-| [`simulation-engineer`](agents/simulation-engineer.md) | Moteur de simulation (ticks, ?v?nements, cycle jour/nuit) |
-| [`game-designer`](agents/game-designer.md) | R?gles de jeu, scoring, ?conomie, progression |
-| [`game-balancer`](agents/game-balancer.md) | ?quilibrage ?conomique et de difficult? |
-| [`reviewer`](agents/reviewer.md) | Relecture avant fusion dans `develop` |
-| [`orchestrator`](agents/orchestrator.md) | Coordination des bin?mes, branches et fusions |
+| Jeu (frontend) | http://localhost:3000 |
+| API REST (backend) | http://localhost:3001/api |
+| Swagger | http://localhost:3001/api/docs |
+| pgAdmin *(optionnel)* | http://localhost:5050 (`docker compose --profile tools up -d pgadmin`) |
 
-## Cycle d'une t?che
+### Option B — Développement local (sans conteneurs applicatifs)
 
-`project-status` (o? en est-on ?) -> `create-milestone` (d?marrer le milestone ou la t?che suivante) -> travail sur la branche de t?che -> `run-checks` -> `finish-task` (PR, CI, fusion dans `develop`) -> `close-milestone` (quand toutes les t?ches du milestone sont faites).
+```bash
+cp .env.example backend/.env        # le backend lit backend/.env
+docker compose up -d db             # PostgreSQL 15 sur le port 5432
 
-## R?gles de gestion GitHub (appliqu?es par les skills milestone)
+cd backend
+npm ci
+npx prisma migrate deploy
+npm run start:dev                   # http://localhost:3001/api
+```
 
-- Au plus **2 milestones ouverts** (un par bin?me). `create-milestone` refuse d'en cr?er un troisi?me.
-- Au plus **2 issues en cours** (une par bin?me). Une issue est en cours quand sa branche de t?che existe. `create-milestone` refuse de d?marrer une 3e t?che.
-- Un milestone et ses issues sont cr??s **au d?marrage** du travail, jamais ? l'avance. Pas d'issue fictive.
-- Une branche par issue (`feature/be-<n>-...`, `feature/fe-<n>-...`, `fix/<n>-...`), cr??e depuis `develop`, puis fusionn?e dans `develop` par PR (`Closes #n`). Elle est supprim?e apr?s une fusion v?rifi?e.
-- Pas de travail direct sur `develop`, pas de push sur `main`, pas de r??criture d'historique.
-- Une issue n'est ferm?e qu'avec une preuve (PR fusionn?e, crit?res remplis, tests au vert). Un milestone n'est ferm? que si **toutes** ses issues sont ferm?es.
+Dans un second terminal :
 
-## R?gles d'utilisation
+```bash
+cd frontend
+npm ci
+npm run dev                         # http://localhost:3000
+```
 
-- Toute sortie d'un skill ou d'un agent est relue par un humain avant commit.
-- Aucun secret (token, mot de passe) dans un skill ou un agent.
-- Pour ajouter un skill : cr?er `skills/<nom>/SKILL.md` avec un en-t?te `name` (minuscules et tirets, identique au nom du dossier) et `description` (ce que fait le skill et quand l'utiliser). Ne pas cr?er de skills ailleurs.
+## Jouer
+
+`ZQSD` / `WASD` / flèches : se déplacer · `E` : interagir / continuer · `T` : accélérer le temps · `Échap` : pause / fermer.
+
+Au comptoir : accueillir les clients, remettre les clés, accompagner puis répondre à leurs demandes. Dans les chambres : ménage puis inspection. Au bureau : **planning du personnel** pour recruter, **ordinateur** pour commander travaux (nouvelles chambres, restaurant, étage, décoration) et fournitures. Le soir : cuisinez au fourneau, prenez le plat au passe et servez en salle. Toutes les règles et valeurs sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall) et dans `frontend/features/game/sim/rules.ts`.
+
+La partie est **locale** (bannière « Mode démo ») : argent, réputation et niveau sont gérés par le moteur local et sauvegardés dans le navigateur.
+
+## Structure du dépôt
+
+| Chemin | Contenu |
+|---|---|
+| `backend/` | API NestJS en Clean Architecture (`domain`, `application`, `infrastructure`, `presentation`), Prisma, tests Jest. Voir [`backend/README.md`](backend/README.md) |
+| `frontend/` | Le jeu : Next.js 14, React 18, Phaser 3, Tailwind, moteur de simulation local, client API/WebSocket, tests Vitest et Playwright. Voir [`frontend/README.md`](frontend/README.md) |
+| `shared/` | Types, enums, DTO et schémas de validation partagés : source unique des contrats TypeScript |
+| `docs/` | Architecture, modèle de domaine, contrat d'API, workflow Git, stratégie de test, responsabilités, collaboration IA |
+| `.assistant/` | Skills et agents IA du projet. Voir [`.assistant/README.md`](.assistant/README.md) |
+| `.github/` | CI (tests backend/frontend, build Docker), modèles de PR et d'issues |
+| `rapport/` | Rapport final de rendu. Voir [`rapport/README.md`](rapport/README.md) |
+| `tests/` | Ébauches de tests E2E multi-services (non branchées, voir `tests/README.md`) |
+| `milestones/` | Descriptions historiques des jalons M0–M7 |
+| `docker-compose.yml`, `.env.example` | Services Docker et modèle de variables d'environnement (aucun secret committé) |
+| `LICENSE.md` | Mention scolaire et crédits |
+
+## Comment on travaille
+
+| Branche | Rôle |
+|---|---|
+| `main` | Version stable et protégée (PR obligatoire, force-push et suppression interdits). Reçoit `develop` par PR de release. |
+| `develop` | Branche d'intégration. Aucun travail direct dessus. |
+| `feature/be-<n>-<tâche>`, `feature/fe-<n>-<tâche>`, `fix/<n>-<tâche>` | Une branche par issue, créée depuis `develop`, fusionnée par PR puis supprimée |
+
+Règles de gestion :
+- au plus **2 milestones ouverts** et **2 issues en cours** en même temps (une par membre du binôme) ;
+- un milestone et ses issues sont créés **au démarrage** du travail, jamais à l'avance ;
+- une issue n'est fermée que lorsque son travail est fusionné et vérifié, un milestone seulement quand toutes ses issues sont fermées.
+
+Les skills de `.assistant/skills/` appliquent ces règles : `project-status` → `create-milestone` → `run-checks` → `finish-task` → `close-milestone`. Détails : [`docs/git-workflow.md`](docs/git-workflow.md).
+
+## Vérifications (identiques à la CI)
+
+```bash
+cd backend  && npx tsc --noEmit && npm test
+cd frontend && npm test -- --run && npm run build
+```
+
+Le détail, avec lint, format et Docker, est dans le skill [`run-checks`](.assistant/skills/run-checks/SKILL.md).
+
+## Documentation
+
+| Sujet | Fichier |
+|---|---|
+| Architecture | [`docs/architecture.md`](docs/architecture.md) |
+| Modèle de domaine | [`docs/domain-model.md`](docs/domain-model.md) |
+| Contrat d'API | [`docs/api-contracts.md`](docs/api-contracts.md) |
+| Workflow Git | [`docs/git-workflow.md`](docs/git-workflow.md) |
+| Stratégie de test | [`docs/testing-strategy.md`](docs/testing-strategy.md) |
+| Répartition de l'équipe | [`docs/team-responsibilities.md`](docs/team-responsibilities.md) |
+| Traçabilité de la collaboration IA | [`docs/ai-collaboration.md`](docs/ai-collaboration.md) |
+| Décisions d'architecture | [`docs/decisions/`](docs/decisions/README.md) |
+| Intégration frontend (points en attente) | [`frontend/docs/integration-issues.md`](frontend/docs/integration-issues.md) |
+
+## Règles d'architecture
+
+- Un seul dépôt et une seule base de données : jamais de second dépôt ni de base indépendante.
+- La logique métier vit dans `backend/src/domain` et `backend/src/application`, jamais dans React ou Phaser.
+- Prisma est le seul ORM et `backend/prisma/schema.prisma` est la source de vérité de la base.
+- Les types communs viennent de `shared/` : jamais de redéfinition locale.
+- Le contrat d'API ([`docs/api-contracts.md`](docs/api-contracts.md)) ne change qu'avec l'accord des deux membres.
+- Aucun secret dans le dépôt : `.env` n'est jamais committé.
+
+## Collaboration IA
+
+L'usage des assistants IA est documenté de manière factuelle et traçable (PR, commits, CI) dans [`docs/ai-collaboration.md`](docs/ai-collaboration.md). Les skills et agents utilisés par le projet sont centralisés dans `.assistant/`.
+
+## Licence et crédits
+
+Projet académique diffusé sous **mention scolaire** : voir [`LICENSE.md`](LICENSE.md).
+
+- Graphismes : pixel art original dessiné par code dans `frontend/phaser/art/` (aucune ressource tierce).
+- Polices : _Pixelify Sans_ et _Press Start 2P_ (SIL Open Font License 1.1), chargées via `next/font/google`.
+
+## Équipe
+
+- Développeur 1 (backend) : **Donfack**
+- Développeur 2 (frontend) : **Belhouane**
