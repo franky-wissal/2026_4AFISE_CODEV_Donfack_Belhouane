@@ -1,12 +1,13 @@
 # Tests multi-services – HOTEL EMPIRE
 
-Ce dossier est prévu pour les **tests de bout en bout qui traversent frontend + backend** (jalon M4, une fois le jeu relié à l'API), et pour leurs **données de test partagées**.
+Ce dossier est prévu pour les **tests de bout en bout qui traversent frontend + backend** (jalon M4), et pour leurs **données de test partagées**.
 
 ## État actuel
 
 - `e2e/*.e2e.ts` : **ébauches** (une vérification de titre par fichier). Elles ne sont lancées ni en local ni en CI.
 - `fixtures/*.json` : jeux de données d'exemple (clients, chambres, réservations, employés).
-- Ce dossier n'a pas encore de `package.json` ni de configuration Playwright.
+- `package.json` et `playwright.config.ts` existent, mais ne démarrent que le frontend : ni la base, ni le backend.
+- Le parcours réel frontend + backend + base est `frontend/tests/e2e/online.spec.ts`.
 
 ## Où sont les tests qui tournent vraiment ?
 
@@ -18,7 +19,7 @@ Ce dossier est prévu pour les **tests de bout en bout qui traversent frontend +
 
 ## Pour activer ces tests (M4)
 
-1. Ajouter un `package.json` et une configuration Playwright qui démarrent la base, le backend et le frontend.
+1. Compléter la configuration Playwright pour qu'elle démarre aussi la base et le backend.
 2. Remplacer chaque ébauche par un vrai parcours (ex. réservation → check-in → check-out → clôture de la journée).
 3. Les brancher dans `.github/workflows/ci.yml`.
 

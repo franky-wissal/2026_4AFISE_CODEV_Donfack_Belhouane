@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
+**Last updated:** 2026-12-28 (§6.1)  
 **Author:** Senior Software Architect (OpenCode)
 
 ---
@@ -270,15 +270,15 @@ hotel-empire/
 
 ---
 
-## 11. Open Items (to validate in M1)
+## 11. Choices made since M1
 
-- [ ] Backend framework: NestJS vs Express (proposed: NestJS)
-- [ ] Database: PostgreSQL (proposed)
-- [ ] Authentication strategy (session vs JWT; MVP: simple manager session)
-- [ ] Shared types location: root `shared/` vs `frontend/lib/shared`
-- [ ] Phaser scene structure and asset pipeline
+- Backend framework: **NestJS** (implemented)
+- Database: **PostgreSQL** with Prisma (implemented)
+- Authentication strategy: **JWT** accounts (implemented, §6.1)
+- Shared types location: root **`shared/`** (implemented)
+- Phaser scene structure: **`BootScene` → `HotelScene`**, art drawn in code (implemented, §12)
 
-These must be confirmed in **M1** before implementation begins.
+This is what the code does today. The matching ADRs are still to be written (`docs/decisions/README.md`).
 
 ---
 

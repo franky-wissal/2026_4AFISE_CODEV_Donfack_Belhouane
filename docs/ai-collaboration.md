@@ -2,7 +2,7 @@
 
 **Version :** 2.0  
 **Statut :** Documenté (basé sur l’historique réel du dépôt)  
-**Dernière mise à jour :** 2026-12-27
+**Dernière mise à jour :** 2026-12-28
 
 > Ce document décrit la démarche réelle de co-développement humain–IA du projet.
 > Il ne contient **aucun résultat inventé** : les entrées ci-dessous renvoient à des commits, PR, issues et résultats CI observables dans le dépôt GitHub.
@@ -11,7 +11,10 @@
 
 ## 1. Outil et cadre
 
-- Outil utilisé : **OpenCode** (assistant IA en ligne de commande) pour aider à l’analyse, proposer des patches/docs et exécuter des vérifications locales.
+- Outils utilisés, deux assistants IA en ligne de commande, pour l’analyse, le code, la documentation et les vérifications :
+  - **OpenCode** : backend, CI et documentation initiale (usage déclaré par Donfack) ;
+  - **Claude Code** : frontend et jeu (Belhouane, décision du 07/12 dans `frontend/docs/integration-issues.md`, INT-14), puis intégration du 28/12.
+- Le sujet recommande OpenCode et n’accepte pas de trace d’un autre harnais. L’usage de Claude Code est donc un **écart à la consigne**, déclaré ici.
 - Règles de pilotage humain (voir `AGENTS.md`) :
   - l’humain définit le besoin et valide les décisions ;
   - aucune action git destructive sans accord explicite ;
@@ -38,12 +41,12 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 |---|---|---|---|---|---|
 | 2026-12-10 | Donfack / PR #14 | Mise au vert build/tests, migration initiale Prisma, CI typecheck + build | Assistance OpenCode pour corrections ciblées et vérifications | PR #14 mergée ; commits `9e27ff3`, `e4b633d`, `ddba763` | PR mergée + CI |
 | 2026-12-10 | Donfack / PR #15, #17, #18 | Correction statut M2, build Docker depuis la racine (monorepo), scène de jeu animée | Assistance OpenCode (analyse, patch, doc) | PR #15, #17, #18 mergées | PRs mergées |
-| 2026-12-14 | wiiissalbel-bot / PR #19, #21 | Jeu 2D Hotel Empire jouable (M3.1 puis gameplay M3.2–M3.10) | Génération/itération de code assistée par IA, revue humaine avant merge | PR #19, #21 ; commits `567271f`, `fb0cc83`, `c917c6f` | PRs mergées |
+| 2026-12-14 | wiiissalbel-bot / PR #19, #21 | Jeu 2D Hotel Empire jouable (M3.1 puis gameplay M3.2–M3.10) | Claude Code : génération et itération de code (outil confirmé par INT-14 dans ces mêmes commits) | PR #19, #21 ; commits `567271f`, `fb0cc83`, `c917c6f` | PRs mergées |
 | 2026-12-16 | Donfack / PR #23 | Alignement backend sur le contrat API | Assistance OpenCode (comparaison contrat/routes, corrections) | PR #23 ; commit `cfab140` | PR mergée |
-| 2026-12-16 | wiiissalbel-bot / PR #24–#27 | Workflow milestones GitHub, consolidation skills/agents, corrections skills, READMEs | Assistance OpenCode (rédaction docs/skills) | PR #24, #25, #26, #27 | PRs mergées |
-| 2026-12-19 | wiiissalbel-bot | M3 : données API, notifications WebSocket, seuil couverture 80 %, tests scènes | Assistance OpenCode (implémentation + tests) | commit `bf525c9` sur `develop` | CI `develop` verte (backend, frontend, docker = success) |
-| 2026-12-28 | wiiissalbel-bot | Intégration frontend ↔ backend (comptes, parties en ligne, projection en base, Socket.IO), corrections du backend, tests et rapport | Claude Code : analyse, code, tests et documentation, à la demande de Belhouane | commits du 2026-12-28 sur `develop` | tests locaux + CI ; relecture par les deux membres **à faire** (contrat d'API, `shared/`, schéma Prisma) |
+| 2026-12-16 | wiiissalbel-bot / PR #24–#27 | Workflow milestones GitHub, consolidation skills/agents, corrections skills, READMEs | Claude Code : rédaction des docs et skills (commit `cb6e5be`, « Skills Claude Code du projet ») | PR #24, #25, #26, #27 | PRs mergées |
+| 2026-12-19 | wiiissalbel-bot | M3 : données API, notifications WebSocket, seuil couverture 80 %, tests scènes | Assistance IA (implémentation + tests) ; outil à confirmer par Belhouane | commit `bf525c9` sur `develop` | CI `develop` verte (backend, frontend, docker = success) |
 | 2026-12-27 | équipe / branche de nettoyage | Nettoyage dépôt (nommage skills, docker-compose, doc co-dev, cohérence docs) | Assistance OpenCode (analyse du dépôt, patches, vérifications) | branche `chore/repo-cleanup` / PR associée | revue humaine + CI |
+| 2026-12-28 | wiiissalbel-bot | Intégration frontend ↔ backend (comptes, parties en ligne, projection en base, Socket.IO), corrections du backend, tests et rapport | Claude Code : analyse, code, tests et documentation, à la demande de Belhouane | commits du 2026-12-28 sur `develop` | tests locaux + CI ; relecture par les deux membres **à faire** (contrat d'API, `shared/`, schéma Prisma) |
 
 > Remarque : les comptes GitHub (`Ateups` / `wiiissalbel-bot`) correspondent aux comptes utilisés par les deux membres du binôme. L’IA a servi d’assistant ; les décisions et validations restent humaines (revue/merge).
 
@@ -56,13 +59,13 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 - `.assistant/skills/finish-task/` : branche → PR (`Closes #n`) → CI → merge → nettoyage.
 - `.assistant/skills/project-status/` / `repo-sync/` : état du dépôt et synchronisation sûre.
 - `.github/workflows/ci.yml` et `.github/workflows/docker.yml` : garde-fous automatisés (preuves objectives).
-- `docs/decisions/` : décisions d’architecture (ADR).
+- `docs/architecture.md` §2 : choix techniques et justifications. Les 4 ADR prévus dans `docs/decisions/` ne sont **pas rédigés**.
 
 ## 5. Règles de sécurité / qualité appliquées
 
 - Aucune réécriture d’historique ni action destructive sans accord explicite.
 - Aucun secret committé (`.env` ignoré).
-- Toute sortie IA relue avant commit/merge.
+- Règle : toute sortie IA est relue avant commit/merge. Aucune PR ne porte de revue GitHub de l’autre membre ; cette relecture n’est donc pas prouvée par le dépôt.
 - Les résultats de tests/CI mentionnés doivent correspondre à des exécutions réelles (CI GitHub / commandes locales).
 - Les contrats partagés et le modèle de domaine ne sont modifiés qu’avec validation humaine.
 
@@ -70,4 +73,5 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 
 - L’intégration frontend ↔ backend a été réalisée directement sur `develop`, sans PR : elle n’a pas encore été relue par le second membre.
 - Les usages IA non capturés dans des commits/PR ne sont pas inventés ici ; seules les traces vérifiables sont listées.
-- Le rapport PDF final et la vidéo de démonstration sont préparés séparément (livrables de rendu).
+- Le dossier `.claude/` (skills et agents, 16/12 → 27/12) a été renommé `.assistant/` par la PR #29. Cette PR a aussi remplacé « Claude Code » par « OpenCode » dans plusieurs documents. Les mentions d’origine ont été rétablies le 28/12 d’après l’historique Git, qui n’a pas été modifié.
+- La vidéo de démonstration n’est pas encore référencée dans le rapport.
