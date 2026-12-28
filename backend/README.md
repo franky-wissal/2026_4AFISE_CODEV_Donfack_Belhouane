@@ -65,7 +65,7 @@ Les dépendances vont toujours vers l'intérieur : `presentation → application
 - Les règles métier vivent dans `domain/` et `application/`, jamais dans un contrôleur.
 - Les types partagés avec le frontend viennent de `shared/` (racine du dépôt) : pas de redéfinition locale.
 - Ajouter ou modifier une route ⇒ mettre à jour `docs/api-contracts.md` avec l'accord des deux binômes. Le skill `api-contract-check` compare le contrat et les contrôleurs.
-- Modifier `prisma/schema.prisma` ⇒ créer une migration. Le schéma à la racine du dépôt (`/prisma`) est une ancienne copie non utilisée (issue #9).
+- Modifier `prisma/schema.prisma` ⇒ créer une migration. Ce fichier est la seule source de vérité du schéma de la base.
 - Les montants sont en centimes entiers.
 
 ## Vérifications avant une PR
