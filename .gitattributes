@@ -1,0 +1,2 @@
+# Force binary handling for PDF documents (avoid CRLF conversion corrupting streams)
+*.pdf -text
