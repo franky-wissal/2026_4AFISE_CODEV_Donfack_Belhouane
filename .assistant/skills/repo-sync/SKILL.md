@@ -14,7 +14,7 @@ never stashes, never resets and never forces.
 From the repository root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .claude/skills/repo-sync/scripts/sync.ps1 -Apply
+powershell -ExecutionPolicy Bypass -File .assistant/skills/repo-sync/scripts/sync.ps1 -Apply
 ```
 
 - `-Apply` allows the clean fast-forward. Omit it for a read-only check.

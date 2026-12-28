@@ -8,9 +8,9 @@
  * Route parameters are normalised (":employeeId" and ":id" both become ":param").
  *
  * Usage (from the repository root):
- *   node .claude/skills/api-contract-check/scripts/compare-routes.mjs          # report
- *   node .claude/skills/api-contract-check/scripts/compare-routes.mjs --strict # exit 1 on any gap
- *   node .claude/skills/api-contract-check/scripts/compare-routes.mjs --json   # machine-readable
+ *   node .assistant/skills/api-contract-check/scripts/compare-routes.mjs          # report
+ *   node .assistant/skills/api-contract-check/scripts/compare-routes.mjs --strict # exit 1 on any gap
+ *   node .assistant/skills/api-contract-check/scripts/compare-routes.mjs --json   # machine-readable
  */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
