@@ -70,7 +70,7 @@ All error responses use this structure:
 
 ## 3. Authentication
 
-- **Scheme:** Bearer token (JWT) or session cookie (MVP: simple manager session)
+- **Scheme:** Bearer token (JWT, valid 7 days), obtained from §4.16
 - **Header:** `Authorization: Bearer <token>`
 - **Role:** `manager` (player)
 - Auth applies to all mutating endpoints (POST, PATCH, DELETE).
@@ -214,7 +214,7 @@ Get a single reservation.
 #### PATCH /api/reservations/:id
 Update/cancel a reservation.
 
-**Request body:** Partial Reservation fields (e.g., `{ "status": "CANCELLED" }`)
+**Request body:** `{ "status": "CONFIRMED" }` (the room is then `RESERVED` and check-in possible) or `{ "status": "CANCELLED" }`
 
 **Response 200:** Updated Reservation object
 
@@ -511,6 +511,8 @@ Get current/open hotel day. Query: `hotelId`, `date`.
 
 **Response 200:** HotelDay object
 
+**Response 404:** `NOT_FOUND` (no day recorded yet)
+
 ---
 
 ### 4.13 Game Session
@@ -580,13 +582,96 @@ Get current score and gamification metrics. Query: `hotelId`.
 ```json
 {
   "score": 1250,
-  "level": 3,
+  "level": 1,
   "reputationScore": 85,
   "guestSatisfaction": 78,
   "profitability": 42000,
   "dailyObjectivesCompleted": 3
 }
 ```
+
+`level` follows the thresholds of the game: 0, 1 500, 4 000, 8 000 and 14 000 points. For a hotel run by a game, every value is computed from the stored game state.
+
+---
+
+### 4.16 Accounts
+
+#### POST /api/auth/register
+Create a player account.
+
+**Request body:** `{ "username": "wissal", "password": "at least 8 characters" }`. The username has 3 to 24 letters, digits, `-` or `_`; case is ignored.
+
+**Response 201:** `{ "token": "jwt", "player": { "id": "uuid", "username": "wissal" } }`
+
+**Response 400:** `VALIDATION_ERROR` · **Response 409:** `CONFLICT` (username taken)
+
+#### POST /api/auth/login
+Same body as register.
+
+**Response 200:** same as register · **Response 401:** `UNAUTHORIZED`
+
+#### GET /api/auth/me
+Player of the token. **Response 200:** `{ "id", "username" }` · **Response 401:** `UNAUTHORIZED`
+
+---
+
+### 4.17 Game Saves
+
+The backend owns the state of an online game. The browser applies each action at once with the shared rules engine (`shared/sim/`) and sends the same **commands**; the backend replays them on its own state. It never accepts a state, an amount or a score from the browser. All endpoints need a token and only give access to the player's own game.
+
+#### POST /api/game-saves
+Start a new game: creates the hotel of day 1. The previous game is closed; its hotel stays readable.
+
+**Response 201:** GameSaveDto
+```json
+{
+  "sessionId": "uuid",
+  "hotelId": "uuid",
+  "revision": 0,
+  "checksum": "1522c27ce1c913",
+  "state": { "day": 1, "minute": 420, "...": "SimState, shared/sim/types.ts" },
+  "client": null,
+  "savedAt": "2026-12-28T18:00:00.000Z"
+}
+```
+
+#### GET /api/game-saves/current
+**Response 200:** GameSaveDto · **Response 404:** `NOT_FOUND` (no game in progress)
+
+#### POST /api/game-saves/:id/commands
+Play commands (`:id` = `sessionId`). An optional `X-Client-Id` header names the device, which is then not notified of its own changes (§6.1 of the architecture).
+
+**Request body:**
+```json
+{
+  "batchId": "uuid",
+  "revision": 12,
+  "commands": [{ "name": "advance", "args": [1] }, { "name": "assignRoom", "args": ["g5", "101"] }],
+  "checksum": "optional: state of the browser after the last command",
+  "client": { "player": { "x": 336, "y": 212 }, "mission": {}, "speed": 1 }
+}
+```
+
+- `commands`: 0 to 500; names and arguments are listed in `shared/sim/commands.ts`. An empty batch takes the game over from another device.
+- `batchId`: sending the same batch again (lost answer) applies it once.
+- `client`: interface data, stored but not interpreted.
+
+**Response 200:** `{ "revision": 13, "checksum": "...", "savedAt": "..." }`
+
+**Response 400:** `VALIDATION_ERROR` (unknown command, bad argument, too many commands) · **Response 403:** `FORBIDDEN` (game of another player) · **Response 404:** `NOT_FOUND` (game closed)
+
+**Response 409:** `CONFLICT` (the game is at another revision, or the checksum differs). Nothing is written: the browser loads the current game again.
+
+Each accepted batch also updates, in the same transaction, the rooms, guests, reservations, employees, tasks, services, complaints, transactions, constructions, hotel days and the game session of the hotel, so every GET endpoint above shows the game. **Writing** to such a hotel through the other endpoints answers 403 `FORBIDDEN`.
+
+---
+
+### 4.18 Constructions
+
+#### GET /api/constructions
+Works and purchases of a hotel. Query: `hotelId` (required).
+
+**Response 200:** Array of Construction objects (`itemId`, `label`, `kind`, `cost`, `status`: `IN_PROGRESS` | `COMPLETED`, `readyDay`)
 
 ---
 

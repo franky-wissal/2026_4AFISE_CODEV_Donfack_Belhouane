@@ -1,5 +1,6 @@
 import { ScoringUseCase } from '@application/use-cases/game/scoring.use-case';
 import { IGameSessionRepository } from '@domain/repositories/i-game-session.repository';
+import { IGameSaveRepository } from '@domain/repositories/i-game-save.repository';
 import { IHotelRepository } from '@domain/repositories/i-hotel.repository';
 
 describe('ScoringUseCase', () => {
@@ -22,12 +23,13 @@ describe('ScoringUseCase', () => {
     const useCase = new ScoringUseCase(
       mockSessionRepository,
       mockHotelRepository,
+      { findByHotel: jest.fn().mockResolvedValue(null) } as unknown as IGameSaveRepository,
     );
 
     const result = await useCase.execute('hotel-1');
 
     expect(result.score).toBe(2500);
-    expect(result.level).toBe(3);
+    expect(result.level).toBe(2) /* levels of the game: 1 500 then 4 000 points */;
     expect(result.reputationScore).toBe(85);
     expect(result.profitability).toBe(50000);
   });

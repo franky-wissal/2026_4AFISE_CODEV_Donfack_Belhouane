@@ -23,14 +23,18 @@ export class CheckInUseCase {
       throw new ConflictException('Only confirmed reservations can be checked in');
     }
 
-    reservation.transitionTo('CHECKED_IN');
-    await this.reservationRepository.update(reservation);
-
-    const room = await this.roomRepository.findById(reservation.roomId);
-    if (room) {
-      room.transitionTo('OCCUPIED');
-      await this.roomRepository.update(room);
+    const room = reservation.roomId
+      ? await this.roomRepository.findById(reservation.roomId)
+      : null;
+    if (!room) {
+      throw new ConflictException('Reservation has no room');
     }
+
+    // Both rules are checked before anything is written.
+    reservation.transitionTo('CHECKED_IN');
+    room.transitionTo('OCCUPIED');
+    await this.reservationRepository.update(reservation);
+    await this.roomRepository.update(room);
 
     return { reservationId: reservation.id, roomId: reservation.roomId, guestId: reservation.guestId, checkedInAt: new Date() };
   }

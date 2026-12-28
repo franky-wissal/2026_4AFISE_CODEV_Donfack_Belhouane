@@ -1,4 +1,4 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { IReservationRepository } from '@domain/repositories/i-reservation.repository';
 import { IRoomRepository } from '@domain/repositories/i-room.repository';
 import { createReservation } from '@domain/entities/reservation.entity';
@@ -22,11 +22,21 @@ export class CreateReservationUseCase {
   async execute(request: CreateReservationRequest) {
     const room = await this.roomRepository.findById(request.roomId);
     if (!room) {
-      throw new Error(`Room ${request.roomId} not found`);
+      throw new NotFoundException(`Room ${request.roomId} not found`);
     }
 
     if (!['VACANT', 'RESERVED'].includes(room.status)) {
       throw new ConflictException('Room is not available for reservation');
+    }
+
+    const overlapping = (await this.reservationRepository.findByRoomId(room.id)).some(
+      (r) =>
+        ['PENDING', 'CONFIRMED', 'CHECKED_IN'].includes(r.status) &&
+        r.checkInDate < request.checkOutDate &&
+        request.checkInDate < r.checkOutDate,
+    );
+    if (overlapping) {
+      throw new ConflictException('Room is already booked for these dates');
     }
 
     const reservation = createReservation({

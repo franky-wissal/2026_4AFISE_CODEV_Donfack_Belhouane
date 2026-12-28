@@ -32,6 +32,7 @@ model Hotel {
   hotelDays         HotelDay[]
   gameSessions      GameSession[]
   gameState         GameState?
+  constructions     Construction[]
 }
 
 model RoomType {
@@ -69,7 +70,7 @@ model Room {
 model Reservation {
   id             String   @id @default(uuid()) @db.Uuid
   hotelId        String   @db.Uuid
-  roomId         String   @db.Uuid
+  roomId         String?  @db.Uuid
   guestId        String   @db.Uuid
   checkInDate    DateTime
   checkOutDate   DateTime
@@ -81,7 +82,7 @@ model Reservation {
   updatedAt      DateTime @updatedAt
 
   hotel          Hotel       @relation(fields: [hotelId], references: [id], onDelete: Cascade)
-  room           Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  room           Room?       @relation(fields: [roomId], references: [id], onDelete: Cascade)
   guest          Guest       @relation(fields: [guestId], references: [id], onDelete: Cascade)
   financialTransactions FinancialTransaction[] @relation("FinancialTransactionReservation")
   complaints     Complaint[]
@@ -196,6 +197,30 @@ model HotelDay {
   @@unique([hotelId, date])
 }
 
+model Player {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Construction {
+  id        String   @id @default(uuid()) @db.Uuid
+  hotelId   String   @db.Uuid
+  itemId    String
+  label     String
+  kind      String
+  cost      Int
+  status    String   @default("IN_PROGRESS")
+  readyDay  Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@unique([hotelId, itemId])
+}
+
 model GameSession {
   id          String   @id @default(uuid()) @db.Uuid
   hotelId     String   @db.Uuid
@@ -218,6 +243,15 @@ model GameState {
   isPaused         Boolean  @default(false)
   speedMultiplier  Float    @default(1.0)
   lastTickAt       DateTime @default(now())
+  /// Optimistic lock: grows with every accepted batch of commands.
+  revision         Int      @default(0)
+  /// Full state of the rules engine (shared/sim), as JSON text. Not `jsonb`:
+  /// jsonb reorders the keys and the engine iterates over them.
+  snapshot         String?
+  checksum         String?
+  lastBatchId      String?  @db.Uuid
+  /// Interface data of the player (position, mission, speed).
+  client           Json?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

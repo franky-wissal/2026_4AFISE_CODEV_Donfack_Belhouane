@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 
 export class HotelDay {
@@ -17,10 +18,10 @@ export class HotelDay {
 
   private validate(): void {
     if (this.occupancyRate < 0 || this.occupancyRate > 100) {
-      throw new Error('Occupancy rate must be between 0 and 100');
+      throw new DomainValidationError('Occupancy rate must be between 0 and 100');
     }
     if (this.revenue < 0 || this.expense < 0) {
-      throw new Error('Revenue and expense must be non-negative');
+      throw new DomainValidationError('Revenue and expense must be non-negative');
     }
   }
 }

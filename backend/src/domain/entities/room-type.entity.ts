@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 
 export class RoomType {
@@ -15,10 +16,10 @@ export class RoomType {
 
   private validate(): void {
     if (this.capacity < 1) {
-      throw new Error('Capacity must be >= 1');
+      throw new DomainValidationError('Capacity must be >= 1');
     }
     if (this.basePrice <= 0) {
-      throw new Error('Base price must be > 0');
+      throw new DomainValidationError('Base price must be > 0');
     }
   }
 }

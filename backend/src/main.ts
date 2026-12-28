@@ -1,32 +1,18 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './presentation/exception-filters/http-exception.filter';
+import { configureApp } from './app.setup';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule, { cors: true });
 
   const configService = app.get(ConfigService);
-  const port = configService.get<number>('BACKEND_PORT', 3001);
+  const port = configService.get<number>('PORT') ?? configService.get<number>('BACKEND_PORT', 3001);
 
-  // Global validation pipe
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
-
-  // Global exception filter
-  app.useGlobalFilters(new HttpExceptionFilter());
-
-  // API prefix
-  app.setGlobalPrefix('api');
+  configureApp(app);
 
   // Swagger documentation
   const config = new DocumentBuilder()

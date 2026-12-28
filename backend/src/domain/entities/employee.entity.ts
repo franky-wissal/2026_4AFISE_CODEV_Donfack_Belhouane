@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { EmployeeRole } from '@shared/enums';
 
@@ -21,16 +22,16 @@ export class Employee {
 
   private validate(): void {
     if (this.skill < 0 || this.skill > 100) {
-      throw new Error('Skill must be between 0 and 100');
+      throw new DomainValidationError('Skill must be between 0 and 100');
     }
     if (this.fatigue < 0 || this.fatigue > 100) {
-      throw new Error('Fatigue must be between 0 and 100');
+      throw new DomainValidationError('Fatigue must be between 0 and 100');
     }
     if (this.performance < 0 || this.performance > 100) {
-      throw new Error('Performance must be between 0 and 100');
+      throw new DomainValidationError('Performance must be between 0 and 100');
     }
     if (this.salary <= 0) {
-      throw new Error('Salary must be positive');
+      throw new DomainValidationError('Salary must be positive');
     }
   }
 

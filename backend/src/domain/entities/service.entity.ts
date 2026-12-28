@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { ServiceCategory } from '@shared/enums';
 
@@ -16,7 +17,7 @@ export class Service {
 
   private validate(): void {
     if (this.price < 0) {
-      throw new Error('Service price must be non-negative');
+      throw new DomainValidationError('Service price must be non-negative');
     }
   }
 }

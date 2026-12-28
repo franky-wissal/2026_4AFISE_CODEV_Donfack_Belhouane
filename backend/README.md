@@ -25,7 +25,7 @@ npm run start:dev                      # http://localhost:3001/api
 |---|---|---|
 | `DATABASE_URL` | `postgresql://hoteluser:hotelpass@localhost:5432/hotel_empire?schema=public` | Connexion PostgreSQL utilisée par Prisma |
 | `BACKEND_PORT` | `3001` | Port HTTP de l'API (3001 par défaut) |
-| `JWT_SECRET` | *(valeur locale)* | Secret des jetons. Ne jamais commiter de vraie valeur |
+| `JWT_SECRET` | *(valeur locale)* | Secret des jetons. Ne jamais commiter de vraie valeur. Absent ou égal à la valeur d'exemple : secret aléatoire à chaque démarrage |
 
 ## Scripts
 
@@ -34,6 +34,7 @@ npm run start:dev                      # http://localhost:3001/api
 | `npm run start:dev` | API avec rechargement automatique |
 | `npm run build` / `npm run start:prod` | Build puis lancement de la version compilée |
 | `npm test` | Tests Jest (fichiers `*.spec.ts`, rangés dans `tests/`) |
+| `npm run test:integration` | API réelle sur PostgreSQL (`DATABASE_URL` requis, migrations appliquées ; ignorés sinon) |
 | `npm run test:cov` | Tests avec couverture |
 | `npx tsc --noEmit` | Vérification TypeScript (comme la CI) |
 | `npx prisma migrate dev --name <nom>` | Créer une migration après modification du schéma |
@@ -46,8 +47,10 @@ src/
   domain/           Entités, value objects (Money, Coordinates), interfaces des repositories.
                     Aucune dépendance à NestJS, Prisma, React ou Phaser.
   application/      Use cases par sujet : hotel, room, reservation, guest, employee,
-                    service, complaint, finance, game
-  infrastructure/   Implémentations Prisma des repositories, mappers Prisma ↔ domaine
+                    service, complaint, finance, game, auth, game-save, construction
+    ports/          Interfaces des services techniques (jetons, mots de passe, événements)
+  infrastructure/   Implémentations Prisma des repositories, mappers Prisma ↔ domaine,
+                    gateway Socket.IO, JWT et bcrypt
   presentation/     Contrôleurs REST, filtre d'exceptions (format d'erreur du contrat), middleware d'authentification
   main.ts           Préfixe /api, validation, CORS, Swagger
 prisma/
@@ -56,9 +59,14 @@ prisma/
 tests/
   domain/           Tests des entités
   application/      Tests des use cases
+  integration/      API complète sur une vraie base PostgreSQL
 ```
 
 Les dépendances vont toujours vers l'intérieur : `presentation → application → domain`. `infrastructure` implémente les interfaces du domaine.
+
+## Parties en ligne
+
+`POST /game-saves/:id/commands` rejoue les actions du joueur avec le moteur `shared/sim/` (`play-commands.use-case.ts`), compare l'empreinte de l'état, puis écrit l'état et les tables de l'hôtel (`hotel-projection.ts`) dans une seule transaction. L'hôtel d'une partie est en lecture seule pour les autres routes (403).
 
 ## Règles
 
