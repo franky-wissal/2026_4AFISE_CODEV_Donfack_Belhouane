@@ -1,36 +1,29 @@
 # Rapport Final – HOTEL EMPIRE
 
-Ce dossier contiendra le **rapport final du projet** (M7), à rendre en fin de cursus.
+Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 
-## Structure prévue
+## Contenu
 
-```
-rapport/
-  README.md                 ← Ce fichier (index)
-  rapport-final.pdf         ← Rapport PDF complet (à générer)
-  rapport-final.md          ← Version Markdown du rapport
-  annexes/                  ← Annexes (captures d'écran, diagrammes, …)
-```
+| Fichier | Rôle |
+|---|---|
+| `rapport-final.pdf` | **Rapport à rendre (PDF, 2–3 pages)** — contient l'URI de la vidéo en tête |
+| `rapport-final.md` | Source Markdown du rapport |
+| `annexes/` | Annexes (captures d'écran, diagrammes) si besoin |
 
-## Contenu du rapport (à remplir en M7)
+## Exigences couvertes par le rapport
 
-1. **Introduction** – Contexte du projet, objectifs, stack technique
-2. **Architecture** – Clean Architecture, diagrammes de couches, dépendances
-3. **Modèle de domaine** – 12 entités, règles métier, transitions d'état
-4. **API REST** – Endpoints documentés, format d'erreur, authentification
-5. **Base de données** – Schéma Prisma, migrations, relations
-6. **Backend** – NestJS, use cases, repositories, tests
-7. **Frontend** – Next.js, React, Phaser 3, rendu 2D top-down
-8. **Intégration** – WebSocket, boucle de jeu temps réel, communication frontend-backend
-9. **Tests** – Couverture, tests E2E, CI/CD
-10. **Déploiement** – Docker, Docker Compose, variables d'environnement
-11. **Gestion de projet** – Jalons M0–M7, branches Git, workflow
-12. **Collaboration IA** – Skills, agents, processus de revue
-13. **Conclusion** – Bilan, difficultés, perspectives
+1. Règles du jeu (but, boucle, économie/simulation, progression/faillite)
+2. Contrôles et interactions (clavier/souris, interactions en jeu)
+3. Modélisation du domaine (12 entités, processus métier)
+4. Système de score (points, niveaux, étoiles, défaite)
+5. Éléments de co-développement IA (outil, règles, processus, traçabilité PR/commits/CI)
 
-## Jalons couverts
-- M0 à M7 : suivi dans les Milestones GitHub du dépôt (le dossier `milestones/` n'est qu'un historique)
+> **Avant le rendu :** remplacer le placeholder `[À RENSEIGNER — URI de la vidéo]` en tête de `rapport-final.md` puis régénérer le PDF (le PDF contient aussi le placeholder).
+
+## Régénérer le PDF
+
+Le PDF fourni a été généré depuis le contenu du rapport. Pour le régénérer après modification du Markdown, vous pouvez exporter `rapport-final.md` en PDF (aperçu Markdown → Imprimer/Enregistrer en PDF), ou utiliser un outil comme `pandoc`.
 
 ## Auteurs
-- Développeur 1 (Backend): Donfack
-- Développeur 2 (Frontend): Belhouane
+- Développeur 1 (Backend) : Donfack
+- Développeur 2 (Frontend) : Belhouane
