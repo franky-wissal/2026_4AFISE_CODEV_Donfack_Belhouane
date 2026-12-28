@@ -42,6 +42,7 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 | 2026-12-16 | Donfack / PR #23 | Alignement backend sur le contrat API | Assistance OpenCode (comparaison contrat/routes, corrections) | PR #23 ; commit `cfab140` | PR mergée |
 | 2026-12-16 | wiiissalbel-bot / PR #24–#27 | Workflow milestones GitHub, consolidation skills/agents, corrections skills, READMEs | Assistance OpenCode (rédaction docs/skills) | PR #24, #25, #26, #27 | PRs mergées |
 | 2026-12-19 | wiiissalbel-bot | M3 : données API, notifications WebSocket, seuil couverture 80 %, tests scènes | Assistance OpenCode (implémentation + tests) | commit `bf525c9` sur `develop` | CI `develop` verte (backend, frontend, docker = success) |
+| 2026-12-28 | wiiissalbel-bot | Intégration frontend ↔ backend (comptes, parties en ligne, projection en base, Socket.IO), corrections du backend, tests et rapport | Claude Code : analyse, code, tests et documentation, à la demande de Belhouane | commits du 2026-12-28 sur `develop` | tests locaux + CI ; relecture par les deux membres **à faire** (contrat d'API, `shared/`, schéma Prisma) |
 | 2026-12-27 | équipe / branche de nettoyage | Nettoyage dépôt (nommage skills, docker-compose, doc co-dev, cohérence docs) | Assistance OpenCode (analyse du dépôt, patches, vérifications) | branche `chore/repo-cleanup` / PR associée | revue humaine + CI |
 
 > Remarque : les comptes GitHub (`Ateups` / `wiiissalbel-bot`) correspondent aux comptes utilisés par les deux membres du binôme. L’IA a servi d’assistant ; les décisions et validations restent humaines (revue/merge).
@@ -67,6 +68,6 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 
 ## 6. Limites (état honnête)
 
-- L’intégration frontend ↔ backend complète (M4) n’est pas finalisée : le frontend fonctionne en **démo locale** avec moteur de simulation côté client.
+- L’intégration frontend ↔ backend a été réalisée directement sur `develop`, sans PR : elle n’a pas encore été relue par le second membre.
 - Les usages IA non capturés dans des commits/PR ne sont pas inventés ici ; seules les traces vérifiables sont listées.
 - Le rapport PDF final et la vidéo de démonstration sont préparés séparément (livrables de rendu).

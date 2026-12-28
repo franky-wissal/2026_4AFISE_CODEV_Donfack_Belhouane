@@ -68,7 +68,7 @@ npm run dev                         # http://localhost:3000
 
 `ZQSD` / `WASD` / flèches : se déplacer · `E` : interagir / continuer · `T` : accélérer le temps · `Échap` : pause / fermer.
 
-Au comptoir : accueillir les clients, remettre les clés, accompagner puis répondre à leurs demandes. Dans les chambres : ménage puis inspection. Au bureau : **planning du personnel** pour recruter, **ordinateur** pour commander travaux (nouvelles chambres, restaurant, étage, décoration) et fournitures. Le soir : cuisinez au fourneau, prenez le plat au passe et servez en salle. Toutes les règles et valeurs sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall) et dans `frontend/features/game/sim/rules.ts`.
+Au comptoir : accueillir les clients, remettre les clés, accompagner puis répondre à leurs demandes. Dans les chambres : ménage puis inspection. Au bureau : **planning du personnel** pour recruter, **ordinateur** pour commander travaux (nouvelles chambres, restaurant, étage, décoration) et fournitures. Le soir : cuisinez au fourneau, prenez le plat au passe et servez en salle. Toutes les règles et valeurs sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall) et dans `shared/sim/rules.ts`.
 
 La partie est **locale** (bannière « Mode démo ») : argent, réputation et niveau sont gérés par le moteur local et sauvegardés dans le navigateur.
 

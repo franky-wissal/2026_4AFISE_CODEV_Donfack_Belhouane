@@ -26,6 +26,6 @@ Développer le rendu 2D top-down de l'hôtel avec Phaser 3 : scènes, objets de 
 - Tests de scènes Phaser (> 80% coverage)
 
 ## Limites
-- Phaser est une vue uniquement : les règles du jeu sont dans `frontend/features/game/sim/`, jamais dans les scènes
+- Phaser est une vue uniquement : les règles du jeu sont dans `shared/sim/`, jamais dans les scènes
 - Les types viennent de `shared/` (ne jamais redefinir)
 - Toute modification des contrats API nécessite l'accord des deux développeurs
