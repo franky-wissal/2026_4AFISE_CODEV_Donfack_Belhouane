@@ -15,9 +15,9 @@ Le contrat `docs/api-contracts.md` est la référence commune aux deux binômes.
 Depuis la racine du dépôt :
 
 ```bash
-node .claude/skills/api-contract-check/scripts/compare-routes.mjs           # rapport lisible
-node .claude/skills/api-contract-check/scripts/compare-routes.mjs --json    # pour un traitement
-node .claude/skills/api-contract-check/scripts/compare-routes.mjs --strict  # code de sortie 1 s'il y a un écart
+node .assistant/skills/api-contract-check/scripts/compare-routes.mjs           # rapport lisible
+node .assistant/skills/api-contract-check/scripts/compare-routes.mjs --json    # pour un traitement
+node .assistant/skills/api-contract-check/scripts/compare-routes.mjs --strict  # code de sortie 1 s'il y a un écart
 ```
 
 Le script lit :
