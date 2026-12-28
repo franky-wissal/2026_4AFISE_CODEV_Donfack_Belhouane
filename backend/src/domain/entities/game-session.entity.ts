@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 
 export class GameSession {
@@ -17,10 +18,10 @@ export class GameSession {
 
   private validate(): void {
     if (this.currentDay < 1) {
-      throw new Error('Current day must be >= 1');
+      throw new DomainValidationError('Current day must be >= 1');
     }
     if (this.score < 0) {
-      throw new Error('Score must be >= 0');
+      throw new DomainValidationError('Score must be >= 0');
     }
   }
 }

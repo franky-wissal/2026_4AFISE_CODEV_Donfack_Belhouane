@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { TransactionType } from '@shared/enums';
 
@@ -18,10 +19,7 @@ export class FinancialTransaction {
 
   private validate(): void {
     if (this.amount <= 0) {
-      throw new Error('Transaction amount must be positive');
-    }
-    if (this.date > new Date()) {
-      throw new Error('Transaction date cannot be in the future');
+      throw new DomainValidationError('Transaction amount must be positive');
     }
   }
 }
@@ -39,6 +37,11 @@ export interface FinancialTransactionProps {
 }
 
 export function createFinancialTransaction(props: FinancialTransactionProps): FinancialTransaction {
+  // Checked when a transaction is recorded, not when it is read back: the calendar
+  // of a game runs faster than the real one.
+  if (props.date > new Date()) {
+    throw new DomainValidationError('Transaction date cannot be in the future');
+  }
   return new FinancialTransaction(
     props.id ?? crypto.randomUUID(),
     props.hotelId,

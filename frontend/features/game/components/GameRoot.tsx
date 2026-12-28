@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { env } from "@/lib/config/env";
 import { attachRealtime } from "@/lib/realtime/socket-client";
 import { attachSounds } from "../audio/sfx";
+import { createServerSession } from "../net/serverSession";
 import { createGameStore } from "../state/gameStore";
 import { GameStoreProvider, useGameState } from "../state/GameStoreContext";
 import { GameViewport } from "./GameViewport";
@@ -48,7 +49,25 @@ export function GameUI() {
  * movement keys are read by Phaser.
  */
 export function GameRoot() {
-  const [store] = useState(() => createGameStore());
+  // Created together: React may run an initializer twice (strict mode), and a
+  // session must report to the store that is really displayed.
+  const [{ session, store }] = useState(() => {
+    const session = createServerSession();
+    return { session, store: createGameStore({ session }) };
+  });
+  const [playerId, setPlayerId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = store.subscribe(() => setPlayerId(store.getState().account?.id ?? null));
+    void store.actions.restoreAccount();
+    return () => void unsubscribe();
+  }, [store]);
+
+  // Last commands of an online game when the tab is closed.
+  useEffect(() => {
+    window.addEventListener("pagehide", session.flushOnExit);
+    return () => window.removeEventListener("pagehide", session.flushOnExit);
+  }, [session]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -64,10 +83,15 @@ export function GameRoot() {
   useEffect(() => attachSounds(store), [store]);
 
   // Hotel server events (WebSocket) become in-game notifications.
-  useEffect(
-    () => (env.wsUrl ? attachRealtime(store.actions, { url: env.wsUrl }) : undefined),
-    [store],
-  );
+  useEffect(() => {
+    const token = session.token();
+    if (!playerId || !token) return;
+    return attachRealtime(store.actions, {
+      url: env.wsUrl,
+      auth: { token, clientId: session.clientId },
+      onState: session.remoteChange,
+    });
+  }, [store, session, playerId]);
 
   return (
     <GameStoreProvider store={store}>

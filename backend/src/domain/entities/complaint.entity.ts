@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { ComplaintCategory } from '@shared/enums';
 import type { ComplaintSeverity } from '@shared/enums';
@@ -22,7 +23,7 @@ export class Complaint {
 
   private validate(): void {
     if (this.status === 'RESOLVED' && !this.resolvedAt) {
-      throw new Error('ResolvedAt must be set when status is RESOLVED');
+      throw new DomainValidationError('ResolvedAt must be set when status is RESOLVED');
     }
   }
 

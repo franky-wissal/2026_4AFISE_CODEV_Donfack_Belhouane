@@ -1,3 +1,4 @@
+import { DomainConflictError, DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { ReservationStatus } from '@shared/enums';
 
@@ -5,7 +6,7 @@ export class Reservation {
   constructor(
     public readonly id: EntityId,
     public hotelId: EntityId,
-    public roomId: EntityId,
+    public roomId: EntityId | null,
     public guestId: EntityId,
     public checkInDate: Date,
     public checkOutDate: Date,
@@ -21,13 +22,13 @@ export class Reservation {
 
   private validate(): void {
     if (this.checkOutDate <= this.checkInDate) {
-      throw new Error('Check-out date must be after check-in date');
+      throw new DomainValidationError('Check-out date must be after check-in date');
     }
     if (this.guestCount < 1) {
-      throw new Error('Guest count must be at least 1');
+      throw new DomainValidationError('Guest count must be at least 1');
     }
     if (this.totalAmount < 0) {
-      throw new Error('Total amount must be non-negative');
+      throw new DomainValidationError('Total amount must be non-negative');
     }
   }
 
@@ -43,7 +44,7 @@ export class Reservation {
 
     const allowed = validTransitions[this.status] ?? [];
     if (!allowed.includes(newStatus)) {
-      throw new Error(`Invalid reservation lifecycle transition: ${this.status} → ${newStatus}`);
+      throw new DomainConflictError(`Invalid reservation lifecycle transition: ${this.status} → ${newStatus}`);
     }
 
     this.status = newStatus;
@@ -54,7 +55,7 @@ export class Reservation {
 export interface ReservationProps {
   id?: EntityId;
   hotelId: EntityId;
-  roomId: EntityId;
+  roomId: EntityId | null;
   guestId: EntityId;
   checkInDate: Date;
   checkOutDate: Date;

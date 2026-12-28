@@ -20,6 +20,21 @@ Branches referenced: `main` @ `36d9beb`, `feature/m1-architecture-domain` @ `e25
 
 ---
 
+## Status after the integration (2026-12-28)
+
+| Item | Status |
+|------|--------|
+| INT-01 shared imports | Done: alias `@shared/*`, `externalDir`, rules engine in `shared/sim/` |
+| INT-02 real-time | Done: Socket.IO gateway, `game:state` and `game:event` (`docs/architecture.md` §6.1) |
+| INT-03 envelope | Settled: raw success bodies |
+| INT-04 room types | **Open**: no endpoint; `GET /rooms` gives `roomTypeId` only |
+| INT-05 login | Done: `/auth/register`, `/auth/login`, `/auth/me` |
+| INT-06 room positions | Settled: layout owned by the frontend |
+| INT-07 `shared/validation.ts` | Done: `z.enum` on imported lists |
+| INT-09 error codes | Done: 401, 403, domain and database errors mapped; `details` still not sent |
+
+The sections below are the original audit, kept as history.
+
 ## Part A — Integration issues
 
 ### INT-01 — How the frontend imports `shared/` · Blocking (M3)
@@ -113,8 +128,8 @@ Branches referenced: `main` @ `36d9beb`, `feature/m1-architecture-domain` @ `e25
 
 ### INT-14 — Team rule on AI tooling · Process
 
-- **[VERIFIED]** `docs/ai-collaboration.md` (draft): "Do not create OpenCode configuration or documentation. Use OpenCode as the coding harness."
-- **Decision (Developer 2):** keep using OpenCode for now; create no AI configuration files until the rule is clarified. AI usage should still be recorded honestly per `docs/ai-collaboration.md` §3.
+- **[VERIFIED]** `docs/ai-collaboration.md` (draft): "Do not create Claude Code configuration or documentation. Use OpenCode as the coding harness."
+- **Decision (Developer 2):** keep using Claude Code for now; create no AI configuration files until the rule is clarified. AI usage should still be recorded honestly per `docs/ai-collaboration.md` §3.
 - **[PENDING]** Team: clarify the rule.
 
 ### INT-15 — Official M0 sign-off · Process

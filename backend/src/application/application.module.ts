@@ -1,4 +1,4 @@
-﻿import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { CreateHotelUseCase } from './use-cases/hotel/create-hotel.use-case';
 import { UpdateHotelUseCase } from './use-cases/hotel/update-hotel.use-case';
 import { ListHotelsUseCase } from './use-cases/hotel/list-hotels.use-case';
@@ -9,6 +9,7 @@ import { DeleteRoomUseCase } from './use-cases/room/delete-room.use-case';
 import { ListRoomsUseCase } from './use-cases/room/list-rooms.use-case';
 import { GetRoomUseCase } from './use-cases/room/get-room.use-case';
 import { CreateReservationUseCase } from './use-cases/reservation/create-reservation.use-case';
+import { ConfirmReservationUseCase } from './use-cases/reservation/confirm-reservation.use-case';
 import { CancelReservationUseCase } from './use-cases/reservation/cancel-reservation.use-case';
 import { CheckInUseCase } from './use-cases/reservation/check-in.use-case';
 import { CheckOutUseCase } from './use-cases/reservation/check-out.use-case';
@@ -39,10 +40,17 @@ import { ListEmployeeTasksUseCase } from './use-cases/employee/list-employee-tas
 import { UpdateTaskUseCase } from './use-cases/employee/update-task.use-case';
 import { GetActiveGameSessionUseCase } from './use-cases/game/get-active-game-session.use-case';
 import { GetHotelDayUseCase } from './use-cases/finance/get-hotel-day.use-case';
-import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
+import { RegisterUseCase } from './use-cases/auth/register.use-case';
+import { LoginUseCase } from './use-cases/auth/login.use-case';
+import { StartGameUseCase } from './use-cases/game-save/start-game.use-case';
+import { GetCurrentGameUseCase } from './use-cases/game-save/get-current-game.use-case';
+import { PlayCommandsUseCase } from './use-cases/game-save/play-commands.use-case';
+import { ListConstructionsUseCase } from './use-cases/construction/list-constructions.use-case';
+import { InfrastructureModule } from '@infrastructure/infrastructure.module';
 
 @Module({
-  imports: [PrismaModule],
+  // Binds the repository interfaces of the domain to their Prisma implementation.
+  imports: [InfrastructureModule],
   providers: [
     CreateHotelUseCase,
     UpdateHotelUseCase,
@@ -54,6 +62,7 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     ListRoomsUseCase,
     GetRoomUseCase,
     CreateReservationUseCase,
+    ConfirmReservationUseCase,
     CancelReservationUseCase,
     CheckInUseCase,
     CheckOutUseCase,
@@ -84,6 +93,12 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     UpdateTaskUseCase,
     GetActiveGameSessionUseCase,
     GetHotelDayUseCase,
+    RegisterUseCase,
+    LoginUseCase,
+    StartGameUseCase,
+    GetCurrentGameUseCase,
+    PlayCommandsUseCase,
+    ListConstructionsUseCase,
   ],
   exports: [
     CreateHotelUseCase,
@@ -96,6 +111,7 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     ListRoomsUseCase,
     GetRoomUseCase,
     CreateReservationUseCase,
+    ConfirmReservationUseCase,
     CancelReservationUseCase,
     CheckInUseCase,
     CheckOutUseCase,
@@ -126,6 +142,12 @@ import { PrismaModule } from '@infrastructure/persistence/prisma/prisma.module';
     UpdateTaskUseCase,
     GetActiveGameSessionUseCase,
     GetHotelDayUseCase,
+    RegisterUseCase,
+    LoginUseCase,
+    StartGameUseCase,
+    GetCurrentGameUseCase,
+    PlayCommandsUseCase,
+    ListConstructionsUseCase,
   ],
 })
 export class ApplicationModule {}

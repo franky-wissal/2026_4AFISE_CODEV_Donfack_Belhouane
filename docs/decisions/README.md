@@ -23,5 +23,6 @@ number. Each ADR should contain:
 | 0003 | ORM: Prisma | Proposed | 2026-12-02 |
 | 0004 | Shared types location: root `shared/` | Proposed | 2026-12-02 |
 
-These ADRs are planned but **not written yet**: no `NNNN-*.md` file exists in this
+All four choices are implemented and justified in `docs/architecture.md` §2, but
+these ADRs are **not written yet**: no `NNNN-*.md` file exists in this
 directory. Both developers must write, review and accept each one.

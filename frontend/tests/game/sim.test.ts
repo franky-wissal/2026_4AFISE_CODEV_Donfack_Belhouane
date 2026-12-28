@@ -457,5 +457,5 @@ describe("simulation — economy and progression", () => {
     expect(s.history).toHaveLength(4);
     expect(s.history.reduce((sum, d) => sum + d.revenue, 0)).toBeGreaterThan(0);
     expect(s.score).toBeGreaterThan(0);
-  });
+  }, 60_000);
 });

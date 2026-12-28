@@ -29,9 +29,12 @@ const score = {
 
 /** Fake backend: answers each path with the given body (undefined = empty 200). */
 function backend(routes: Record<string, unknown>, status = 200) {
+  routes = { "/constructions": [], ...routes };
   const fetchImpl = vi.fn((input: string) => {
     const url = new URL(input);
-    const body = routes[url.pathname.replace("/api", "")];
+    const path = url.pathname.replace("/api", "");
+    const body = routes[path];
+    if (!(path in routes)) return Promise.resolve(new Response("", { status: 404 }));
     const text = body === undefined ? "" : JSON.stringify(body);
     return Promise.resolve(
       new Response(text, { status, headers: { "content-type": "application/json" } }),
@@ -74,10 +77,28 @@ describe("fetchHotelOverview", () => {
       `${BASE}/reservations?hotelId=h1`,
       `${BASE}/hotel-day?hotelId=h1`,
       `${BASE}/scoring?hotelId=h1`,
+      `${BASE}/constructions?hotelId=h1`,
     ]);
   });
 
-  it("accepts an empty hotel day and an hotel without rooms", async () => {
+  it("loads the hotel being played when it is known", async () => {
+    const { client, fetchImpl } = backend({
+      "/hotels/h2": { ...hotel, id: "h2" },
+      "/rooms": [],
+      "/reservations": [],
+      "/scoring": score,
+    });
+    const overview = await fetchHotelOverview(client, undefined, "h2");
+    expect(overview?.hotel.id).toBe("h2");
+    expect(fetchImpl.mock.calls[1]![0]).toBe(`${BASE}/rooms?hotelId=h2`);
+  });
+
+  it("does not hide a failure of the hotel day", async () => {
+    const { client } = backend({ "/hotels/h1": hotel }, 500);
+    await expect(fetchHotelOverview(client, undefined, "h1")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("accepts a missing hotel day and an hotel without rooms", async () => {
     const { client } = backend({
       "/hotels": [hotel],
       "/rooms": [],

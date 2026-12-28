@@ -6,7 +6,6 @@
  * - Errors are always thrown as ApiError (errors.ts).
  * - Authorization is attached only when a token exists (token-provider.ts).
  *
- * No request is sent by the application in M1: this is the foundation for M3.
  */
 
 import { env } from "@/lib/config/env";
@@ -29,6 +28,8 @@ export interface RequestOptions<T> {
   decode?: Decoder<T>;
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  /** Lets the request finish after the page is closed. */
+  keepalive?: boolean;
 }
 
 export interface HttpClientConfig {
@@ -101,6 +102,7 @@ export function createHttpClient(config: HttpClientConfig) {
         headers,
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: controller.signal,
+        ...(options.keepalive ? { keepalive: true } : {}),
       });
     } catch (cause) {
       if (timedOut) {

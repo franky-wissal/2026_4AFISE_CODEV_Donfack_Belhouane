@@ -1,3 +1,4 @@
+import { DomainConflictError, DomainValidationError } from '../errors/domain.error';
 import type { EntityId, Money } from '@shared/enums';
 import type { RoomStatus } from '@shared/enums';
 
@@ -18,13 +19,13 @@ export class Hotel {
 
   private validate(): void {
     if (this.stars < 1 || this.stars > 5) {
-      throw new Error('Hotel stars must be between 1 and 5');
+      throw new DomainValidationError('Hotel stars must be between 1 and 5');
     }
     if (this.reputationScore < 0 || this.reputationScore > 100) {
-      throw new Error('Reputation score must be between 0 and 100');
+      throw new DomainValidationError('Reputation score must be between 0 and 100');
     }
     if (this.budget < 0) {
-      throw new Error('Hotel budget cannot be negative');
+      throw new DomainValidationError('Hotel budget cannot be negative');
     }
   }
 
@@ -35,7 +36,7 @@ export class Hotel {
 
   deductBudget(amount: Money): void {
     if (this.budget - amount < 0) {
-      throw new Error('Insufficient budget');
+      throw new DomainConflictError('Insufficient budget');
     }
     this.budget -= amount;
     this.updatedAt = new Date();

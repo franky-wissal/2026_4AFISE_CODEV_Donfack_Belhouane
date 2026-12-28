@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GameRoot } from "@/features/game/components/GameRoot";
+import { TOKEN_KEY } from "@/features/game/net/serverSession";
 import GamePage from "@/app/page";
 import { env } from "@/lib/config/env";
 import { attachRealtime } from "@/lib/realtime/socket-client";
@@ -44,25 +45,30 @@ describe("GameRoot", () => {
     button.remove();
   });
 
-  it("connects to the hotel server events only when NEXT_PUBLIC_WS_URL is set", () => {
+  it("connects to the hotel server events only for a signed-in player", async () => {
     vi.mocked(attachRealtime).mockClear();
     render(<GameRoot />).unmount();
     expect(attachRealtime).not.toHaveBeenCalled();
 
-    env.wsUrl = "http://localhost:3001";
-    try {
-      const { unmount } = render(<GameRoot />);
-      expect(attachRealtime).toHaveBeenCalledWith(
-        expect.objectContaining({
-          notify: expect.any(Function),
-          setServerLink: expect.any(Function),
-        }),
-        { url: "http://localhost:3001" },
-      );
-      unmount();
-      expect(detach).toHaveBeenCalled();
-    } finally {
-      env.wsUrl = null;
-    }
+    window.localStorage.setItem(TOKEN_KEY, "jeton");
+    vi.spyOn(globalThis, "fetch").mockImplementation((url) =>
+      Promise.resolve(
+        String(url).endsWith("/auth/me")
+          ? Response.json({ id: "p1", username: "wissal" })
+          : new Response("", { status: 404 }),
+      ),
+    );
+    const { unmount } = render(<GameRoot />);
+    await waitFor(() => expect(attachRealtime).toHaveBeenCalled());
+    expect(attachRealtime).toHaveBeenCalledWith(
+      expect.objectContaining({ notify: expect.any(Function) }),
+      expect.objectContaining({
+        url: env.wsUrl,
+        auth: { token: "jeton", clientId: expect.any(String) },
+      }),
+    );
+    unmount();
+    expect(detach).toHaveBeenCalled();
+    window.localStorage.clear();
   });
 });

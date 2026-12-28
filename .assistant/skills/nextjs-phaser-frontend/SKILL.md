@@ -45,7 +45,7 @@ frontend/
 
 ## Règles
 
-- **Les règles du jeu vivent dans `features/game/sim/`** : fonctions pures, sans Phaser ni React, couvertes par des tests. Les scènes Phaser et les composants React affichent l'état et envoient des actions, ils ne calculent pas les règles.
+- **Les règles du jeu vivent dans `shared/sim/`** (partagé avec le backend) : fonctions pures, sans Phaser ni React, couvertes par des tests. Les scènes Phaser et les composants React affichent l'état et envoient des actions, ils ne calculent pas les règles.
 - **Phaser ne s'exécute que côté client** : aucun import de `phaser` dans un composant serveur ni au niveau module d'une page (chargement dynamique via `GameCanvas`).
 - **Un seul magasin d'état** (`features/game/state/gameStore.ts`) partagé entre React et Phaser.
 - **API** : passer uniquement par `lib/api/` (catalogue `endpoints.ts`). N'ajouter que des routes présentes dans `docs/api-contracts.md` (vérifier avec le skill `api-contract-check`). Les types viennent de `shared/` via `lib/shared/`, sans redéfinition locale.

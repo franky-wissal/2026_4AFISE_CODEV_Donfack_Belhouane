@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
+**Last updated:** 2026-12-28 (§6.1)  
 **Author:** Senior Software Architect (OpenCode)
 
 ---
@@ -143,20 +143,32 @@ Authentication is scoped to the academic project: a simple session/token identif
 
 ### 6.1 Real-time Communication (WebSocket)
 
-Because the game runs in **continuous real-time**, the backend pushes live state updates to the frontend via **WebSocket** (NestJS Gateway + Socket.io), in addition to the REST API.
+The game is a 2D world that must react at once, so the simulation **runs in the browser** and is **replayed by the backend**, which is the authority (server-authoritative replay):
+
+```
+Browser                                       Backend
+action → shared/sim engine → screen
+       → queue of commands ── POST /game-saves/:id/commands ──► same engine on the stored state
+                                                               checksum equal? → one transaction:
+                                                               snapshot + relational tables
+       ◄────────────── 200 revision / 409 load again ─────────
+other devices of the player ◄──────── Socket.IO ─────────────── game:state, game:event
+```
+
+- The rules engine lives in **`shared/sim/`**. It must stay deterministic: random numbers only from the seed kept in the state, no clock, no browser or Node API. `frontend/features/game/sim/*` only re-exports it.
+- Commands are sent every 2 s, on "Sauvegarder", at the end of the day and when the tab closes. Without a network the game goes on and the queue is sent later.
+- `GameState.revision` is an optimistic lock: the last device that opens a game plays it, the others go back to the title screen.
+- `backend/src/domain/entities/hotel-projection.ts` turns the game state into the rows of §7, so the REST endpoints show the hotel of the game.
+- Without an account the game stays in **demo mode**: same engine, saved in the browser only.
+
+Socket.IO gateway (`backend/src/infrastructure/realtime/game.gateway.ts`), default namespace, same port as the API. The handshake carries `auth: { token, clientId }`; a socket without a valid token is closed.
 
 | Channel | Direction | Payload |
 |---------|-----------|---------|
-| `game:tick` | Backend → Frontend | Current simulation time, hotel state, room statuses, employee positions/fatigue, guest states, active incidents |
-| `game:event` | Backend → Frontend | Random event triggered (pipe leak, elevator failure, power outage, etc.) |
-| `game:action` | Frontend → Backend | Player interaction (check-in, check-out, assign task, cancel reservation, etc.) |
-| `game:state` | Bidirectional | Full game state synchronization on connect / reconnect |
+| `game:state` | Backend → Frontend | `{ sessionId, revision, day, minute }`: the game was saved by another device |
+| `game:event` | Backend → Frontend | JSON object whose `type` is `guest.checked-in`, `guest.checked-out`, `random-event.triggered` or `day.closed`, with display fields (`guestName`, `roomNumber`, `eventType`, `description`, `date`) |
 
-- The frontend maintains a local copy of the game state and reconciles it with server pushes.
-- The backend runs a periodic **tick** (simulation step) that advances time, updates employee fatigue, spawns guests, and checks for incidents.
-- REST endpoints remain for CRUD operations and configuration; WebSocket handles the live game loop.
-
-**Frontend client (M3, issue #11):** `frontend/lib/realtime/socket-client.ts` listens to `game:event` on the default namespace. Each payload is a JSON object whose `type` is one of `reservation.created`, `guest.checked-in`, `guest.checked-out`, `task.assigned`, `random-event.triggered`, `day.closed`, with optional display fields (`guestName`, `roomNumber`, `employeeName`, `taskType`, `eventType`, `description`, `date`). Each event becomes an in-game notification; other channels and unknown types are ignored. The client connects only when `NEXT_PUBLIC_WS_URL` is set, because the backend gateway does not exist yet.
+The client also knows `reservation.created` and `task.assigned`, which the backend does not send. The channels `game:tick` and `game:action` of the first design are **not used**: the clock runs in the browser and actions go through REST, which gives an answer and a transaction to each batch.
 
 ---
 
@@ -258,15 +270,15 @@ hotel-empire/
 
 ---
 
-## 11. Open Items (to validate in M1)
+## 11. Choices made since M1
 
-- [ ] Backend framework: NestJS vs Express (proposed: NestJS)
-- [ ] Database: PostgreSQL (proposed)
-- [ ] Authentication strategy (session vs JWT; MVP: simple manager session)
-- [ ] Shared types location: root `shared/` vs `frontend/lib/shared`
-- [ ] Phaser scene structure and asset pipeline
+- Backend framework: **NestJS** (implemented)
+- Database: **PostgreSQL** with Prisma (implemented)
+- Authentication strategy: **JWT** accounts (implemented, §6.1)
+- Shared types location: root **`shared/`** (implemented)
+- Phaser scene structure: **`BootScene` → `HotelScene`**, art drawn in code (implemented, §12)
 
-These must be confirmed in **M1** before implementation begins.
+This is what the code does today. The matching ADRs are still to be written (`docs/decisions/README.md`).
 
 ---
 

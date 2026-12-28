@@ -4,7 +4,7 @@ Interface de **HOTEL EMPIRE — Smart Hospitality Manager**, jeu sérieux de ges
 
 Stack : **Next.js 14.2 (App Router) · React 18 · TypeScript (strict) · Tailwind CSS 3.4 · Phaser 3**.
 
-> État : **jeu jouable en mode démo local** (contenu des jalons M3.2 à M3.10). Le jeu tourne avec son propre moteur de simulation et sauvegarde la partie dans le navigateur : **il n'a besoin ni du backend ni de la base** pour fonctionner. La liaison avec le backend est prévue au jalon M4. Suivi : milestones et issues du dépôt GitHub.
+> État : **jeu jouable en ligne** avec un compte (partie rejouée et enregistrée par le backend) ou en **mode démo local**, sans backend ni base. Suivi : milestones et issues du dépôt GitHub.
 
 ## Prérequis
 
@@ -39,6 +39,7 @@ Le build de production peut être écrit dans un autre dossier pour ne pas écra
 | Variable                     | Défaut                      | Rôle                                                            |
 | ---------------------------- | --------------------------- | --------------------------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`        | `http://localhost:3001/api` | URL de l'API REST du backend (identique à `docker-compose.yml`) |
+| `NEXT_PUBLIC_WS_URL`         | origine de l'API            | Serveur Socket.IO                                               |
 | `NEXT_PUBLIC_API_TIMEOUT_MS` | `10000`                     | Délai maximal d'une requête                                     |
 | `NEXT_PUBLIC_API_MOCKING`    | `disabled`                  | Réservé à une future simulation de l'API (non utilisé)          |
 
@@ -52,8 +53,8 @@ features/game/        Le jeu côté React
   components/         GameRoot (clavier + écrans), GameCanvas/GameViewport (Phaser, client uniquement)
   components/ui/      HUD, invite d'interaction, dialogues, panneaux de gestion, menu pause, écrans
   content/            Textes du jeu, objets interactifs ↔ endpoints documentés, valeurs de démo
-  sim/                Moteur de simulation local, pur et testé : règles (rules.ts), état, réception,
-                      ménage, demandes, personnel, travaux, restaurant, objectifs, journée
+  sim/                Réexporte le moteur de règles partagé avec le backend (shared/sim/)
+  net/                Partie en ligne : compte, file de commandes, envoi, reprise
   state/              Magasin de jeu partagé React/Phaser, chaîne de missions
   world/              Cibles d'interaction (ce que la directrice peut utiliser à portée)
   save/               Sauvegarde locale versionnée (migration v1 → v2)
@@ -66,7 +67,7 @@ phaser/               Moteur 2D (chargé uniquement côté client)
   scenes/             BootScene (textures) et HotelScene (jeu)
 lib/api/              Client HTTP centralisé, erreurs, décodeurs, jeton, catalogue d'endpoints
 lib/config/           Lecture typée des variables d'environnement
-lib/shared/           Frontière vers les types partagés du dépôt (vide tant que INT-01 est ouvert)
+lib/shared/           Frontière vers les types partagés du dépôt (types)
 lib/utils/            Utilitaires (classes CSS, formatage français)
 tests/                Tests Vitest (game/, lib/) et Playwright (e2e/)
 docs/                 Exigences, problèmes d'intégration
@@ -78,7 +79,9 @@ docs/                 Exigences, problèmes d'intégration
 
 Vous êtes la directrice : accueillez les clients au comptoir, remettez les clés, accompagnez-les, répondez à leurs demandes, faites le ménage puis inspectez les chambres. Au bureau, le **planning du personnel** sert à recruter et l'**ordinateur** à commander des travaux (nouvelles chambres, restaurant, premier étage, décoration) et des fournitures. Le soir, le restaurant sert le dîner : cuisinez au fourneau, prenez le plat au passe et servez la table. Toutes les règles sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall).
 
-La partie est **locale** (bannière « Mode démo ») : argent, réputation et niveau viennent du moteur local et sont sauvegardés dans le navigateur.
+Sans compte, la partie est **locale** (bannière « Mode démo »). Avec un compte (écran titre), elle est **en ligne** : la bannière indique si les dernières actions sont enregistrées.
+
+Le scénario Playwright `online.spec.ts` joue une partie en ligne ; il est ignoré si le backend ne tourne pas sur le port 3001.
 
 ## Crédits
 
@@ -87,7 +90,7 @@ La partie est **locale** (bannière « Mode démo ») : argent, réputation et n
 
 ## Règles d'architecture
 
-- **Règles du jeu** : toutes les valeurs (prix, durées, points) sont dans `features/game/sim/rules.ts`. Le moteur local est derrière le port `GameEngine`, pour être remplacé par le backend au jalon M4.
+- **Règles du jeu** : toutes les valeurs (prix, durées, points) sont dans `shared/sim/rules.ts`. Le moteur est rejoué par le backend : il doit rester déterministe (pas de `Math.random`, ni d'horloge, ni d'API du navigateur).
 - **Types partagés** : uniquement via `@/lib/shared` ; jamais redéfinis localement.
 - **API** : uniquement via `lib/api` ; seuls les endpoints de `docs/api-contracts.md` existent dans `lib/api/endpoints.ts` ; le format de réponse est choisi explicitement à chaque appel.
 - **Phaser** : chargé dynamiquement côté client (`features/game/components/GameViewport.tsx`, `ssr: false`), jamais pendant le rendu serveur.

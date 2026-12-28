@@ -5,6 +5,7 @@ import { IRoomRepository } from '@domain/repositories/i-room.repository';
 describe('CreateReservationUseCase', () => {
   it('should create a reservation when room is available', async () => {
     const mockReservationRepository = {
+      findByRoomId: jest.fn().mockResolvedValue([]),
       create: jest.fn().mockResolvedValue({
         id: 'res-1',
         status: 'PENDING',

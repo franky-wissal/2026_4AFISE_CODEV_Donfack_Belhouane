@@ -229,7 +229,7 @@ export const INTERACTIONS: Record<InteractableId, Interaction> = {
     lines: () => [
       { text: "L'ascenseur mène aux étages… qui n'existent pas encore." },
       {
-        text: "Le premier étage se commande à l'ordinateur du bureau (niveau 5) : six chambres et deux suites.",
+        text: "Le premier étage se commande à l'ordinateur du bureau (niveau 5) : quatre chambres et deux suites.",
       },
     ],
   },

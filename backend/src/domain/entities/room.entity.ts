@@ -1,3 +1,4 @@
+import { DomainConflictError, DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { RoomStatus } from '@shared/enums';
 
@@ -19,7 +20,7 @@ export class Room {
 
   private validate(): void {
     if (this.cleanliness < 0 || this.cleanliness > 100) {
-      throw new Error('Cleanliness must be between 0 and 100');
+      throw new DomainValidationError('Cleanliness must be between 0 and 100');
     }
   }
 
@@ -36,7 +37,7 @@ export class Room {
 
     const allowed = validTransitions[this.status] ?? [];
     if (!allowed.includes(newStatus)) {
-      throw new Error(`Invalid room status transition: ${this.status} → ${newStatus}`);
+      throw new DomainConflictError(`Invalid room status transition: ${this.status} → ${newStatus}`);
     }
 
     this.status = newStatus;

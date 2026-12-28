@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { IFinancialTransactionRepository } from '@domain/repositories/i-financial-transaction.repository';
 import { IHotelRepository } from '@domain/repositories/i-hotel.repository';
 import { createFinancialTransaction } from '@domain/entities/financial-transaction.entity';
@@ -11,6 +11,12 @@ export class TriggerRandomEventUseCase {
   ) {}
 
   async execute(hotelId: string, date: Date) {
+    const day = date.toDateString();
+    const already = (await this.transactionRepository.findByHotelId(hotelId)).some(
+      (t) => t.description.startsWith('Random event: ') && new Date(t.date).toDateString() === day,
+    );
+    if (already) throw new ConflictException('Random event already triggered today');
+
     const eventTypes = ['PIPE_LEAK', 'ELEVATOR_FAILURE', 'POWER_OUTAGE', 'NOISE_COMPLAINT', 'ROOM_DAMAGE'];
     const eventType = eventTypes[Math.floor(Math.random() * eventTypes.length)];
     const cost = Math.floor(Math.random() * 5000) + 500;

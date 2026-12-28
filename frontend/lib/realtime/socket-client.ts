@@ -2,10 +2,9 @@
  * Real-time client: listens to the hotel events pushed by the backend over
  * Socket.IO (the transport of @nestjs/websockets, already a backend dependency).
  *
- * Protocol: docs/architecture.md §6.1, channel `game:event` (backend →
- * frontend) on the default namespace. Payload = a JSON object whose `type`
- * names the event (REALTIME_EVENTS); the backend gateway is still to be
- * written (issue #11). Unknown types and other channels are ignored, so the
+ * Protocol: docs/architecture.md §6.1, on the default namespace: `game:event`
+ * (payload = a JSON object whose `type` names the event, REALTIME_EVENTS) and
+ * `game:state` (another device of the player saved the game). Unknown types and other channels are ignored, so the
  * backend can add events without breaking the client. The client only
  * reports events: it never changes game state by itself.
  */
@@ -14,6 +13,14 @@ import { io, type ManagerOptions, type Socket, type SocketOptions } from "socket
 
 /** Socket.IO channel of hotel events (docs/architecture.md §6.1). */
 export const REALTIME_CHANNEL = "game:event";
+
+/** Channel telling that a game was saved: { sessionId, revision, day, minute }. */
+export const STATE_CHANNEL = "game:state";
+
+export interface StateUpdate {
+  sessionId: string;
+  revision: number;
+}
 
 export const REALTIME_EVENTS = [
   "reservation.created",
@@ -103,7 +110,10 @@ export type SocketFactory = (
 export interface RealtimeOptions {
   /** Server origin, e.g. env.wsUrl. */
   url: string;
+  /** Credentials: the backend refuses a socket without the token of the player. */
+  auth?: { token: string; clientId: string };
   onEvent: (event: RealtimeEvent) => void;
+  onState?: (update: StateUpdate) => void;
   onStatus?: (status: RealtimeStatus) => void;
   /** Injected in tests; defaults to socket.io-client's io(). */
   socketFactory?: SocketFactory;
@@ -129,6 +139,7 @@ export function connectRealtime(options: RealtimeOptions): RealtimeConnection {
 
   const socket = factory(options.url.replace(/\/+$/, ""), {
     transports: ["websocket"],
+    ...(options.auth ? { auth: options.auth } : {}),
     reconnectionDelayMax: options.reconnectionDelayMax ?? 30_000,
   });
 
@@ -140,6 +151,11 @@ export function connectRealtime(options: RealtimeOptions): RealtimeConnection {
     const data = payload as RealtimePayload;
     if (typeof data.type !== "string" || !isRealtimeEventName(data.type)) return;
     options.onEvent({ name: data.type, payload: data });
+  });
+  socket.on(STATE_CHANNEL, (payload: unknown) => {
+    const update = payload as Partial<StateUpdate> | null;
+    if (typeof update?.sessionId !== "string" || typeof update.revision !== "number") return;
+    options.onState?.({ sessionId: update.sessionId, revision: update.revision });
   });
 
   return {

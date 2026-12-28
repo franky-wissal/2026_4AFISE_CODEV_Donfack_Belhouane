@@ -1,5 +1,6 @@
-﻿import { Body, Controller, Get, Param, Patch, Post, Query, BadRequestException } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, BadRequestException } from '@nestjs/common';
 import { CreateReservationUseCase } from '@application/use-cases/reservation/create-reservation.use-case';
+import { ConfirmReservationUseCase } from '@application/use-cases/reservation/confirm-reservation.use-case';
 import { CancelReservationUseCase } from '@application/use-cases/reservation/cancel-reservation.use-case';
 import { ListReservationsUseCase } from '@application/use-cases/reservation/list-reservations.use-case';
 import { GetReservationUseCase } from '@application/use-cases/reservation/get-reservation.use-case';
@@ -9,6 +10,7 @@ import type { ReservationStatus } from '@shared/enums';
 export class ReservationController {
   constructor(
     private readonly createReservationUseCase: CreateReservationUseCase,
+    private readonly confirmReservationUseCase: ConfirmReservationUseCase,
     private readonly cancelReservationUseCase: CancelReservationUseCase,
     private readonly listReservationsUseCase: ListReservationsUseCase,
     private readonly getReservationUseCase: GetReservationUseCase,
@@ -46,6 +48,9 @@ export class ReservationController {
     if (body.status === 'CANCELLED') {
       return this.cancelReservationUseCase.execute({ id });
     }
-    throw new BadRequestException('Only status=CANCELLED is supported by PATCH /reservations/:id for now');
+    if (body.status === 'CONFIRMED') {
+      return this.confirmReservationUseCase.execute({ id });
+    }
+    throw new BadRequestException('Only status=CONFIRMED or CANCELLED is supported by PATCH /reservations/:id for now');
   }
 }

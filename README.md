@@ -12,9 +12,9 @@ Vous incarnez la directrice d'un hôtel : accueil et installation des clients, m
 
 | Composant | État |
 |---|---|
-| **Backend** (`backend/`) | API REST NestJS + Prisma/PostgreSQL sous `/api`, organisée en Clean Architecture et alignée sur [`docs/api-contracts.md`](docs/api-contracts.md). Documentation Swagger sur `/api/docs`. Tests Jest au vert en CI. |
-| **Frontend** (`frontend/`) | Jeu jouable en **mode démo local** (Next.js 14, React 18, Phaser 3, Tailwind) : simulation propre, sauvegarde dans le navigateur, lecture des données de l'API et client WebSocket. Pas besoin du backend pour jouer. |
-| **Intégration frontend ↔ backend** | Partiellement réalisée (M3) : lecture API + réception d'événements WebSocket. Restent à brancher l'authentification (INT-05), la gateway WebSocket backend et les formulaires d'écriture reliés à l'API (M4). |
+| **Backend** (`backend/`) | API REST NestJS + Prisma/PostgreSQL sous `/api`, organisée en Clean Architecture et alignée sur [`docs/api-contracts.md`](docs/api-contracts.md) : comptes, parties en ligne, gestion de l'hôtel, temps réel (Socket.IO). Documentation Swagger sur `/api/docs`. Tests Jest au vert en CI. |
+| **Frontend** (`frontend/`) | Jeu 2D (Next.js 14, React 18, Phaser 3, Tailwind) jouable **en ligne** avec un compte, ou en **mode démo local** sans backend. |
+| **Intégration frontend ↔ backend** | Réalisée : chaque action d'une partie en ligne est rejouée par le backend avec le même moteur de règles (`shared/sim/`), puis enregistrée dans PostgreSQL. Voir [`docs/architecture.md`](docs/architecture.md) §6.1. |
 | **CI / Docker** | GitHub Actions : typecheck, tests backend et frontend, build des images Docker. Configuration `docker-compose.yml` prête à l'emploi (build depuis la racine). |
 | **Suivi** | Jalons et issues sur les [Milestones GitHub](https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane/milestones). Le dossier `milestones/` est un historique. |
 
@@ -68,17 +68,17 @@ npm run dev                         # http://localhost:3000
 
 `ZQSD` / `WASD` / flèches : se déplacer · `E` : interagir / continuer · `T` : accélérer le temps · `Échap` : pause / fermer.
 
-Au comptoir : accueillir les clients, remettre les clés, accompagner puis répondre à leurs demandes. Dans les chambres : ménage puis inspection. Au bureau : **planning du personnel** pour recruter, **ordinateur** pour commander travaux (nouvelles chambres, restaurant, étage, décoration) et fournitures. Le soir : cuisinez au fourneau, prenez le plat au passe et servez en salle. Toutes les règles et valeurs sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall) et dans `frontend/features/game/sim/rules.ts`.
+Au comptoir : accueillir les clients, remettre les clés, accompagner puis répondre à leurs demandes. Dans les chambres : ménage puis inspection. Au bureau : **planning du personnel** pour recruter, **ordinateur** pour commander travaux (nouvelles chambres, restaurant, étage, décoration) et fournitures. Le soir : cuisinez au fourneau, prenez le plat au passe et servez en salle. Toutes les règles et valeurs sont dans le **carnet des règles** (menu pause ou tableau d'affichage du hall) et dans `shared/sim/rules.ts`.
 
-La partie est **locale** (bannière « Mode démo ») : argent, réputation et niveau sont gérés par le moteur local et sauvegardés dans le navigateur.
+**Partie en ligne** : sur l'écran titre, « Se connecter pour jouer en ligne » (le backend doit être démarré). La partie est enregistrée par le serveur et se reprend sur un autre appareil. **Mode démo** : sans compte, la partie est sauvegardée dans le navigateur seulement ; elle n'est pas transférée vers un compte.
 
 ## Structure du dépôt
 
 | Chemin | Contenu |
 |---|---|
 | `backend/` | API NestJS en Clean Architecture (`domain`, `application`, `infrastructure`, `presentation`), Prisma, tests Jest. Voir [`backend/README.md`](backend/README.md) |
-| `frontend/` | Le jeu : Next.js 14, React 18, Phaser 3, Tailwind, moteur de simulation local, client API/WebSocket, tests Vitest et Playwright. Voir [`frontend/README.md`](frontend/README.md) |
-| `shared/` | Types, enums, DTO et schémas de validation partagés : source unique des contrats TypeScript |
+| `frontend/` | Le jeu : Next.js 14, React 18, Phaser 3, Tailwind, client API/WebSocket, tests Vitest et Playwright. Voir [`frontend/README.md`](frontend/README.md) |
+| `shared/` | Types, enums, DTO, schémas de validation et **moteur de règles du jeu** (`shared/sim/`) communs au frontend et au backend |
 | `docs/` | Architecture, modèle de domaine, contrat d'API, workflow Git, stratégie de test, responsabilités, collaboration IA |
 | `.assistant/` | Skills et agents IA du projet. Voir [`.assistant/README.md`](.assistant/README.md) |
 | `.github/` | CI (tests backend/frontend, build Docker), modèles de PR et d'issues |
@@ -129,7 +129,7 @@ Le détail, avec lint, format et Docker, est dans le skill [`run-checks`](.assis
 ## Règles d'architecture
 
 - Un seul dépôt et une seule base de données : jamais de second dépôt ni de base indépendante.
-- La logique métier vit dans `backend/src/domain` et `backend/src/application`, jamais dans React ou Phaser.
+- La logique métier vit dans `shared/sim` (règles du jeu), `backend/src/domain` et `backend/src/application`, jamais dans React ou Phaser.
 - Prisma est le seul ORM et `backend/prisma/schema.prisma` est la source de vérité de la base.
 - Les types communs viennent de `shared/` : jamais de redéfinition locale.
 - Le contrat d'API ([`docs/api-contracts.md`](docs/api-contracts.md)) ne change qu'avec l'accord des deux membres.

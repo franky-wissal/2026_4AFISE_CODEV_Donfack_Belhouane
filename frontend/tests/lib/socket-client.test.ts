@@ -11,6 +11,7 @@ import {
   isRealtimeEventName,
   REALTIME_EVENTS,
   REALTIME_CHANNEL,
+  STATE_CHANNEL,
   type RealtimeEvent,
   type RealtimeStatus,
 } from "@/lib/realtime/socket-client";
@@ -121,6 +122,26 @@ describe("connectRealtime (real Socket.IO server)", () => {
     expect(connection.status()).toBe("connecting");
     connection.disconnect();
     expect(statuses).toEqual(["connecting", "offline"]);
+  });
+});
+
+describe("player link", () => {
+  it("sends its credentials and reports the games saved elsewhere", async () => {
+    const auth = { token: "t", clientId: "c" };
+    const received = new Promise((resolve) =>
+      io.on("connection", (socket) => {
+        resolve(socket.handshake.auth);
+        socket.emit(STATE_CHANNEL, null);
+        socket.emit(STATE_CHANNEL, { sessionId: "s1" });
+        socket.emit(STATE_CHANNEL, { sessionId: "s1", revision: 4, day: 2, minute: 500 });
+      }),
+    );
+    const onState = vi.fn();
+    const connection = connectRealtime({ url, auth, onEvent: () => {}, onState });
+    expect(await received).toEqual(auth);
+    await until(() => onState.mock.calls.length > 0);
+    expect(onState.mock.calls).toEqual([[{ sessionId: "s1", revision: 4 }]]);
+    connection.disconnect();
   });
 });
 

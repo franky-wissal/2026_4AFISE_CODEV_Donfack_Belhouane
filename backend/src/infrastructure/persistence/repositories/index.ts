@@ -10,3 +10,6 @@ export * from './financial-transaction.repository.impl';
 export * from './hotel-day.repository.impl';
 export * from './game-session.repository.impl';
 export * from './game-state.repository.impl';
+export * from './player.repository.impl';
+export * from './construction.repository.impl';
+export * from './game-save.repository.impl';

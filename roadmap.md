@@ -25,14 +25,15 @@ HOTEL EMPIRE est une application monolithique logique (un seul repo, une seule b
 |-----------|-------|--------|----------------------|
 | M0 | Repository Audit and Requirements | ✅ Completed | fondation docs |
 | M1 | Common Architecture and Domain Model | ✅ Completed | `shared/`, `schema.prisma`, migrations |
-| M2 | Backend and Hotel Operations | ✅ Completed | 18 use cases, 15 contrôleurs, tests >80% |
-| M3 | Frontend and 2D Environment | 🔄 In Progress | Phaser scènes créées, composants React à finir |
-| M4 | Simulation and Integration | ⏳ Planned | non démarré |
-| M5 | Gamification and Scoring | ⏳ Planned | non démarré |
-| M6 | Testing and Quality Assurance | ⏳ Planned | non démarré |
-| M7 | Docker, Report and Final Delivery | ⏳ Planned (partiel) | `docker-compose.yml` existe, rapport à écrire |
+| M2 | Backend and Hotel Operations | ✅ Completed | fermé le 16/12 ; corrections du backend le 28/12 (`a61b65d`) |
+| M3 | Frontend and 2D Environment | ✅ Completed | jeu 2D (PR #19, #21), données API (`bf525c9`) |
+| M4 | Simulation and Integration | ✅ Livré le 28/12 | `0436b59`, `a61b65d`, `0418f50` : moteur partagé, comptes, parties en ligne, Socket.IO |
+| M5 | Gamification and Scoring | ✅ Livré dans le jeu | score, niveaux, étoiles, faillite (`shared/sim/rules.ts`) |
+| M6 | Testing and Quality Assurance | ✅ Livré | Jest, Vitest, Playwright ; E2E lancés en local, pas en CI |
+| M7 | Docker, Report and Final Delivery | 🔄 Partiel | Docker et rapport livrés ; vidéo et signatures des deux membres manquantes |
 
-**Branche Git courante :** `feature/hotel-operations` (dernier commit poussé : `2a6ee77`)  
+> État au 28/12/2026. Sur GitHub, M4 à M7 ont été fermés le 16/12 sans issue rattachée : leur travail se lit dans les commits et PR ci-dessus. Les sections suivantes sont le **plan d'origine** (statuts et cases non mis à jour).
+
 **Remote :** `origin` → `https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane.git`
 
 ---

@@ -1,6 +1,8 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { IHotelDayRepository } from '@domain/repositories/i-hotel-day.repository';
 import { IFinancialTransactionRepository } from '@domain/repositories/i-financial-transaction.repository';
+import { IRoomRepository } from '@domain/repositories/i-room.repository';
+import { IReservationRepository } from '@domain/repositories/i-reservation.repository';
 import { createHotelDay } from '@domain/entities/hotel-day.entity';
 
 export interface DailyCloseRequest {
@@ -13,6 +15,8 @@ export class DailyCloseUseCase {
   constructor(
     private readonly hotelDayRepository: IHotelDayRepository,
     private readonly transactionRepository: IFinancialTransactionRepository,
+    private readonly roomRepository: IRoomRepository,
+    private readonly reservationRepository: IReservationRepository,
   ) {}
 
   async execute(request: DailyCloseRequest) {
@@ -34,13 +38,19 @@ export class DailyCloseUseCase {
       .filter(t => t.type === 'EXPENSE')
       .reduce((sum, t) => sum + t.amount, 0);
 
+    const rooms = await this.roomRepository.findByHotelId(request.hotelId);
+    const occupied = rooms.filter((r) => r.status === 'OCCUPIED').length;
+    const guestCount = (await this.reservationRepository.findByHotelId(request.hotelId))
+      .filter((r) => r.status === 'CHECKED_IN')
+      .reduce((sum, r) => sum + r.guestCount, 0);
+
     const day = createHotelDay({
       hotelId: request.hotelId,
       date: request.date,
       revenue,
       expense,
-      occupancyRate: 0,
-      guestCount: 0,
+      occupancyRate: rooms.length === 0 ? 0 : Math.round((occupied / rooms.length) * 100),
+      guestCount,
       events: [],
     });
 

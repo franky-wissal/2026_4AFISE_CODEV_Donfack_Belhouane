@@ -1,4 +1,4 @@
-﻿import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { IRoomRepository } from '@domain/repositories/i-room.repository';
 import { IReservationRepository } from '@domain/repositories/i-reservation.repository';
 
@@ -14,7 +14,7 @@ export class DeleteRoomUseCase {
     if (!room) throw new NotFoundException(`Room ${id} not found`);
 
     const reservations = await this.reservationRepository.findByRoomId(id);
-    const hasActive = reservations.some((r) => r.status === 'PENDING' || r.status === 'CHECKED_IN');
+    const hasActive = reservations.some((r) => r.status === 'PENDING' || r.status === 'CONFIRMED' || r.status === 'CHECKED_IN');
     if (hasActive) {
       throw new ConflictException('Room has active reservations');
     }

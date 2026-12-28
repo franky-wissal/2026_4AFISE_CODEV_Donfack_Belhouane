@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { LoyaltyLevel } from '@shared/enums';
 
@@ -18,7 +19,7 @@ export class Guest {
 
   private validate(): void {
     if (this.satisfactionScore < 0 || this.satisfactionScore > 100) {
-      throw new Error('Satisfaction score must be between 0 and 100');
+      throw new DomainValidationError('Satisfaction score must be between 0 and 100');
     }
   }
 }

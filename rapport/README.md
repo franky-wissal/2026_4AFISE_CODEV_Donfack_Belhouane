@@ -14,9 +14,10 @@ Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 
 1. Règles du jeu (but, boucle, économie/simulation, progression/faillite)
 2. Contrôles et interactions (clavier/souris, interactions en jeu)
-3. Modélisation du domaine (12 entités, processus métier)
+3. Modélisation du domaine (14 entités, processus métier, architecture et intégration)
 4. Système de score (points, niveaux, étoiles, défaite)
-5. Éléments de co-développement IA (outil, règles, processus, traçabilité PR/commits/CI)
+5. Éléments de co-développement IA (outils, règles, processus, traçabilité PR/commits/CI)
+6. État des fonctionnalités (terminé, partiel, non réalisé), tests et résultats
 
 > **Avant le rendu :** remplacer le placeholder `[À RENSEIGNER — URI de la vidéo]` en tête de `rapport-final.md` puis régénérer le PDF (le PDF contient aussi le placeholder).
 

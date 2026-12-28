@@ -109,7 +109,7 @@ Every entity has an `id: EntityId` primary key.
 |-----------|------|----------|-------------|
 | id | EntityId | Yes | Primary key |
 | hotelId | EntityId | Yes | FK → Hotel |
-| roomId | EntityId | Yes | FK → Room |
+| roomId | EntityId | No | FK → Room; null until a room is assigned |
 | guestId | EntityId | Yes | FK → Guest |
 | checkInDate | DateTime | Yes | Check-in date/time |
 | checkOutDate | DateTime | Yes | Check-out date/time |
@@ -339,7 +339,12 @@ Every entity has an `id: EntityId` primary key.
 | currentTime | DateTime | Yes | Current simulation time |
 | isPaused | boolean | Yes | Whether the simulation is paused |
 | speedMultiplier | number | Yes | Time speed multiplier (1.0 = real-time) |
-| lastTickAt | DateTime | Yes | Timestamp of the last simulation tick |
+| lastTickAt | DateTime | Yes | Timestamp of the last save |
+| revision | number | Yes | Grows with each accepted batch of commands (optimistic lock) |
+| snapshot | string | No | Full state of the rules engine (JSON text, `shared/sim/types.ts`) |
+| checksum | string | No | Checksum of the snapshot |
+| lastBatchId | EntityId | No | Last batch applied (a retry is applied once) |
+| client | JSON | No | Interface data (position, mission, speed) |
 | createdAt | DateTime | Yes | Creation timestamp |
 | updatedAt | DateTime | Yes | Last update timestamp |
 
@@ -350,7 +355,19 @@ Every entity has an `id: EntityId` primary key.
 - Only one `GameState` per hotel at a time (unique constraint on hotelId).
 - `speedMultiplier` must be > 0.
 - `currentDay` must be >= 1.
-- The simulation tick advances `currentTime` based on `speedMultiplier` and increments `currentDay` when a simulated day passes.
+- Time only advances through the commands replayed by the backend (`docs/architecture.md` §6.1).
+
+---
+
+### 2.14 Player
+
+`id`, `username` (unique, lower case), `passwordHash` (bcrypt), `createdAt`. `GameSession.playerId` is the id of a player; one active session per player.
+
+---
+
+### 2.15 Construction
+
+`id`, `hotelId`, `itemId` (catalogue id, unique per hotel), `label`, `kind`, `cost` (cents), `status` (`IN_PROGRESS` | `COMPLETED`), `readyDay`, `createdAt`, `updatedAt`. Written by the game only.
 
 ---
 
@@ -401,7 +418,7 @@ CHECKED_IN → CHECKED_OUT (check-out)
 
 ### EmployeeRole
 ```
-RECEPTIONIST, HOUSEKEEPER, MAINTENANCE, CHEF, WAITER, MANAGER
+RECEPTIONIST, HOUSEKEEPER, MAINTENANCE, CHEF, WAITER, BELLHOP, MANAGER
 ```
 
 ### TaskType

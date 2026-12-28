@@ -22,10 +22,10 @@ Développer le rendu 2D top-down de l'hôtel avec Phaser 3 : scènes, objets de 
 ## Livrables attendus
 - Carte 2D de l'hôtel avec toutes les zones (réception, chambres, restaurant, housekeeping, maintenance, staff)
 - Indicateur visuel des statuts de chambres par couleur
-- Intégration avec le client API (`frontend/lib/api/`) ; le WebSocket arrivera avec la liaison backend (M4)
+- Intégration avec le client API (`frontend/lib/api/`) ; le temps réel passe par `frontend/lib/realtime/`
 - Tests de scènes Phaser (> 80% coverage)
 
 ## Limites
-- Phaser est une vue uniquement : les règles du jeu sont dans `frontend/features/game/sim/`, jamais dans les scènes
+- Phaser est une vue uniquement : les règles du jeu sont dans `shared/sim/`, jamais dans les scènes
 - Les types viennent de `shared/` (ne jamais redefinir)
 - Toute modification des contrats API nécessite l'accord des deux développeurs

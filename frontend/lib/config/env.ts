@@ -19,10 +19,9 @@ export interface PublicEnv {
   apiMocking: "enabled" | "disabled";
   /**
    * Socket.IO server origin for real-time events (e.g. http://localhost:3001),
-   * or null when NEXT_PUBLIC_WS_URL is not set: real-time is then off, so the
-   * browser never retries a gateway that the backend does not provide yet.
+   * from NEXT_PUBLIC_WS_URL, else the origin of the REST API (same server).
    */
-  wsUrl: string | null;
+  wsUrl: string;
 }
 
 export interface RawPublicEnv {
@@ -61,8 +60,8 @@ function parseTimeout(value: string | undefined): number {
   return parsed;
 }
 
-function parseWsUrl(value: string | undefined): string | null {
-  if (value === undefined || value.trim() === "") return null;
+function parseWsUrl(value: string | undefined, apiUrl: string): string {
+  if (value === undefined || value.trim() === "") return new URL(apiUrl).origin;
   let url: URL;
   try {
     url = new URL(value.trim());
@@ -78,12 +77,13 @@ function parseWsUrl(value: string | undefined): string | null {
 /** Pure parser, exported for tests. */
 export function parsePublicEnv(raw: RawPublicEnv): PublicEnv {
   const rawUrl = raw.NEXT_PUBLIC_API_URL?.trim();
+  const apiUrl = normaliseApiUrl(rawUrl || DEFAULT_API_URL);
   return {
-    apiUrl: normaliseApiUrl(rawUrl || DEFAULT_API_URL),
+    apiUrl,
     apiUrlConfigured: Boolean(rawUrl),
     apiTimeoutMs: parseTimeout(raw.NEXT_PUBLIC_API_TIMEOUT_MS),
     apiMocking: raw.NEXT_PUBLIC_API_MOCKING === "enabled" ? "enabled" : "disabled",
-    wsUrl: parseWsUrl(raw.NEXT_PUBLIC_WS_URL),
+    wsUrl: parseWsUrl(raw.NEXT_PUBLIC_WS_URL, apiUrl),
   };
 }
 

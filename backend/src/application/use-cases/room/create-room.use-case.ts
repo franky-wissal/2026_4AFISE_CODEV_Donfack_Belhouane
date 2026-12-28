@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { IRoomRepository } from '@domain/repositories/i-room.repository';
 import { createRoom } from '@domain/entities/room.entity';
 
@@ -16,6 +16,10 @@ export class CreateRoomUseCase {
   constructor(private readonly roomRepository: IRoomRepository) {}
 
   async execute(request: CreateRoomRequest) {
+    const siblings = await this.roomRepository.findByHotelId(request.hotelId);
+    if (siblings.some((r) => r.number === request.number && r.floor === request.floor)) {
+      throw new ConflictException(`Room ${request.number} already exists on this floor`);
+    }
     const room = createRoom({
       hotelId: request.hotelId,
       roomTypeId: request.roomTypeId,

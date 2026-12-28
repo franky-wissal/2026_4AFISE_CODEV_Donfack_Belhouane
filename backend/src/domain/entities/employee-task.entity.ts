@@ -1,3 +1,4 @@
+import { DomainValidationError } from '../errors/domain.error';
 import type { EntityId } from '@shared/enums';
 import type { TaskStatus } from '@shared/enums';
 import type { TaskType } from '@shared/enums';
@@ -13,15 +14,7 @@ export class EmployeeTask {
     public completedAt: Date | null,
     public description: string | null,
     public readonly createdAt: Date,
-  ) {
-    this.validate();
-  }
-
-  private validate(): void {
-    if (this.completedAt && this.completedAt < this.dueDate) {
-      throw new Error('Task cannot be completed before due date');
-    }
-  }
+  ) {}
 
   complete(): void {
     this.status = 'COMPLETED';
@@ -50,6 +43,10 @@ export interface EmployeeTaskProps {
 }
 
 export function createEmployeeTask(props: EmployeeTaskProps): EmployeeTask {
+  // Checked at creation only: a task finished early must stay readable.
+  if (props.completedAt && props.completedAt < props.dueDate) {
+    throw new DomainValidationError('Task cannot be completed before due date');
+  }
   return new EmployeeTask(
     props.id ?? crypto.randomUUID(),
     props.employeeId,
