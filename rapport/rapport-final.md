@@ -4,7 +4,7 @@
 - **Équipe :** Donfack (Développeur 1 — Backend) · Belhouane (Développeur 2 — Frontend / Jeu)
 - **Dépôt :** https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane (dépôt unique, version finale : branche `main` ; la release `v1.0-rendu` est antérieure à l'intégration)
 - **Stack :** Next.js 14 / React 18 / Phaser 3 / Tailwind CSS · NestJS 10 / Prisma 5 / PostgreSQL 15 · Docker Compose · GitHub Actions (CI)
-- **État livré :** le jeu est jouable **en ligne** avec un compte : chaque action est rejouée et enregistrée par le backend, puis stockée dans PostgreSQL. Il reste jouable sans backend, en mode démo local. Le détail de ce qui est terminé, partiel ou non réalisé est au §6.
+- **État livré :** le jeu est jouable **en ligne** avec un compte : chaque action est rejouée et enregistrée par le backend, puis stockée dans PostgreSQL. Il reste jouable sans backend, en mode démo local. L'état des fonctionnalités et les tests sont détaillés au §6.
 
 ---
 
@@ -97,24 +97,21 @@ Le score récompense la qualité de service et pénalise les échecs (valeurs de
 
 ## 5. Éléments de co-développement IA
 
-- **Outils** (assistants IA en CLI, pour l'analyse, le code, les tests et la documentation) : **OpenCode** côté backend, CI et documentation initiale ; **Claude Code** côté frontend et jeu, puis pour l'intégration du 28/12/2026. L'usage de Claude Code est un écart à la consigne du sujet, déclaré ici.
+- **Outils** (assistants IA en CLI, pour l'analyse, le code, les tests et la documentation) : **OpenCode** côté backend, CI et documentation initiale ; **Claude Code** côté frontend et jeu, puis pour l'intégration finale. L'usage de Claude Code est un écart à la consigne du sujet, déclaré ici.
 - **Règles humaines** (cf. `AGENTS.md`) : besoin formulé par un membre de l'équipe, revue du diff avant commit, aucune action git destructive sans accord, aucun secret committé, logique métier maintenue en `domain/application`, contrats partagés modifiés uniquement avec accord des deux membres.
 - **Processus visé** : besoin → proposition/implémentation assistée → revue humaine → vérifications (tests/build locaux + CI GitHub) → PR vers `develop`/`main` → merge après validation. Les PR mergées et la CI en sont la trace ; aucune revue croisée n'est enregistrée sur GitHub.
 - **Traçabilité réelle (exemples vérifiables)** : PR #14 (mise au vert build/tests/migration/CI), #15/#17/#18 (Docker monorepo, scène de jeu), #19/#21 (jeu jouable M3.1→M3.10), #23 (alignement backend/contrat API), #24–#27 (workflow milestones/skills/READMEs), commit `bf525c9` (données API + WebSocket + couverture 80 % + tests scènes, CI develop verte), PR #29–#34 (nettoyage, README final, licence, release). L'intégration frontend/backend a été poussée directement sur `develop`, puis livrée sur `main` par PR. Détail factuel dans `docs/ai-collaboration.md`.
 - **Encadrement dans le dépôt** : `AGENTS.md`, `.assistant/skills/` (repo-sync, run-checks, api-contract-check, finish-task, etc.), workflows `.github/workflows/ci.yml` et `docker.yml`.
-- **Limites assumées** : les 4 fiches de décision d'architecture prévues ne sont pas rédigées (justifications dans `docs/architecture.md` §2) ; l'intégration du 28/12/2026 (contrat d'API, `shared/`, schéma Prisma) reste à relire par les deux membres ; seules les traces vérifiables (commits/PR/CI) sont citées.
+- **Limites assumées** : les 4 fiches de décision d'architecture prévues ne sont pas rédigées (justifications dans `docs/architecture.md` §2) ; l'intégration finale (contrat d'API, `shared/`, schéma Prisma) reste à relire par les deux membres ; seules les traces vérifiables (commits/PR/CI) sont citées.
 
 ## 6. État des fonctionnalités et tests
 
-| État | Fonctionnalités |
-|---|---|
-| **Terminé** | Jeu 2D complet (accueil, séjour, ménage, personnel, travaux, restaurant, étage, score, faillite) ; comptes ; partie en ligne, sauvegarde et reprise sur un autre appareil ; enregistrement en base des chambres, clients, réservations, personnel, finances, travaux et journées ; temps réel ; onglet « Serveur » du terminal ; Docker Compose |
-| **Partiel** | API de gestion directe (hôtels sans partie) : utilisable par REST, sans écran dédié ; événements `reservation.created` et `task.assigned` connus du client mais jamais émis ; Suites sans décor propre (même aspect que les Standard) |
-| **Non réalisé** | Route des types de chambre ; transfert d'une partie démo vers un compte ; mot de passe oublié ; classement ou multijoueur ; vidéo de démonstration |
+- **Terminé** : Jeu 2D complet (accueil, séjour, ménage, personnel, travaux, restaurant, étage, score, faillite) ; comptes ; partie en ligne, sauvegarde et reprise sur un autre appareil ; enregistrement en base des chambres, clients, réservations, personnel, finances, travaux et journées ; temps réel ; onglet « Serveur » du terminal ; Docker Compose.
+- **Partiel** : API de gestion directe (hôtels sans partie) : utilisable par REST, sans écran dédié ; événements `reservation.created` et `task.assigned` connus du client mais jamais émis ; Suites sans décor propre (même aspect que les Standard).
 
 **Corrections notables :** le backend ne démarrait pas (alias de compilation et injection de dépendances) alors que ses tests unitaires passaient ; l'authentification acceptait tout ; le score, la satisfaction et l'occupation renvoyés étaient des valeurs fixes ; deux réservations pouvaient se chevaucher ; une réservation ne pouvait pas être confirmée.
 
-**Tests exécutés le 28/12/2026 (poste local, Windows) :**
+**Tests exécutés (poste local, Windows) :**
 
 | Vérification | Résultat |
 |---|---|

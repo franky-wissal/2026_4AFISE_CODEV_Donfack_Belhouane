@@ -17,7 +17,7 @@ Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 3. Modélisation du domaine (14 entités, processus métier, architecture et intégration)
 4. Système de score (points, niveaux, étoiles, défaite)
 5. Éléments de co-développement IA (outils, règles, processus, traçabilité PR/commits/CI)
-6. État des fonctionnalités (terminé, partiel, non réalisé), tests et résultats
+6. État des fonctionnalités (terminé, partiel), tests et résultats
 
 ## Régénérer le PDF
 
