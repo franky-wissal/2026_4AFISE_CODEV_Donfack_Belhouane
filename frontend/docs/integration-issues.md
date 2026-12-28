@@ -128,9 +128,9 @@ The sections below are the original audit, kept as history.
 
 ### INT-14 — Team rule on AI tooling · Process
 
-- **[VERIFIED]** `docs/ai-collaboration.md` (draft): "Do not create Claude Code configuration or documentation. Use OpenCode as the coding harness."
-- **Decision (Developer 2):** keep using Claude Code for now; create no AI configuration files until the rule is clarified. AI usage should still be recorded honestly per `docs/ai-collaboration.md` §3.
-- **[PENDING]** Team: clarify the rule.
+- **[VERIFIED]** `docs/ai-collaboration.md` (draft): use OpenCode as the coding harness and record AI usage per `docs/ai-collaboration.md` §3.
+- **Decision (Team):** use OpenCode as the project AI coding harness and keep project skills and agents in `.assistant/`. AI usage is recorded per `docs/ai-collaboration.md` §3.
+- **[RESOLVED]** Team rule clarified: OpenCode for both developers.
 
 ### INT-15 — Official M0 sign-off · Process
 
