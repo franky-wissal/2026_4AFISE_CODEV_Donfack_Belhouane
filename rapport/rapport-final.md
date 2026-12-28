@@ -1,7 +1,5 @@
 # HOTEL EMPIRE — Rapport final (CODEV 4AFISE)
 
-> **Vidéo de démonstration (90–120 s, audio des 2 membres) :** [À RENSEIGNER — URI de la vidéo]
-
 - **Projet :** HOTEL EMPIRE — Smart Hospitality Manager (serious game 2D de gestion hôtelière)
 - **Équipe :** Donfack (Développeur 1 — Backend) · Belhouane (Développeur 2 — Frontend / Jeu)
 - **Dépôt :** https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane (dépôt unique, version finale : branche `main` ; la release `v1.0-rendu` est antérieure à l'intégration)
@@ -112,7 +110,7 @@ Le score récompense la qualité de service et pénalise les échecs (valeurs de
 |---|---|
 | **Terminé** | Jeu 2D complet (accueil, séjour, ménage, personnel, travaux, restaurant, étage, score, faillite) ; comptes ; partie en ligne, sauvegarde et reprise sur un autre appareil ; enregistrement en base des chambres, clients, réservations, personnel, finances, travaux et journées ; temps réel ; onglet « Serveur » du terminal ; Docker Compose |
 | **Partiel** | API de gestion directe (hôtels sans partie) : utilisable par REST, sans écran dédié ; événements `reservation.created` et `task.assigned` connus du client mais jamais émis ; Suites sans décor propre (même aspect que les Standard) |
-| **Non réalisé** | Route des types de chambre ; transfert d'une partie démo vers un compte ; mot de passe oublié ; classement ou multijoueur ; vidéo de démonstration (URI à renseigner) |
+| **Non réalisé** | Route des types de chambre ; transfert d'une partie démo vers un compte ; mot de passe oublié ; classement ou multijoueur ; vidéo de démonstration |
 
 **Corrections notables :** le backend ne démarrait pas (alias de compilation et injection de dépendances) alors que ses tests unitaires passaient ; l'authentification acceptait tout ; le score, la satisfaction et l'occupation renvoyés étaient des valeurs fixes ; deux réservations pouvaient se chevaucher ; une réservation ne pouvait pas être confirmée.
 
