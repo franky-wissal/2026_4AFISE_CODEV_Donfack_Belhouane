@@ -15,7 +15,7 @@ Coordonner les deux développeurs (Backend et Frontend), gérer les branches, le
   - Correctifs → `fix/<numéro>-<tâche>`
 - Faire respecter les limites : au plus **2 milestones ouverts** et au plus **2 issues en cours** (une par binôme)
 - Vérifier que `develop` est régulièrement pullé dans les branches de tâche
-- Coordonner les modifications sur les contrats partagés (`shared/`, `prisma/schema.prisma`, `docs/api-contracts.md`)
+- Coordonner les modifications sur les contrats partagés (`shared/`, `backend/prisma/schema.prisma`, `docs/api-contracts.md`)
 - Préparer les merges `develop` → `main` quand un jalon est complété
 - Taguer les releases (ex: `v1.0.0-m2`)
 

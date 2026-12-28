@@ -22,7 +22,7 @@ description: Processus de collaboration humain-IA du projet : 8 étapes, règles
 - L'IA ne prend pas de décision sans validation humaine
 - Aucun secret (token, mot de passe) ne doit être généré ou stocké par l'IA
 - Les types partagés viennent de `shared/` (pas de redéfinition locale)
-- Une PR est requise pour toute modification des contrats partagés (`shared/`, `prisma/schema.prisma`, `docs/api-contracts.md`)
+- Une PR est requise pour toute modification des contrats partagés (`shared/`, `backend/prisma/schema.prisma`, `docs/api-contracts.md`)
 
 ## Agents IA utilisés
 - **Backend Developer Agent** – générer le code NestJS (domain, application, infrastructure, presentation)

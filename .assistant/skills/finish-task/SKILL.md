@@ -13,7 +13,7 @@ Fait le lien entre `create-milestone` (qui démarre une tâche) et `close-milest
 - Ne jamais réécrire l'historique (`rebase` d'une branche déjà poussée, `push --force`, `reset --hard`).
 - Ne fusionner qu'avec une CI au vert **et** l'accord de l'utilisateur.
 - Ne supprimer la branche qu'après avoir vérifié que la fusion dans `develop` est réussie.
-- Commits et PR au nom de l'utilisateur uniquement, sans ligne `Co-Authored-By` ni mention d'outil d'assistance.
+- Commits et PR au nom de l'utilisateur uniquement, sans ligne `Co-Authored-By`. L'usage d'un assistant IA est noté dans `docs/ai-collaboration.md`.
 - Ne pas fermer l'issue ici : c'est `close-milestone` qui ferme les issues, après vérification.
 
 ## Étape 0 : contexte

@@ -1,5 +1,7 @@
 # M3 – Frontend and 2D Environment
 
+> **Document historique** : plan d'origine du jalon, statut et cases non mis à jour. État au 28/12/2026 : [`roadmap.md`](../../roadmap.md), §2.
+
 **Version:** 1.1  
 **Status:** In Progress
 

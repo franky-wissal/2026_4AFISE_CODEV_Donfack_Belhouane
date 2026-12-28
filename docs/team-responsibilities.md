@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** Software Architect (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 > **ONE project, ONE repository, ONE architecture, ONE database.**  
 > Both developers share responsibility for the whole application succeeding.
@@ -16,7 +16,7 @@
 - **Backend** (NestJS): controllers, services, exception filters, middleware
 - **Domain model:** entities, value objects, business rules in `backend/src/domain`
 - **Application layer:** use cases in `backend/src/application` (reservations, check-in/check-out, daily cycle, finances)
-- **Database:** PostgreSQL, Prisma schema (`prisma/schema.prisma`), migrations, repository implementations in `backend/src/infrastructure`
+- **Database:** PostgreSQL, Prisma schema (`backend/prisma/schema.prisma`), migrations, repository implementations in `backend/src/infrastructure`
 - **Hotel operations:** room management, reservation lifecycle, employee management, housekeeping, maintenance, restaurant services, financial transactions
 - **Business rules:** room status transitions, reservation lifecycle, financial rules, satisfaction/reputation calculations
 - **API implementation:** implementing the contracts in `docs/api-contracts.md`
@@ -24,7 +24,7 @@
 
 ### Deliverables
 - `backend/` fully implemented and tested
-- `prisma/schema.prisma` (shared with Developer 2 via API contracts)
+- `backend/prisma/schema.prisma` (shared with Developer 2 via API contracts)
 - `shared/entities.ts`, `shared/enums.ts` (domain types)
 - Domain test suite with >80% coverage
 
@@ -68,8 +68,8 @@
 ## 4. Collaboration Rules
 
 1. **Do not overwrite another developer's files.** Respect file ownership.
-2. **Communicate before modifying shared contracts.** `docs/api-contracts.md`, `docs/domain-model.md`, `shared/`, `prisma/schema.prisma`.
-3. **Pull `develop** regularly (at least daily) to avoid divergence.
+2. **Communicate before modifying shared contracts.** `docs/api-contracts.md`, `docs/domain-model.md`, `shared/`, `backend/prisma/schema.prisma`.
+3. **Pull `develop`** regularly (at least daily) to avoid divergence.
 4. **Use Pull Requests** for all integration; review each other's code.
 5. **No destructive Git operations** without human approval.
 6. **If a shared type or contract changes,** both developers must update their code accordingly.

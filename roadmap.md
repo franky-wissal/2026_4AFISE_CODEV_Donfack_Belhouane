@@ -387,5 +387,5 @@ Les milestones, issues et branches se gèrent **directement sur GitHub** (onglet
 
 ---
 
-**Document maintenu par :** Chef de projet technique  
-**Dernière mise à jour :** À compléter à chaque changement de statut de milestone
+**Document maintenu par :** Équipe HOTEL EMPIRE  
+**Dernière mise à jour :** 2026-12-28 (§2)
