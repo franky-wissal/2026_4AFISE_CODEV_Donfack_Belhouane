@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** QA Engineer (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 ---
 
@@ -52,7 +52,7 @@
 
 - Full game flows: create reservation → check-in → manage room → check-out → daily close → score update
 - Cross-cutting: frontend + backend + database
-- Location: `tests/e2e/`
+- Location: `frontend/tests/e2e/` (`online.spec.ts` covers frontend + backend + database). `tests/e2e/` only holds drafts
 - Runner: Playwright
 - Both developers contribute
 
@@ -67,10 +67,10 @@
 
 ## 3. Test Environment
 
-- **Database:** Test PostgreSQL instance (Docker service `db-test`)
-- **Environment variables:** `.env.test` (never committed)
-- **Test data:** Seed fixtures in `tests/fixtures/`
-- **CI:** Tests run on every push and PR (GitHub Actions recommended)
+- **Database:** a PostgreSQL database reserved for tests, given by `DATABASE_URL` (a service container in CI)
+- **Environment variables:** passed on the command line or in `backend/.env` (never committed)
+- **Test data:** built by the tests themselves; sample data in `tests/fixtures/`
+- **CI:** GitHub Actions runs the Jest and Vitest suites and builds the Docker images. Playwright runs locally only
 
 ---
 
@@ -79,17 +79,17 @@
 ```
 backend/tests/
   domain/          # pure domain tests
+  application/     # use case tests
   integration/     # API + DB integration tests
-  repositories/    # repository adapter tests
 
 frontend/tests/
-  components/      # React component tests
-  phaser/          # Phaser scene tests
-  lib/             # API client tests
+  game/            # rules, store, React UI and Phaser scene tests
+  lib/             # API and Socket.IO client tests
+  e2e/             # Playwright E2E tests
 
 tests/
-  e2e/             # Playwright E2E tests
-  fixtures/        # shared test data
+  e2e/             # drafts, not run
+  fixtures/        # sample data
 ```
 
 Test file naming: `*.spec.ts` or `*.test.ts`
@@ -99,13 +99,12 @@ Test file naming: `*.spec.ts` or `*.test.ts`
 ## 5. Test Data & Fixtures
 
 Shared fixtures in `tests/fixtures/`:
-- `hotel.fixture.ts` – sample hotel
-- `room.fixture.ts` – sample rooms by type
-- `guest.fixture.ts` – sample guests
-- `reservation.fixture.ts` – sample reservations
-- `employee.fixture.ts` – sample employees
+- `rooms.json` – sample rooms
+- `guests.json` – sample guests
+- `reservations.json` – sample reservations
+- `employees.json` – sample employees
 
-Both developers use the same fixtures for consistency.
+The current test suites do not load these files.
 
 ---
 
@@ -119,13 +118,15 @@ Both developers use the same fixtures for consistency.
 | Frontend components | >80% |
 | E2E critical paths | 100% of main flows |
 
+These are targets. Only the frontend threshold (80%) is enforced, in `frontend/vitest.config.mts`.
+
 ---
 
 ## 7. When to Run Tests
 
 - **Before every commit:** run relevant unit tests locally
 - **Before every PR:** run full backend + frontend test suite
-- **On every push/PR:** CI runs all tests (unit + integration + E2E)
+- **On every push/PR:** CI runs unit and integration tests. Playwright E2E tests are run locally (`cd frontend && npm run test:e2e`)
 - **Before merging to `develop`:** all tests must pass
 - **Before milestone validation:** full test suite + E2E must pass
 
@@ -152,7 +153,7 @@ A feature is complete only when:
 | E2E | Playwright |
 | Test database | PostgreSQL (Docker) |
 | Coverage | Jest/Vitest coverage reports |
-| CI | GitHub Actions (recommended) |
+| CI | GitHub Actions |
 
 ---
 

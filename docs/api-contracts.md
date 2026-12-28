@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** Backend Developer (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 > **This is the single source of truth for all API contracts.**  
 > The frontend developer consumes these contracts.  

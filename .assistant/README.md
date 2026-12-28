@@ -1,7 +1,7 @@
 # Skills et agents IA du projet
 
 Ce dossier est l'**emplacement unique** des skills et des agents IA du projet.
-Les assistants IA utilisés par les deux binômes le chargent automatiquement à l'ouverture du dépôt. Il n'existe plus d'autre dossier de skills (`skills/` et `.opencode/skills/` ont été regroupés ici).
+`AGENTS.md`, à la racine, renvoie vers ce dossier. Ne pas créer de skills ailleurs.
 
 ## Skills (`skills/<nom>/SKILL.md`)
 

@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-28 (§6.1)  
-**Author:** Senior Software Architect (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 ---
 
@@ -89,7 +89,7 @@ shared/               # Shared TypeScript types, constants, enums, validation sc
 - Repository implementations (adapters) implementing domain interfaces
 - External services (random event generator, notification service)
 - Mappers between domain entities and Prisma models
-- Migrations (`prisma/migrations/`)
+- Migrations (`backend/prisma/migrations/`)
 - Depends on Domain + Application.
 
 **Presentation** (`backend/src/presentation`)
@@ -176,8 +176,8 @@ The client also knows `reservation.created` and `task.assigned`, which the backe
 
 - **Engine:** PostgreSQL (via Docker)
 - **ORM:** Prisma
-- **Schema:** `prisma/schema.prisma` (single source of truth for both developers)
-- **Migrations:** `prisma/migrations/` — version-controlled; applied via `prisma migrate dev` / `prisma migrate deploy`
+- **Schema:** `backend/prisma/schema.prisma` (single source of truth for both developers)
+- **Migrations:** `backend/prisma/migrations/` — version-controlled; applied via `prisma migrate dev` / `prisma migrate deploy`
 - **Persistent game state:** table `gameState` stores the live simulation state (current time, day, paused/speed settings, last tick timestamp) so the game can resume between sessions.
 - No developer may create a separate database or schema.
 
@@ -217,19 +217,20 @@ hotel-empire/
 │   └── nest-cli.json
 ├── frontend/                # Next.js + React + Phaser + Tailwind
 │   ├── app/
-│   ├── components/
+│   ├── features/game/       # game store, UI, saves, server session
 │   ├── phaser/
-│   ├── lib/
+│   ├── lib/                 # API and Socket.IO clients, config
 │   │   └── shared/          # re-exports of shared types
 │   ├── tests/
 │   ├── package.json
-│   ├── next.config.js
+│   ├── next.config.mjs
 │   └── tailwind.config.ts
 ├── shared/                  # Shared TypeScript types, enums, DTOs, validation
 │   ├── entities.ts
 │   ├── enums.ts
 │   ├── dtos.ts
-│   └── validation.ts
+│   ├── validation.ts
+│   └── sim/                 # deterministic game rules engine
 ├── docs/
 │   ├── architecture.md
 │   ├── domain-model.md
@@ -248,13 +249,12 @@ hotel-empire/
 │   ├── M5/
 │   ├── M6/
 │   └── M7/
-├── tests/                   # E2E and shared test fixtures
+├── tests/                   # E2E drafts and shared test fixtures
 ├── rapport/                 # Final project report
 ├── docker-compose.yml
 ├── .env.example
 ├── .gitignore
-├── README.md
-└── package.json (optional root workspace)
+└── README.md
 ```
 
 ---

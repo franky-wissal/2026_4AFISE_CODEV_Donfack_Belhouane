@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** Hotel Domain Expert (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 > **This is the single source of truth for all domain entities.**  
 > Both developers MUST use these definitions. No independent redefinition is permitted.

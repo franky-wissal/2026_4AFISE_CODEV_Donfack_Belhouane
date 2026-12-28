@@ -12,7 +12,7 @@
 ## 1. Outil et cadre
 
 - Outils utilisés, deux assistants IA en ligne de commande, pour l’analyse, le code, la documentation et les vérifications :
-  - **OpenCode** : backend, CI et documentation initiale (usage déclaré par Donfack) ;
+  - **OpenCode** : backend, CI et documentation initiale (usage déclaré par Donfack). Les six documents de `docs/` créés le 02/12 portaient comme auteur un rôle d’agent OpenCode, remplacé le 28/12 par « Équipe HOTEL EMPIRE » ;
   - **Claude Code** : frontend et jeu (Belhouane, décision du 07/12 dans `frontend/docs/integration-issues.md`, INT-14), puis intégration du 28/12.
 - Le sujet recommande OpenCode et n’accepte pas de trace d’un autre harnais. L’usage de Claude Code est donc un **écart à la consigne**, déclaré ici.
 - Règles de pilotage humain (voir `AGENTS.md`) :
@@ -23,7 +23,7 @@
   - les contrats partagés (`shared/`, `docs/api-contracts.md`) ne changent qu’avec accord des deux membres.
 - Encadrement intégré au dépôt : `AGENTS.md` + skills/agents projet dans `.assistant/` (procédures réutilisables : synchronisation, vérifications, contrôle du contrat API, workflow PR/milestone).
 
-## 2. Processus suivi (humain → IA → humain)
+## 2. Processus visé (humain → IA → humain)
 
 Pour chaque tâche :
 
@@ -48,7 +48,7 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 | 2026-12-27 | équipe / branche de nettoyage | Nettoyage dépôt (nommage skills, docker-compose, doc co-dev, cohérence docs) | Assistance OpenCode (analyse du dépôt, patches, vérifications) | branche `chore/repo-cleanup` / PR associée | revue humaine + CI |
 | 2026-12-28 | wiiissalbel-bot | Intégration frontend ↔ backend (comptes, parties en ligne, projection en base, Socket.IO), corrections du backend, tests et rapport | Claude Code : analyse, code, tests et documentation, à la demande de Belhouane | commits du 2026-12-28 sur `develop` | tests locaux + CI ; relecture par les deux membres **à faire** (contrat d'API, `shared/`, schéma Prisma) |
 
-> Remarque : les comptes GitHub (`Ateups` / `wiiissalbel-bot`) correspondent aux comptes utilisés par les deux membres du binôme. L’IA a servi d’assistant ; les décisions et validations restent humaines (revue/merge).
+> Remarque : les comptes GitHub (`Ateups` / `wiiissalbel-bot`) correspondent aux comptes utilisés par les deux membres du binôme. Les fusions ont été faites avec ces comptes ; aucune revue croisée n’est enregistrée sur GitHub (voir §5).
 
 ## 4. Éléments du dépôt qui encadrent le co-développement IA
 
@@ -71,7 +71,7 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 
 ## 6. Limites (état honnête)
 
-- L’intégration frontend ↔ backend a été réalisée directement sur `develop`, sans PR : elle n’a pas encore été relue par le second membre.
+- L’intégration frontend ↔ backend a été poussée directement sur `develop`, puis livrée sur `main` par la PR #39 (28/12). Cette PR et les PR documentaires suivantes (à partir de la #40) ont été fusionnées avec Claude Code à la demande de Belhouane, sans revue du second membre.
 - Les usages IA non capturés dans des commits/PR ne sont pas inventés ici ; seules les traces vérifiables sont listées.
 - Le dossier `.claude/` (skills et agents, 16/12 → 27/12) a été renommé `.assistant/` par la PR #29. Cette PR a aussi remplacé « Claude Code » par « OpenCode » dans plusieurs documents. Les mentions d’origine ont été rétablies le 28/12 d’après l’historique Git, qui n’a pas été modifié.
 - La vidéo de démonstration n’est pas encore référencée dans le rapport.

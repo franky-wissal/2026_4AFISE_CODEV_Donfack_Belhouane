@@ -6,7 +6,7 @@ Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 
 | Fichier | Rôle |
 |---|---|
-| `rapport-final.pdf` | **Rapport à rendre (PDF, 2–3 pages)** — contient l'URI de la vidéo en tête |
+| `rapport-final.pdf` | **Rapport à rendre (PDF, 3 pages)** |
 | `rapport-final.md` | Source Markdown du rapport |
 | `annexes/` | Annexes (captures d'écran, diagrammes) si besoin |
 
@@ -18,8 +18,6 @@ Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 4. Système de score (points, niveaux, étoiles, défaite)
 5. Éléments de co-développement IA (outils, règles, processus, traçabilité PR/commits/CI)
 6. État des fonctionnalités (terminé, partiel, non réalisé), tests et résultats
-
-> **Avant le rendu :** remplacer le placeholder `[À RENSEIGNER — URI de la vidéo]` en tête de `rapport-final.md` puis régénérer le PDF (le PDF contient aussi le placeholder).
 
 ## Régénérer le PDF
 

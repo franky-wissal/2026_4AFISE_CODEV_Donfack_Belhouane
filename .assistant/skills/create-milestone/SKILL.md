@@ -22,7 +22,7 @@ Toutes les commandes utilisent `gh` et `git`. Sous Git Bash (Windows), préfixer
 - Ne rien créer sur GitHub avant d'avoir **toutes** les informations et la **confirmation explicite** de l'utilisateur sur le plan (étape 4).
 - Ne jamais supprimer ni modifier un milestone ou une issue existant.
 - Ne jamais démarrer une 3ᵉ issue en cours (étape 8). Il faut d'abord terminer et fusionner une des deux tâches en cours.
-- Commits : identité de l'utilisateur uniquement, **sans** ligne `Co-Authored-By` ni mention d'outil d'assistance.
+- Commits : identité de l'utilisateur uniquement, sans ligne `Co-Authored-By`. L'usage d'un assistant IA est noté dans `docs/ai-collaboration.md`.
 - Si une vérification échoue, s'arrêter et expliquer. Ne pas contourner.
 
 ## Étape 0 : contexte

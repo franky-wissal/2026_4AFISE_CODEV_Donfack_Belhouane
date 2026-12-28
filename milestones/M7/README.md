@@ -1,5 +1,7 @@
 # M7 – Docker, Report and Final Delivery
 
+> **Document historique** : plan d'origine du jalon, statut et cases non mis à jour. État au 28/12/2026 : [`roadmap.md`](../../roadmap.md), §2.
+
 **Version:** 1.0  
 **Status:** Planned
 

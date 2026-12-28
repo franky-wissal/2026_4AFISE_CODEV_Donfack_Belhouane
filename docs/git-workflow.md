@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Status:** Draft – pending validation by both developers  
-**Last updated:** 2026-12-02  
-**Author:** Software Architect (OpenCode)
+**Last updated:** 2026-12-28  
+**Author:** Équipe HOTEL EMPIRE
 
 > **ONE shared repository.** No developer may create a separate repository or independent database.
 
@@ -13,7 +13,7 @@
 
 - **URL:** https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane
 - **Owner:** franky-wissal
-- **Visibility:** Private (recommended for academic project)
+- **Visibility:** Public
 
 ---
 
@@ -22,7 +22,7 @@
 | Branch | Purpose | Protection | Who works on it |
 |--------|---------|------------|-----------------|
 | `main` | Stable, production-ready code | **Protected** – no direct commits | Merged only via PR |
-| `develop` | Shared integration branch | Protected | Both developers merge feature branches here |
+| `develop` | Shared integration branch | Not protected on GitHub; PR expected by team rule | Both developers merge feature branches here |
 | `feature/be-<issue>-<task>` | Developer 1: one branch per backend issue (domain, DB, operations) | Unprotected | Developer 1 |
 | `feature/fe-<issue>-<task>` | Developer 2: one branch per frontend issue (Phaser, UI) | Unprotected | Developer 2 |
 | `fix/<issue>-<task>` | Bug fixes | Unprotected | Either developer |
@@ -39,7 +39,7 @@
 5. **Never create another repository.** One repo only.
 6. **Never create another independent database.** One shared database only.
 7. **Do not overwrite another developer's files.** Respect file ownership; coordinate on shared files.
-8. **Communicate before modifying shared contracts.** `docs/api-contracts.md`, `docs/domain-model.md`, `shared/` types, `prisma/schema.prisma` are shared — discuss before editing.
+8. **Communicate before modifying shared contracts.** `docs/api-contracts.md`, `docs/domain-model.md`, `shared/` types, `backend/prisma/schema.prisma` are shared — discuss before editing.
 9. **Use Pull Requests for integration.** Feature branch → `develop` via PR.
 10. **Review and test before merging.** PR requires review by the other developer + passing tests.
 11. **No destructive Git operations without human approval.** `git push --force`, `git reset --hard`, `git branch -D` on shared branches require explicit approval.
