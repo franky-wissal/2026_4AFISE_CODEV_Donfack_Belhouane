@@ -3,10 +3,10 @@ import type { SimState } from "../sim/types";
 import type { MissionProgress } from "../state/mission";
 
 /**
- * Local saves (localStorage, demo mode). The save holds the real game state —
+ * Local saves (localStorage, demo mode; online games are saved by the backend,
+ * see net/serverSession.ts). The save holds the real game state —
  * time, money, rooms, guests, reservations, requests, progression — plus the
- * director's position. The format is versioned and plain JSON so it can be
- * sent as is to the backend (M4, `PUT /game-sessions/:id/state`).
+ * director's position. The format is versioned, plain JSON.
  */
 export const SAVE_KEY = "hotel-empire:save:v1";
 /**

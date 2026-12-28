@@ -12,9 +12,9 @@ import { OfficeComputer, PreAssignment, RulesNotebook, StaffBoard } from "./Mana
 import { Stars } from "./Stars";
 
 const SERVER_NOTE: Record<PanelContent["availableIn"], string> = {
-  live: "Partie jouée sur le moteur local. Données du serveur de l'hôtel : onglet [5] Serveur du terminal.",
-  "M3.6": "Mode démo : votre équipe (moteur local). Liaison serveur au jalon M4.",
-  "M3.3": "Liaison avec le serveur de l'hôtel : bientôt disponible.",
+  live: "Données enregistrées par le serveur de l'hôtel : onglet [5] Serveur du terminal.",
+  "M3.6": "Votre équipe. En ligne, elle est enregistrée par le serveur de l'hôtel.",
+  "M3.3": "Données de la partie en cours.",
   M5: "Disponible avec le système de score.",
 };
 

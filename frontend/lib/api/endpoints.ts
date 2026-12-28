@@ -6,8 +6,7 @@
  * that is not in the contract (no invented endpoints). Resource services built
  * on top of this catalogue arrive in M3, once shared types are importable (INT-01).
  *
- * Known gaps, intentionally absent: RoomType endpoint (INT-04), login (INT-05),
- * POST /hotels (INT-13).
+ * Known gaps, intentionally absent: RoomType endpoint (INT-04), POST /hotels (INT-13).
  */
 
 import type { HttpMethod } from "./http-client";
@@ -92,6 +91,19 @@ export const endpoints = {
   },
   scoring: {
     get: endpoint("GET", "/scoring", "4.15"),
+  },
+  auth: {
+    register: endpoint("POST", "/auth/register", "4.16"),
+    login: endpoint("POST", "/auth/login", "4.16"),
+    me: endpoint("GET", "/auth/me", "4.16"),
+  },
+  gameSaves: {
+    create: endpoint("POST", "/game-saves", "4.17"),
+    current: endpoint("GET", "/game-saves/current", "4.17"),
+    play: endpoint("POST", "/game-saves/:id/commands", "4.17"),
+  },
+  constructions: {
+    list: endpoint("GET", "/constructions", "4.18"),
   },
 } as const;
 

@@ -2,8 +2,9 @@
  * Authentication token source.
  *
  * The contract requires `Authorization: Bearer <token>` on mutating endpoints
- * (docs/api-contracts.md §3), but no login endpoint exists yet (INT-05).
- * The token is therefore held in memory only and set at runtime.
+ * (docs/api-contracts.md §3). It comes from POST /auth/login or /auth/register
+ * and is set at runtime by features/game/net/serverSession.ts, which also keeps
+ * it in the browser between two visits.
  * No token is ever hardcoded or read from committed configuration.
  */
 

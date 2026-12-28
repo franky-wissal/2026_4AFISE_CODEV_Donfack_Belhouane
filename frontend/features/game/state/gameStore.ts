@@ -1,6 +1,17 @@
 import type { InteractableId } from "../content/ids";
 import { INTERACTIONS, type DialogueLine } from "../content/interactables";
-import { clearSave, readSave, writeSave } from "../save/saveGame";
+import { getUserMessage, isApiError } from "@/lib/api/errors";
+import type { GameSaveDto, PlayerDto } from "@/lib/shared";
+import { recordCommands, stateChecksum } from "@shared/sim/commands";
+import type { ServerSession, SyncStatus } from "../net/serverSession";
+import {
+  clearSave,
+  parseSave,
+  readSave,
+  SAVE_VERSION,
+  writeSave,
+  type SaveData,
+} from "../save/saveGame";
 import {
   ARRIVAL_LINES,
   INFO_QUESTIONS,
@@ -124,6 +135,12 @@ export interface Work {
 export type ServerLink = "connecting" | "online" | "offline";
 
 export interface GameState {
+  /** Signed-in player: the game is then played on the server. Null = demo mode. */
+  account: PlayerDto | null;
+  /** Are the last actions stored by the server? */
+  sync: SyncStatus;
+  /** Waiting for the server (title screen). */
+  busy: boolean;
   /** State of the WebSocket connection to the backend. */
   server: ServerLink;
   phase: GamePhase;
@@ -191,6 +208,9 @@ export function initialGameState(
     lastSavedAt: null,
     portraits: {},
     server: "offline",
+    account: null,
+    sync: "saved",
+    busy: false,
   };
 }
 
@@ -199,10 +219,15 @@ export interface GameStoreOptions {
   engine?: GameEngine;
   /** Use localStorage saves (off in unit tests unless asked). */
   saves?: boolean;
+  /** Link with the hotel server (accounts, online games). */
+  session?: ServerSession;
 }
 
 export function createGameStore(options: GameStoreOptions = {}) {
-  const engine = options.engine ?? createLocalEngine(createSimState(Date.now()));
+  const session = options.session;
+  const localEngine = options.engine ?? createLocalEngine(createSimState(Date.now()));
+  // Online, every command is also sent to the server (ignored in demo mode).
+  const engine: GameEngine = session ? recordCommands(localEngine, session.record) : localEngine;
   const saves = options.saves ?? true;
   let state = initialGameState(options.mission ?? FIRST_MISSION, engine.getState());
   let seq = 0;
@@ -401,14 +426,144 @@ export function createGameStore(options: GameStoreOptions = {}) {
 
   /* ------------------------------------------------------------ saving */
 
-  const save = (): boolean => {
-    if (!saves || state.phase !== "playing") return false;
-    const ok = writeSave({
-      sim: engine.getState(),
-      player: { ...player },
-      mission: state.mission,
-      speed: state.speed,
+  const clientData = () => ({
+    player: { ...player },
+    mission: state.mission,
+    speed: state.speed,
+  });
+
+  /** Shows a saved game (of this browser or of the server). */
+  const openSave = (data: SaveData) => {
+    pendingDesk = null;
+    engine.load(data.sim);
+    set({
+      phase: "playing",
+      overlay:
+        data.sim.phase === "summary"
+          ? { kind: "summary" }
+          : data.sim.phase === "bankrupt"
+            ? { kind: "gameover" }
+            : null,
+      mission: data.mission,
+      speed: RULES.time.speeds.includes(data.speed as 1) ? data.speed : 1,
+      work: null,
+      toasts: [],
+      feed: [],
     });
+    lastAutosaveHour = Math.floor(data.sim.minute / 60);
+    emit({ type: "loaded", player: data.player });
+  };
+
+  /** First morning of a hotel, already loaded in the engine. */
+  const openNewHotel = () => {
+    pendingDesk = null;
+    set({ phase: "playing", overlay: null, work: null, toasts: [], feed: [] });
+    lastAutosaveHour = -1;
+    emit({ type: "started" });
+    toast(
+      "objective",
+      "Jour 1 — 07:00",
+      "Bienvenue, directrice ! Votre hôtel ouvre ses portes. Consultez le registre de la réception.",
+    );
+  };
+
+  const openServerGame = (save: GameSaveDto) => {
+    const data = parseSave({
+      version: SAVE_VERSION,
+      savedAt: save.savedAt,
+      sim: save.state,
+      ...save.client,
+    });
+    if (data) {
+      openSave(data);
+      return;
+    }
+    // No interface data yet: the game was created but never played.
+    engine.load(save.state);
+    set({ mission: startMission(FIRST_MISSION) });
+    openNewHotel();
+  };
+
+  /** Runs a request of the title screen; a second one waits for the first. */
+  const online = async (task: () => Promise<void>): Promise<string | null> => {
+    if (state.busy) return null;
+    set({ busy: true });
+    try {
+      await task();
+      return null;
+    } catch (error) {
+      if (state.account && isApiError(error) && error.status === 401) {
+        session?.forget();
+        signedOut();
+      }
+      return getUserMessage(error);
+    } finally {
+      set({ busy: false });
+    }
+  };
+
+  const playOnline = async (load: (s: ServerSession) => Promise<GameSaveDto | null>) => {
+    if (!session) return;
+    const error = await online(async () => {
+      const save = await load(session);
+      set({ hasSave: save !== null });
+      if (!save) return;
+      openServerGame(save);
+      const { day } = save.state;
+      if (save.client) toast("info", "Partie chargée", `Jour ${day}, reprise de votre partie.`);
+    });
+    if (error) toast("alert", "Serveur de l'hôtel", error);
+  };
+
+  const signedIn = async (account: PlayerDto) => {
+    const hasSave = await session!.hasGame();
+    set({ account, hasSave, lastSavedAt: null });
+  };
+
+  const signedOut = () =>
+    set({
+      account: null,
+      sync: "saved",
+      lastSavedAt: null,
+      hasSave: saves && readSave() !== null,
+    });
+
+  const leaveGame = () => {
+    set({ phase: "title", overlay: null, focus: null, work: null });
+    emit({ type: "returned-to-title" });
+  };
+
+  session?.bind({
+    checksum: () => stateChecksum(engine.getState()),
+    client: clientData,
+    onSync: (sync, savedAt) => {
+      if (savedAt) set({ sync, lastSavedAt: savedAt });
+      else if (state.sync !== sync) set({ sync });
+    },
+    onReload: (save) => {
+      if (state.phase !== "playing") return;
+      openServerGame(save);
+      toast("alert", "Partie resynchronisée", "La dernière version du serveur a été rechargée.");
+    },
+    onStopped: (reason) => {
+      if (state.phase === "playing") leaveGame();
+      if (reason === "signed-out") {
+        signedOut();
+        toast("alert", "Session expirée", "Reconnectez-vous pour reprendre votre partie.");
+      } else {
+        toast("alert", "Partie ouverte ailleurs", "Elle continue sur un autre appareil.");
+      }
+    },
+  });
+
+  const save = (): boolean => {
+    if (state.phase !== "playing") return false;
+    if (state.account) {
+      void session?.flush();
+      return true;
+    }
+    if (!saves) return false;
+    const ok = writeSave({ sim: engine.getState(), ...clientData() });
     if (ok) set({ hasSave: true, lastSavedAt: new Date().toISOString() });
     return ok;
   };
@@ -912,12 +1067,17 @@ export function createGameStore(options: GameStoreOptions = {}) {
 
   const actions = {
     ready(portraits: Record<string, string>) {
-      set({ phase: "title", portraits, hasSave: saves && readSave() !== null });
+      const hasSave = state.account ? state.hasSave : saves && readSave() !== null;
+      set({ phase: "title", portraits, hasSave });
     },
 
     /** Starts a new game (from the title screen). */
     start() {
       if (state.phase !== "title") return;
+      if (state.account) {
+        void playOnline((s) => s.startNew());
+        return;
+      }
       if (
         state.sim.day !== 1 ||
         state.sim.minute !== RULES.time.dayStart ||
@@ -926,51 +1086,81 @@ export function createGameStore(options: GameStoreOptions = {}) {
         engine.newGame(Date.now());
         set({ mission: startMission(FIRST_MISSION) });
       }
-      set({ phase: "playing", overlay: null, work: null, toasts: [], feed: [] });
-      lastAutosaveHour = -1;
-      emit({ type: "started" });
-      toast(
-        "objective",
-        "Jour 1 — 07:00",
-        "Bienvenue, directrice ! Votre hôtel ouvre ses portes. Consultez le registre de la réception.",
-      );
+      openNewHotel();
     },
 
-    /** Loads the save of this browser and resumes the game. */
+    /** Resumes the game of the server when signed in, else the save of this browser. */
     continueGame(): boolean {
+      if (state.account) {
+        void playOnline((s) => s.resume());
+        return true;
+      }
       const data = readSave();
       if (!data) {
         set({ hasSave: false });
         return false;
       }
-      engine.load(data.sim);
-      set({
-        phase: "playing",
-        overlay:
-          data.sim.phase === "summary"
-            ? { kind: "summary" }
-            : data.sim.phase === "bankrupt"
-              ? { kind: "gameover" }
-              : null,
-        mission: data.mission,
-        speed: RULES.time.speeds.includes(data.speed as 1) ? data.speed : 1,
-        work: null,
-        toasts: [],
-        feed: [],
-      });
-      lastAutosaveHour = Math.floor(data.sim.minute / 60);
-      emit({ type: "loaded", player: data.player });
+      openSave(data);
       toast("info", "Partie chargée", `Jour ${data.sim.day}, reprise de votre partie.`);
       return true;
     },
 
     newGame(seed: number = Date.now()) {
+      if (state.account) {
+        void playOnline((s) => s.startNew());
+        return;
+      }
       engine.newGame(seed);
       set({ mission: startMission(FIRST_MISSION), phase: "title", overlay: null });
       actions.start();
     },
 
+    /** Account of the browser's last visit, if its token is still valid. */
+    async restoreAccount() {
+      if (!session) return;
+      const error = await online(async () => {
+        const account = await session.restore();
+        if (account) await signedIn(account);
+      });
+      if (error) toast("alert", "Serveur de l'hôtel", error);
+    },
+
+    /** Signs in or creates an account. Resolves to the error to show, or null. */
+    async signIn(
+      mode: "login" | "register",
+      username: string,
+      password: string,
+    ): Promise<string | null> {
+      if (!session) return "Le jeu en ligne n'est pas disponible.";
+      let refusal: string | null = null;
+      const error = await online(async () => {
+        try {
+          await signedIn(await session[mode](username, password));
+        } catch (cause) {
+          const status = isApiError(cause) ? cause.status : 0;
+          if (status === 401) refusal = "Pseudo ou mot de passe incorrect.";
+          else if (status === 409) refusal = "Ce pseudo est déjà pris.";
+          else throw cause;
+        }
+      });
+      return refusal ?? error;
+    },
+
+    async logout() {
+      if (!session) return;
+      const error = await online(() => session.logout());
+      if (error) toast("alert", "Serveur de l'hôtel", error);
+      else if (state.account) signedOut();
+    },
+
     saveNow(): boolean {
+      if (state.account && session) {
+        void session.flush().then((ok) => {
+          if (ok) toast("info", "Sauvegarde", "Partie enregistrée sur le serveur.");
+          else toast("alert", "Sauvegarde", "Serveur injoignable : nouvel essai automatique.");
+        });
+        return true;
+      }
       const ok = save();
       if (ok) toast("info", "Sauvegarde", "Partie sauvegardée.");
       return ok;
@@ -983,8 +1173,7 @@ export function createGameStore(options: GameStoreOptions = {}) {
 
     returnToTitle() {
       save();
-      set({ phase: "title", overlay: null, focus: null, work: null });
-      emit({ type: "returned-to-title" });
+      leaveGame();
     },
 
     setFocus(focus: string | null) {
@@ -1224,7 +1413,7 @@ export function createGameStore(options: GameStoreOptions = {}) {
       const k = key.length === 1 ? key.toLowerCase() : key;
       const confirm = k === "e" || k === "Enter" || k === " ";
       if (state.phase === "title") {
-        if (confirm) {
+        if (confirm && !state.busy) {
           if (state.hasSave) actions.continueGame();
           else actions.start();
           return true;
@@ -1309,6 +1498,8 @@ export function createGameStore(options: GameStoreOptions = {}) {
       return missionDef();
     },
     engine,
+    /** Hotel of the online game, to read it through the REST API. */
+    serverHotelId: () => session?.hotelId() ?? null,
     player,
     actions,
   };

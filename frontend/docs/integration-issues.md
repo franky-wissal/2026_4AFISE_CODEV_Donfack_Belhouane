@@ -20,6 +20,21 @@ Branches referenced: `main` @ `36d9beb`, `feature/m1-architecture-domain` @ `e25
 
 ---
 
+## Status after the integration (2026-12-28)
+
+| Item | Status |
+|------|--------|
+| INT-01 shared imports | Done: alias `@shared/*`, `externalDir`, rules engine in `shared/sim/` |
+| INT-02 real-time | Done: Socket.IO gateway, `game:state` and `game:event` (`docs/architecture.md` §6.1) |
+| INT-03 envelope | Settled: raw success bodies |
+| INT-04 room types | **Open**: no endpoint; `GET /rooms` gives `roomTypeId` only |
+| INT-05 login | Done: `/auth/register`, `/auth/login`, `/auth/me` |
+| INT-06 room positions | Settled: layout owned by the frontend |
+| INT-07 `shared/validation.ts` | Done: `z.enum` on imported lists |
+| INT-09 error codes | Done: 401, 403, domain and database errors mapped; `details` still not sent |
+
+The sections below are the original audit, kept as history.
+
 ## Part A — Integration issues
 
 ### INT-01 — How the frontend imports `shared/` · Blocking (M3)

@@ -43,6 +43,13 @@ describe("endpoint catalogue", () => {
       "PATCH /game-session/:id",
       "POST /random-events",
       "GET /scoring",
+      "POST /auth/register",
+      "POST /auth/login",
+      "GET /auth/me",
+      "POST /game-saves",
+      "GET /game-saves/current",
+      "POST /game-saves/:id/commands",
+      "GET /constructions",
     ]);
     const actual = allEndpoints.map((e) => `${e.method} ${e.path}`);
     expect(new Set(actual)).toEqual(documented);

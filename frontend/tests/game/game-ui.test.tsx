@@ -1,13 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GameUI } from "@/features/game/components/GameRoot";
 import { DialogueBox } from "@/features/game/components/ui/DialogueBox";
 import { GamePanel } from "@/features/game/components/ui/GamePanel";
 import { ServerHotel } from "@/features/game/components/ui/ManagementPanels";
 import { PixelIcon } from "@/features/game/components/ui/PixelIcon";
 import { ApiError } from "@/lib/api/errors";
-import { env } from "@/lib/config/env";
 import type { HotelOverview } from "@/lib/api/hotel-service";
 import { createLocalEngine } from "@/features/game/sim/engine";
 import { createSimState } from "@/features/game/sim/state";
@@ -256,6 +255,10 @@ describe("hotel server data (issue #11)", () => {
     score: { score: 1200, level: 2, guestSatisfaction: 78 },
     roomsByStatus: { OCCUPIED: 1, VACANT: 1 },
     occupancy: 50,
+    constructions: [
+      { label: "Restaurant", status: "COMPLETED" },
+      { label: "Premier étage", status: "IN_PROGRESS", readyDay: 9 },
+    ],
   } as unknown as HotelOverview;
 
   function renderServer(load: (signal: AbortSignal) => Promise<HotelOverview | null>) {
@@ -269,14 +272,10 @@ describe("hotel server data (issue #11)", () => {
   }
 
   it("shows loading, then the data stored by the backend, and the live link state", async () => {
-    env.wsUrl = "http://localhost:3001";
-    onTestFinished(() => {
-      env.wsUrl = null;
-    });
     let resolve!: (value: HotelOverview) => void;
     const store = renderServer(() => new Promise((r) => (resolve = r)));
     expect(screen.getByText(/Chargement des données du serveur/)).toBeInTheDocument();
-    expect(screen.getByText(/WebSocket\) : hors ligne/)).toBeInTheDocument();
+    expect(screen.getByText(/WebSocket\) : réservés aux parties en ligne/)).toBeInTheDocument();
 
     await act(async () => resolve(overview));
     expect(screen.getByText(/Grand Hôtel/)).toBeInTheDocument();
@@ -286,8 +285,10 @@ describe("hotel server data (issue #11)", () => {
     expect(screen.getByText(/Journée du 2026-12-18/)).toBeInTheDocument();
     expect(screen.getByText(/Score 1200 · niveau 2/)).toBeInTheDocument();
 
+    expect(screen.getByText(/Restaurant, Premier étage \(jour 9\)/)).toBeInTheDocument();
+
     act$(() => store.actions.setServerLink("online"));
-    expect(screen.getByText(/WebSocket\) : en ligne/)).toBeInTheDocument();
+    expect(store.getState().server).toBe("online");
   });
 
   it("shows the empty state and the error state, and retries on demand", async () => {
@@ -295,10 +296,16 @@ describe("hotel server data (issue #11)", () => {
       .fn<(signal: AbortSignal) => Promise<HotelOverview | null>>()
       .mockResolvedValueOnce(null)
       .mockRejectedValueOnce(new ApiError({ status: 0, code: "NETWORK_ERROR", message: "x" }))
-      .mockResolvedValueOnce({ ...overview, rooms: [], roomsByStatus: {}, day: null });
+      .mockResolvedValueOnce({
+        ...overview,
+        rooms: [],
+        roomsByStatus: {},
+        day: null,
+        constructions: [],
+      });
     renderServer(load);
 
-    expect(screen.getByText(/désactivés \(NEXT_PUBLIC_WS_URL non défini\)/)).toBeInTheDocument();
+    expect(screen.getByText(/réservés aux parties en ligne/)).toBeInTheDocument();
     expect(await screen.findByText(/aucun hôtel/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Actualiser" }));
     expect(await screen.findByText(/Serveur indisponible/)).toBeInTheDocument();

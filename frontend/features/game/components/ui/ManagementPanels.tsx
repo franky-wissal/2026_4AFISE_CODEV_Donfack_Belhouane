@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchHotelOverview, type HotelOverview } from "@/lib/api/hotel-service";
 import { getUserMessage } from "@/lib/api/errors";
-import { env } from "@/lib/config/env";
 import type { RoomStatus } from "@/lib/shared";
 import { formatMoneyFromCents } from "@/lib/utils/format";
 import { formatClock } from "@/phaser/world/ambience";
@@ -280,9 +279,6 @@ const SERVER_ROOM_LABEL: Record<RoomStatus, string> = {
 
 const LINK_LABEL = { online: "en ligne", connecting: "connexion…", offline: "hors ligne" };
 
-/** Real-time is off when NEXT_PUBLIC_WS_URL is not set (see lib/config/env.ts). */
-const realtimeConfigured = () => env.wsUrl !== null;
-
 type Load =
   | { state: "loading" }
   | { state: "empty" }
@@ -291,22 +287,28 @@ type Load =
 
 type OverviewLoader = (signal: AbortSignal) => Promise<HotelOverview | null>;
 
-const defaultLoader: OverviewLoader = (signal) => fetchHotelOverview(undefined, signal);
-
 /**
  * Data stored by the backend (GET /hotels, /rooms, /reservations, /hotel-day,
- * /scoring). Read-only: the local game keeps running on its own engine.
+ * /scoring, /constructions): the hotel being played when the game is online.
+ * Read-only; refreshed after each save.
  */
-export function ServerHotel({ load = defaultLoader }: { load?: OverviewLoader }) {
+export function ServerHotel({ load }: { load?: OverviewLoader }) {
+  const store = useGameStore();
   const link = useGameState((s) => s.server);
+  const online = useGameState((s) => s.account !== null);
+  const savedOnline = useGameState((s) => (s.account ? s.lastSavedAt : null));
   const [result, setResult] = useState<Load>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setResult({ state: "loading" });
-    load(controller.signal).then(
+    // A refresh keeps the previous figures on screen until the new ones arrive.
+    setResult((shown) => (shown.state === "ready" ? shown : { state: "loading" }));
+    const request = load
+      ? load(controller.signal)
+      : fetchHotelOverview(undefined, controller.signal, store.serverHotelId());
+    request.then(
       (data) => {
         if (!controller.signal.aborted)
           setResult(data ? { state: "ready", data } : { state: "empty" });
@@ -317,13 +319,13 @@ export function ServerHotel({ load = defaultLoader }: { load?: OverviewLoader })
       },
     );
     return () => controller.abort();
-  }, [load, attempt]);
+  }, [load, attempt, store, savedOnline]);
 
   return (
     <div className="space-y-1 text-lg leading-6" aria-live="polite">
       <p>
         &gt; Événements en direct (WebSocket) :{" "}
-        {realtimeConfigured() ? LINK_LABEL[link] : "désactivés (NEXT_PUBLIC_WS_URL non défini)"}
+        {online ? LINK_LABEL[link] : "réservés aux parties en ligne"}
       </p>
       {result.state === "loading" ? <p>&gt; Chargement des données du serveur…</p> : null}
       {result.state === "empty" ? <p>&gt; Le serveur ne contient encore aucun hôtel.</p> : null}
@@ -368,6 +370,14 @@ function ServerData({ data }: { data: HotelOverview }) {
         {day
           ? `Journée du ${day.date.slice(0, 10)} : recettes ${money(day.revenue, hotel.currency)}, dépenses ${money(day.expense, hotel.currency)}, ${day.guestCount} client(s)`
           : "Aucune journée clôturée pour l'instant."}
+      </p>
+      <p>
+        &gt; Travaux et achats :{" "}
+        {data.constructions.length === 0
+          ? "aucun"
+          : data.constructions
+              .map((c) => (c.status === "COMPLETED" ? c.label : `${c.label} (jour ${c.readyDay})`))
+              .join(", ")}
       </p>
       <p>
         &gt; Score {score.score} · niveau {score.level} · satisfaction {score.guestSatisfaction}/100

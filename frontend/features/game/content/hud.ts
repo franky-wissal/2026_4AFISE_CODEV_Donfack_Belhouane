@@ -1,10 +1,9 @@
 import { describeEndpoint, endpoints } from "@/lib/api/endpoints";
 
 /**
- * HUD resources. Since M3.2 the values come from the local game engine ("mode
- * démo", decision D-G1); `demoValue` is only the fallback of the M3.1 tests.
- * Each entry names the documented backend source that will replace the local
- * engine in M4.
+ * HUD resources. The values come from the engine in the browser; `demoValue` is
+ * only the fallback of the M3.1 tests. Each entry names the endpoint where the
+ * same value can be read once the game is played online.
  */
 export interface HudResource {
   id: "funds" | "reputation" | "level";
@@ -35,7 +34,10 @@ export const HUD_RESOURCES: Record<HudResource["id"], HudResource> = {
 };
 
 export const DEMO_NOTICE =
-  "Mode démo : la partie est simulée dans votre navigateur (moteur de jeu local, valeurs provisoires) et sauvegardée sur cet appareil. La connexion au serveur de l'hôtel arrivera au jalon M4.";
+  "Mode démo : la partie est simulée dans votre navigateur et sauvegardée sur cet appareil seulement. Connectez-vous depuis l'écran titre pour jouer en ligne.";
+
+export const ONLINE_NOTICE =
+  "Partie en ligne : chaque action est rejouée et enregistrée par le serveur de l'hôtel. Vous pouvez la reprendre sur un autre appareil.";
 
 export const CONTROLS: { keys: string[]; action: string }[] = [
   { keys: ["Z", "Q", "S", "D"], action: "Se déplacer (ou W A S D, ou flèches)" },

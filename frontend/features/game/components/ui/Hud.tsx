@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { formatMoneyFromCents } from "@/lib/utils/format";
 import { ambienceAt, formatClock } from "@/phaser/world/ambience";
-import { CONTROLS, DEMO_NOTICE, HUD_RESOURCES } from "../../content/hud";
+import { CONTROLS, DEMO_NOTICE, ONLINE_NOTICE, HUD_RESOURCES } from "../../content/hud";
 import { REQUEST_LABEL } from "../../sim/content";
 import { levelFor } from "../../sim/model";
 import { EVENT_TEXT, todaysEvent } from "../../sim/progression";
@@ -27,13 +27,21 @@ export function averageSatisfaction(sim: SimState): number | null {
   return Math.round(pool.reduce((a, b) => a + b, 0) / pool.length);
 }
 
-function DemoBanner() {
+const SYNC_LABEL = {
+  saved: "Partie en ligne · enregistrée",
+  saving: "Partie en ligne · envoi…",
+  offline: "Serveur injoignable · nouvel essai",
+};
+
+function ModeBanner() {
+  const online = useGameState((s) => s.account !== null);
+  const sync = useGameState((s) => s.sync);
   return (
     <p
       className="gui-frame-thin pointer-events-auto px-3 py-0.5 font-title text-[8px] uppercase tracking-widest text-gold"
-      title={DEMO_NOTICE}
+      title={online ? ONLINE_NOTICE : DEMO_NOTICE}
     >
-      Mode démo · partie locale
+      {online ? SYNC_LABEL[sync] : "Mode démo · partie locale"}
     </p>
   );
 }
@@ -73,7 +81,7 @@ function HotelPlate() {
         <div className="mt-1 flex items-center gap-4 text-base leading-5">
           <span
             className={`flex items-center gap-1.5 ${money < 0 ? "text-[#ff8a7a]" : ""}`}
-            title={`${HUD_RESOURCES.funds.label} (moteur local ; en M4 : ${HUD_RESOURCES.funds.source})`}
+            title={`${HUD_RESOURCES.funds.label} (${HUD_RESOURCES.funds.source})`}
           >
             <PixelIcon name="coin" scale={2} />
             <span className="sr-only">{HUD_RESOURCES.funds.label} : </span>
@@ -381,7 +389,7 @@ export function Hud() {
   return (
     <div className="animate-gui-fade pointer-events-none absolute inset-0 p-4">
       <div className="absolute inset-x-0 top-2 flex flex-col items-center gap-1">
-        <DemoBanner />
+        <ModeBanner />
         <EventBanner />
       </div>
       <div className="pointer-events-auto absolute left-5 top-5">
