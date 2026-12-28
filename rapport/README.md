@@ -12,6 +12,8 @@ Ce dossier contient le **rapport final** du projet (rendu 4AFISE CODEV).
 
 ## Exigences couvertes par le rapport
 
+L'**URI de la vidéo de démonstration** figure tout en haut du rapport (`.md` et `.pdf`, lien cliquable) ainsi que dans le [`README.md`](../README.md) principal.
+
 1. Règles du jeu (but, boucle, économie/simulation, progression/faillite)
 2. Contrôles et interactions (clavier/souris, interactions en jeu)
 3. Modélisation du domaine (14 entités, processus métier, architecture et intégration)
