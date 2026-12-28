@@ -1,5 +1,7 @@
 # HOTEL EMPIRE — Rapport final (CODEV 4AFISE)
 
+**URI de la vidéo de démonstration :** [https://drive.google.com/file/d/1ToTGQNDDNgyBhqrlxiPFCyD2oH4BvIGB/view](https://drive.google.com/file/d/1ToTGQNDDNgyBhqrlxiPFCyD2oH4BvIGB/view)
+
 - **Projet :** HOTEL EMPIRE — Smart Hospitality Manager (serious game 2D de gestion hôtelière)
 - **Équipe :** Donfack (Développeur 1 — Backend) · Belhouane (Développeur 2 — Frontend / Jeu)
 - **Dépôt :** https://github.com/franky-wissal/2026_4AFISE_CODEV_Donfack_Belhouane (dépôt unique, version finale : branche `main` ; la release `v1.0-rendu` est antérieure à l'intégration)

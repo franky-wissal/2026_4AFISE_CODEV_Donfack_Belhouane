@@ -7,8 +7,9 @@
 **Serious game de gestion hôtelière en 2D vue de dessus** (pixel art), développé en binôme pour le module **CODEV (4AFISE)**.
 Stack : **Next.js 14 · React 18 · Phaser 3 · Tailwind CSS** côté client, **NestJS 10 · Prisma 5 · PostgreSQL 15** côté serveur, types et règles partagés dans `shared/`.
 
-> 📄 **Rapport final (PDF, 3 pages) :** [`rapport/rapport-final.pdf`](rapport/rapport-final.pdf) — règles du jeu, contrôles, modélisation du domaine, système de score et co-développement IA.
-> 📘 **Documentation technique :** [architecture](docs/architecture.md) · [modèle de domaine](docs/domain-model.md) · [contrat d'API](docs/api-contracts.md)
+- 📄 **Rapport final (PDF, 3 pages)** : [`rapport/rapport-final.pdf`](rapport/rapport-final.pdf) — règles du jeu, contrôles, modélisation du domaine, système de score et co-développement IA.
+- 🎥 **Vidéo de démonstration** : [https://drive.google.com/file/d/1ToTGQNDDNgyBhqrlxiPFCyD2oH4BvIGB/view](https://drive.google.com/file/d/1ToTGQNDDNgyBhqrlxiPFCyD2oH4BvIGB/view)
+- 📘 **Documentation technique** : [architecture](docs/architecture.md) · [modèle de domaine](docs/domain-model.md) · [contrat d'API](docs/api-contracts.md)
 
 ---
 
