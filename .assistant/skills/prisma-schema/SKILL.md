@@ -28,7 +28,7 @@ description: Règles et commandes pour maintenir le schéma Prisma unique (backe
 ## Règles
 - Un seul schéma pour tout le projet (un seul développeur ne peut pas créer un schéma indépendant)
 - Le schéma doit être aligné sur les valeurs de `shared/enums.ts` ; toute évolution nécessite l'accord des deux développeurs (PR).
-- Les migrations sont versionnées dans `prisma/migrations/`
+- Les migrations sont versionnées dans `backend/prisma/migrations/`
 - Toute modification du schéma nécessite l'accord des deux développeurs (PR)
 
 ## Commandes
