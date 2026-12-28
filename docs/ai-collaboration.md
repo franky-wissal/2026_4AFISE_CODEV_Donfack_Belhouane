@@ -74,4 +74,4 @@ Les PR mergées et la CI GitHub constituent la trace principale.
 - L’intégration frontend ↔ backend a été poussée directement sur `develop`, puis livrée sur `main` par la PR #39 (28/12). Cette PR et les PR documentaires suivantes (à partir de la #40) ont été fusionnées à la demande de Belhouane, sans revue du second membre.
 - Les usages IA non capturés dans des commits/PR ne sont pas inventés ici ; seules les traces vérifiables sont listées.
 - Les skills et agents du projet (créés le 16/12) ont été regroupés dans un dossier unique, renommé `.assistant/` par la PR #29 pour un usage commun avec OpenCode (chemins harmonisés par la PR #33).
-- La vidéo de démonstration n’est pas encore référencée dans le rapport.
+- L'URI de la vidéo de démonstration est référencée en tête du rapport (Markdown et PDF, lien cliquable) ainsi que dans le README principal (ajoutée par la PR #48).
