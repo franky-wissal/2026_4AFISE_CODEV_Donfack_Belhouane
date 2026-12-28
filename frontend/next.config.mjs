@@ -5,6 +5,8 @@ const nextConfig = {
   // A production build can go to another folder (NEXT_DIST_DIR=.next-build) so it
   // never overwrites the .next folder of a running dev server.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // The rules engine is shared with the backend (../shared/sim).
+  experimental: { externalDir: true },
   eslint: {
     // Every source folder is linted, not only Next.js defaults (app, components, lib).
     dirs: ["app", "features", "lib", "phaser", "tests"],

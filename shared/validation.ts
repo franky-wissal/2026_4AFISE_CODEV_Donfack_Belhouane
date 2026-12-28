@@ -3,6 +3,7 @@
 // Both frontend and backend MUST import from here. Do not redefine locally.
 
 import { z } from "zod";
+import { EMPLOYEE_ROLES, LOYALTY_LEVELS, ROOM_STATUSES, TRANSACTION_TYPES } from "./enums";
 
 // ---------------------------------------------------------------------------
 // Common reusable schemas
@@ -48,7 +49,7 @@ export const createRoomSchema = z.object({
   roomTypeId: uuidSchema,
   number: z.string().min(1, "Room number is required"),
   floor: z.number().int().nonnegative("Floor must be non-negative"),
-  status: z.nativeEnum(require("./enums").RoomStatus).optional(),
+  status: z.enum(ROOM_STATUSES).optional(),
   cleanliness: z.number().int().min(0).max(100).optional(),
 });
 
@@ -78,7 +79,7 @@ export const createGuestSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
-  loyaltyLevel: z.nativeEnum(require("./enums").LoyaltyLevel).optional(),
+  loyaltyLevel: z.enum(LOYALTY_LEVELS).optional(),
   vip: z.boolean().optional(),
 });
 
@@ -88,7 +89,7 @@ export const createGuestSchema = z.object({
 
 export const createEmployeeSchema = z.object({
   hotelId: uuidSchema,
-  role: z.nativeEnum(require("./enums").EmployeeRole),
+  role: z.enum(EMPLOYEE_ROLES),
   name: z.string().min(1, "Name is required"),
   hireDate: z.string().date(),
   salary: positiveMoneySchema,
@@ -100,7 +101,7 @@ export const createEmployeeSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export const createFinancialTransactionSchema = z.object({
-  type: z.nativeEnum(require("./enums").TransactionType),
+  type: z.enum(TRANSACTION_TYPES),
   amount: positiveMoneySchema,
   currency: z.string().length(3, "Currency must be a 3-letter code"),
   description: z.string().min(1, "Description is required"),

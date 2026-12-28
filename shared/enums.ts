@@ -39,9 +39,13 @@ export const EMPLOYEE_ROLES = [
   "MAINTENANCE",
   "CHEF",
   "WAITER",
+  "BELLHOP",
   "MANAGER",
 ] as const;
 export type EmployeeRole = (typeof EMPLOYEE_ROLES)[number];
+
+export const CONSTRUCTION_STATUSES = ["IN_PROGRESS", "COMPLETED"] as const;
+export type ConstructionStatus = (typeof CONSTRUCTION_STATUSES)[number];
 
 export const TASK_STATUSES = [
   "PENDING",

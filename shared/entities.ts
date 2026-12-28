@@ -2,7 +2,7 @@
 // Shared domain entity type shapes.
 // Both frontend and backend MUST import from here. Do not redefine locally.
 
-import type { EntityId, Money, Coordinates, RoomStatus, ReservationStatus, EmployeeRole, TaskStatus, TaskType, TransactionType, ComplaintStatus, ComplaintSeverity, ComplaintCategory, LoyaltyLevel, ServiceCategory } from "./enums";
+import type { ConstructionStatus, EntityId, Money, Coordinates, RoomStatus, ReservationStatus, EmployeeRole, TaskStatus, TaskType, TransactionType, ComplaintStatus, ComplaintSeverity, ComplaintCategory, LoyaltyLevel, ServiceCategory } from "./enums";
 
 export interface Hotel {
   id: EntityId;
@@ -43,7 +43,8 @@ export interface Room {
 export interface Reservation {
   id: EntityId;
   hotelId: EntityId;
-  roomId: EntityId;
+  /** Null until a room is assigned (a guest may book before choosing a room). */
+  roomId: EntityId | null;
   guestId: EntityId;
   checkInDate: string;
   checkOutDate: string;
@@ -128,6 +129,22 @@ export interface FinancialTransaction {
   date: string;
   relatedId: EntityId | null;
   createdAt: string;
+}
+
+/** Building works or purchase of the hotel (extension, room, renovation, equipment). */
+export interface Construction {
+  id: EntityId;
+  hotelId: EntityId;
+  /** Id of the catalogue (shared/sim/rules.ts), or "upgrade-<room>". */
+  itemId: string;
+  label: string;
+  kind: string;
+  cost: Money;
+  status: ConstructionStatus;
+  /** Day of the game on which the works end. */
+  readyDay: number | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface HotelDay {

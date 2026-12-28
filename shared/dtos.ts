@@ -17,6 +17,8 @@ import type {
   LoyaltyLevel,
   ServiceCategory,
 } from "./enums";
+import type { GameCommand } from "./sim/commands";
+import type { SimState } from "./sim/types";
 import type {
   Hotel,
   Room,
@@ -292,4 +294,58 @@ export interface ScoringResult {
   guestSatisfaction: number;
   profitability: Money;
   dailyObjectivesCompleted: number;
+}
+
+// ---------------------------------------------------------------------------
+// Authentication DTOs (docs/api-contracts.md §4.16)
+// ---------------------------------------------------------------------------
+
+export interface CredentialsDto {
+  username: string;
+  password: string;
+}
+
+export interface PlayerDto {
+  id: EntityId;
+  username: string;
+}
+
+export interface AuthResult {
+  token: string;
+  player: PlayerDto;
+}
+
+// ---------------------------------------------------------------------------
+// Game save DTOs (docs/api-contracts.md §4.17)
+// ---------------------------------------------------------------------------
+
+/** Interface data of the player. The backend stores it and never interprets it. */
+export type GameClientData = Record<string, unknown>;
+
+export interface GameSaveDto {
+  sessionId: EntityId;
+  hotelId: EntityId;
+  /** Grows by one with every accepted batch (optimistic lock). */
+  revision: number;
+  checksum: string;
+  state: SimState;
+  client: GameClientData | null;
+  savedAt: string;
+}
+
+export interface PlayCommandsDto {
+  /** Unique per batch: sending the same batch twice applies it once. */
+  batchId: EntityId;
+  /** Revision the commands start from. */
+  revision: number;
+  commands: GameCommand[];
+  /** Checksum of the state in the browser after the last command. */
+  checksum?: string;
+  client?: GameClientData;
+}
+
+export interface PlayCommandsResult {
+  revision: number;
+  checksum: string;
+  savedAt: string;
 }
