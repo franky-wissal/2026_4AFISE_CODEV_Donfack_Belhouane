@@ -1,5 +1,7 @@
 # HOTEL EMPIRE — Frontend Requirements
 
+> Requirements written at the start of the project (M0). For what is available today, including accounts and online games, see `docs/api-contracts.md` and `integration-issues.md`.
+
 **Owner:** Developer 2 (Frontend & Game Interface)
 **Milestone:** produced during frontend M0
 **Audit date:** 2026-12-06
